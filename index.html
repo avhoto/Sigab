@@ -1357,6 +1357,7 @@ select.g-in{appearance:auto}
 .secEtq{display:inline-block;font:11px var(--mono,monospace);padding:2px 8px;border-radius:999px;background:#EEF3EE;color:var(--muted);margin:0 6px 8px 0;border:1px solid var(--line)}
 .secEtq.acao{background:#F8E0DB;color:var(--alert);border-color:#EBC3BA}
 .secEtq.ciencia{background:#E4EEDC;color:var(--bordo)}
+.secAcoes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .secPre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.55 var(--mono,monospace);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:520px;overflow:auto}
 .secVazio{padding:18px 6px;color:var(--muted);font-size:13px}
 .secMais{margin-top:10px;text-align:center}
@@ -18991,12 +18992,52 @@ function secDetalheHtml(m){
   return (p&&p[1]?'<span class="secEtq '+p[0]+'">'+p[1]+'</span>':'')+
     (m.sigilo?'<span class="secEtq">'+esc(m.sigilo)+'</span>':'')+
     (f.numero_controle?'<span class="secEtq">'+esc(f.numero_controle)+'</span>':'')+
+    '<div class="secAcoes"><button type="button" class="mini" data-seccopia="tudo" data-id="'+m.id+'">Copiar MSG com cabeçalho</button>'+
+    '<button type="button" class="mini" data-seccopia="texto" data-id="'+m.id+'">Copiar só o texto</button></div>'+
     '<div class="secCab"><span>Precedência</span><b>'+esc(m.precedencia||secPrecDe(m)||'—')+'</b>'+
     '<span>Data-hora</span><b>'+esc((m.letra||'')+m.dtg)+'</b><span>De</span><b>'+esc(m.de||'—')+'</b>'+
     '<span>Para</span><b>'+esc(m.para||'—')+'</b>'+(m.info?'<span>Info</span><b>'+esc(m.info)+'</b>':'')+
     (f.prazo&&f.prazo!=='-'?'<span>Prazo (ficha)</span><b>'+esc(f.prazo)+'</b>':'')+
     (m.arquivo?'<span>Arquivo</span><b>'+esc(m.arquivo)+'</b>':'')+'</div>'+
     '<pre class="secPre">'+secMarca(m.corpo||'',($('#secFBusca')&&$('#secFBusca').value.trim())||'')+'</pre>';
+}
+/* ═══ copiar a MSG para usar no e-mail ═══
+   Copiar da tela levava junto a "caixa" (fundo, borda, fonte mono) e o Zimbra colava um bloco em vez de
+   texto. Agora: (1) botões que copiam texto puro, no mesmo formato que o Intérprete lê; (2) qualquer
+   seleção feita com o mouse dentro da MSG aberta vai para a área de transferência só como texto. */
+function secMsgTexto(m,soTexto){
+  let corpo=String(m.corpo||'').replace(/\s+$/,'');
+  if(!/(^|\s)BT$/.test(corpo))corpo+=(corpo?'\n':'')+'BT';
+  if(soTexto)return corpo;
+  const cab=[(m.precedencia||secPrecDe(m)||'ROTINA').toUpperCase(),(m.letra||'')+m.dtg,
+    'DE '+(m.de||''),'PARA '+(m.para||'')];
+  if(m.info)cab.push('INFO '+m.info);
+  cab.push('GRNC','BT');
+  return cab.join('\n')+'\n'+corpo;
+}
+async function secCopiaTexto(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }
+  catch(e){
+    const t=document.createElement('textarea'); t.value=txt; t.style.cssText='position:fixed;left:-9999px;top:0';
+    document.body.appendChild(t); t.select(); let ok=false;
+    try{ok=document.execCommand('copy');}catch(_){}
+    t.remove(); return ok;
+  }
+}
+if($('#secLista')){
+  $('#secLista').addEventListener('click',async ev=>{
+    const b=ev.target.closest('[data-seccopia]'); if(!b)return;
+    const m=SEC.corpos[+b.dataset.id]; if(!m)return;
+    const ok=await secCopiaTexto(secMsgTexto(m,b.dataset.seccopia==='texto'));
+    toast(ok?(b.dataset.seccopia==='texto'?'Texto da MSG copiado.':'MSG copiada com cabeçalho.'):'Não consegui copiar. Selecione o texto e use Ctrl+C.',!ok);
+  });
+  $('#secLista').addEventListener('copy',ev=>{
+    const sel=window.getSelection(); if(!sel||sel.isCollapsed)return;
+    const n=sel.anchorNode, el=n&&(n.nodeType===1?n:n.parentElement);
+    if(!el||!el.closest('.secCorpo'))return;
+    ev.clipboardData.setData('text/plain',sel.toString());
+    ev.preventDefault();
+  });
 }
 async function secAbre(d){
   const id=+d.dataset.id;
