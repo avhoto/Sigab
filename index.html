@@ -15458,13 +15458,21 @@ function openEditFerias(id){
       (x.id===p.mil?' selected':'')+'>'+esc(rotulo(x))+'</option>').join('')+'</select></div>'+
     '<div class="row"><div><label>Tipo</label><select id="feTipo">'+
       Object.keys(TIPO_FER).map(k=>'<option value="'+k+'"'+(k===p.tipo?' selected':'')+'>'+TIPO_FER[k]+'</option>').join('')+
-      '</select></div></div>'+
+      '</select></div>'+
+    '<div id="feAnoRefBox" style="'+(p.tipo==='paternidade'?'display:none':'')+'"><label>Férias relativas à</label><select id="feAnoRef">'+
+      (function(){
+        const a0=new Date().getFullYear(), atual=String(p.anoRef||p.ini.slice(0,4)), anos=[];
+        for(let a=a0-1;a<=a0+2;a++)anos.push(String(a));
+        if(anos.indexOf(atual)<0){anos.push(atual);anos.sort();}   /* ano antigo já gravado não some da lista */
+        return anos.map(a=>'<option'+(a===atual?' selected':'')+'>'+a+'</option>').join('');
+      })()+'</select></div></div>'+
     '<div class="row"><div><label>Início</label><input type="hidden" id="feIni"><input type="text" id="feIniBr" class="datebr" readonly></div>'+
     '<div><label>Término</label><input type="hidden" id="feFim"><input type="text" id="feFimBr" class="datebr" readonly></div></div>'+
     '<div><label>Observação</label><input type="text" id="feObs" value="'+esc(p.obs||'')+'"></div>'+
     '</div><div class="actions"><button class="btn ghost" id="feCancel">Cancelar</button><button class="btn" id="feOk">Salvar</button></div></div></div>';
   setDataDia('feIni',p.ini);setDataDia('feFim',p.fim);
   ligaCalDia('feIni');ligaCalDia('feFim');
+  $('#feTipo').onchange=()=>{$('#feAnoRefBox').style.display=$('#feTipo').value==='paternidade'?'none':'';};
   $('#feCancel').onclick=()=>host.innerHTML='';
   host.querySelector('.backdrop').onclick=e=>{if(e.target===host.querySelector('.backdrop'))host.innerHTML='';};
   $('#feOk').onclick=async()=>{
@@ -15472,6 +15480,7 @@ function openEditFerias(id){
     if(!ini||!fim||fim<ini){toast('Informe início e término válidos.',true);return;}
     p.mil=$('#feMil').value;p.tipo=$('#feTipo').value;
     p.ini=ini;p.fim=fim;p.obs=$('#feObs').value.trim();
+    p.anoRef=p.tipo==='paternidade'?'':$('#feAnoRef').value;   /* mesma regra da inclusão: paternidade não é férias */
     const ok=await salvar('ferias',FER);
     host.innerHTML='';renderFerias();
     toast(ok?'Afastamento atualizado.':'Não foi possível gravar.',!ok);
