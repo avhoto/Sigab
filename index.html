@@ -5201,7 +5201,7 @@ function agModeloPadrao(){
   return {nome:'padrão do Imediato',larg:[16.5,17.4,42.7,27.1,13.6,15.5,17.4,50.4,25.2],
     topo:[{t:'MARINHA DO BRASIL',e:agEst({b:1}),m:1},{t:''},
       {t:'AVISO HIDROCEANOGRÁFICO FLUVIAL "RIO TOCANTINS"',e:agEst({b:1}),m:1},{t:''},
-      {t:'CALENDÁRIO DE EXPEDIENTES',e:agEst({b:1}),m:1,tit:1},{t:''}],
+      {t:'AGENDA ADMINISTRATIVA',e:agEst({b:1}),m:1,tit:1},{t:''}],
     cab:{t:['REF','Preconizado','Descrição da faina','Referência','Destino','Meio','Responsável','Observações','Resposta'],
       e:agEst({b:1,bg:'#B2B2B2',bd:'hair'})},
     linha:[agEst({bd:'hair'})],resp:8,cores:cor,
@@ -5277,7 +5277,7 @@ function agBkpModelo(ano){
       });
       if(dados.length)blocos.push({titulo:AG_BKP_PLUR[f],dados:dados});
     });
-    folhas.push(agBkpFolha(spec,{nome:AG_M3[m],titulo:'CALENDÁRIO DE EXPEDIENTES — '+AG_MES_EXT[m]+' DE '+a,cab:cab,larg:spec.larg,
+    folhas.push(agBkpFolha(spec,{nome:AG_M3[m],titulo:'AGENDA ADMINISTRATIVA — '+AG_MES_EXT[m]+' DE '+a,cab:cab,larg:spec.larg,
       blocos:blocos,legenda:true,resp:spec.resp}));
   }
   return folhas;
