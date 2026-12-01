@@ -1530,6 +1530,15 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 #secom-lqc .lqcAcoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:10px 0}
 #secom-lqc .lqcAcoes .hint{margin-right:auto}
 #secom-lqc .lqcSub{margin:16px 0 8px;font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* Configuração do Livro: uma linha por local. Quebra no celular, sem rolagem lateral. */
+#lqcCLocais .lqcLoc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#lqcCLocais .lqcLoc .lqcLocN{flex:0 0 26px;font:600 12px var(--mono);color:var(--brass);text-align:right}
+#lqcCLocais .lqcLoc input{flex:1 1 200px;min-width:0}
+#lqcCLocais .lqcLoc select{flex:1 1 220px;min-width:0}
+#lqcCLocais .lqcLoc .lqcLocBts{display:flex;gap:6px;flex:0 0 auto}
+#lqcC .lqcCMun{display:flex;align-items:center;gap:8px;margin:12px 0 0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
+#lqcC .lqcCMun input{width:auto;margin:0}
+#lqcC .lqcCBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lqcGrupo{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden}
 .lqcGrupoTit{background:#F3E9D2;padding:6px 12px;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
 .lqcItem{display:grid;grid-template-columns:190px 1fr 64px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
@@ -1854,8 +1863,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 <section id="tab-efetivo" class="hidden">
   <div class="subtabs" id="subEfetivo">
     <button data-sub="tripulacao" aria-selected="true">Tripulação</button>
-    <button data-sub="funcoes" aria-selected="false">Funções e Encargos</button>
-    <button data-sub="diasmar" aria-selected="false">Dias de Mar</button>
+    <button data-sub="movimentacao" aria-selected="false">Movimentação</button>
     <button data-sub="saude" aria-selected="false">Saúde</button>
     <button data-sub="plano" aria-selected="false">Plano de Busca</button>
     <button data-sub="tmft" aria-selected="false">TMFT</button>
@@ -1865,8 +1873,9 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
   <div id="sub-tripulacao">
     <div class="subtabs" id="subTri">
       <button data-tri="efetivo" aria-selected="true">Efetivo</button>
-      <button data-tri="movimentacao" aria-selected="false">Movimentação</button>
-      <button data-tri="controlegeral" aria-selected="false">Controle Geral</button>
+      <button data-tri="controlegeral" aria-selected="false">Disponibilidade de MIL</button>
+      <button data-tri="funcoes" aria-selected="false">Funções e Encargos</button>
+      <button data-tri="diasmar" aria-selected="false">Dias de Mar</button>
     </div>
     <div id="tri-efetivo">
     <div class="card reveal">
@@ -1897,6 +1906,30 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
     </div>
 
+  <div id="sub-controlegeral" class="hidden">
+    <div class="card reveal">
+      <h2>Disponibilidade de MIL</h2>
+      <p class="hint" style="margin:0 0 12px">Quem estará disponível em cada data: toda a tripulação e os destacados enquanto estão no navio, com os afastamentos (férias, LTS, licença, dispensa e trânsito) e as saídas previstas (destaque e curso). <b>Linha vazia = disponível.</b> Escolha uma data em "Disponíveis em" para ver a lista de quem está livre e de quem não está. No calendário, no ano corrente, o que terminou há mais de 5 dias sai daqui.</p>
+      <div class="row" style="margin-bottom:14px;align-items:flex-end;gap:10px">
+        <div style="flex:0 1 140px"><label>Ano</label><select id="cgAno"></select></div>
+      </div>
+      <div class="cgConsulta">
+        <div class="row" style="align-items:flex-end;gap:10px">
+          <div style="flex:0 1 200px"><label>Disponíveis em</label>
+            <input type="hidden" id="cgData"><input type="text" id="cgDataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+          <div style="align-self:flex-end"><button class="btn ghost" id="cgHoje" type="button">Hoje</button></div>
+        </div>
+        <div id="cgDisp"></div>
+      </div>
+      <div class="progWrap" id="cgWrap"></div>
+      <div id="cgLegenda" style="margin-top:12px"></div>
+      <p class="hint" style="margin:6px 2px 0">Toque numa barra para ver as datas. Arraste para os lados para ver o ano inteiro &mdash; no celular, com o dedo mesmo.</p>
+    </div>
+    <div class="progChip" id="cgChip"></div>
+  </div>
+  </div>
+
+  <!-- ---------- MOVIMENTAÇÃO (submódulo do Pessoal) ---------- -->
   <div id="sub-movimentacao" class="hidden">
     <div class="card reveal">
       <h2>Registrar movimento</h2>
@@ -1964,30 +1997,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
   </div>
 
-  <div id="sub-controlegeral" class="hidden">
-    <div class="card reveal">
-      <h2>Controle Geral</h2>
-      <p class="hint" style="margin:0 0 12px">Quem estará disponível em cada data: toda a tripulação e os destacados enquanto estão no navio, com os afastamentos (férias, LTS, licença, dispensa e trânsito) e as saídas previstas (destaque e curso). <b>Linha vazia = disponível.</b> Escolha uma data em "Disponíveis em" para ver a lista de quem está livre e de quem não está. No calendário, no ano corrente, o que terminou há mais de 5 dias sai daqui.</p>
-      <div class="row" style="margin-bottom:14px;align-items:flex-end;gap:10px">
-        <div style="flex:0 1 140px"><label>Ano</label><select id="cgAno"></select></div>
-      </div>
-      <div class="cgConsulta">
-        <div class="row" style="align-items:flex-end;gap:10px">
-          <div style="flex:0 1 200px"><label>Disponíveis em</label>
-            <input type="hidden" id="cgData"><input type="text" id="cgDataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
-          <div style="align-self:flex-end"><button class="btn ghost" id="cgHoje" type="button">Hoje</button></div>
-        </div>
-        <div id="cgDisp"></div>
-      </div>
-      <div class="progWrap" id="cgWrap"></div>
-      <div id="cgLegenda" style="margin-top:12px"></div>
-      <p class="hint" style="margin:6px 2px 0">Toque numa barra para ver as datas. Arraste para os lados para ver o ano inteiro &mdash; no celular, com o dedo mesmo.</p>
-    </div>
-    <div class="progChip" id="cgChip"></div>
-  </div>
-  </div>
-
-  <!-- ---------- FUNÇÕES E ENCARGOS ---------- -->
+  <!-- ---------- FUNÇÕES E ENCARGOS (card da Tripulação) ---------- -->
   <div id="sub-funcoes" class="hidden">
     <div class="card reveal">
       <h2>Funções e Encargos <span class="n" id="nFun">0</span></h2>
@@ -2008,7 +2018,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
   </div>
 
-  <!-- ---------- DIAS DE MAR ---------- -->
+  <!-- ---------- DIAS DE MAR (card da Tripulação) ---------- -->
   <div id="sub-diasmar" class="hidden">
     <div class="subtabs" id="subDM">
       <button data-dm="controle" aria-selected="true">Controle de DM</button>
@@ -2379,6 +2389,11 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <div style="flex:0 1 160px"><label>Próximo número</label><input type="text" id="papProxNum" inputmode="numeric"></div>
         <div style="align-self:flex-end"><button class="btn ghost" id="papAjustar">Ajustar numeração</button></div>
       </div>
+      <div class="row" style="margin-bottom:12px;align-items:flex-end">
+        <div style="flex:0 1 130px"><label>Ano</label><select id="papFAno"></select></div>
+        <div style="flex:0 1 190px"><label>Mês</label><select id="papFMes"></select></div>
+        <div style="align-self:center"><span class="hint" id="papFTot" style="margin:0"></span></div>
+      </div>
       <div class="scroller" id="listPap"></div>
     </div>
   </div>
@@ -2601,16 +2616,26 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     <div class="card reveal">
       <h2>Gerar papeleta de troca de serviço</h2>
       <div class="row">
-        <div><label>Dia anterior (quem sai)</label><input type="hidden" id="trDiaAnt" data-hifen="1"><input type="text" id="trDiaAntBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
-        <div><label>Dia posterior (quem entra)</label><input type="hidden" id="trDiaPos" data-hifen="1"><input type="text" id="trDiaPosBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+        <div><label>Serviço trocado</label><div class="chips" id="trServico">
+          <button type="button" class="chip" data-v="contramestre" aria-pressed="false">Contramestre</button>
+          <button type="button" class="chip" data-v="supervisor" aria-pressed="false">Supervisor</button></div></div>
+        <div id="trQtdBox" class="hidden"><label>Quantos dias</label><div class="chips" id="trQtd">
+          <button type="button" class="chip" data-v="um" aria-pressed="true">Um dia</button>
+          <button type="button" class="chip" data-v="varios" aria-pressed="false">Mais de um dia</button></div></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label id="trLabAnt">Dia anterior (quem sai)</label><input type="hidden" id="trDiaAnt" data-hifen="1"><input type="text" id="trDiaAntBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+        <div class="trFaixa hidden"><label>Até</label><input type="hidden" id="trDiaAntFim" data-hifen="1"><input type="text" id="trDiaAntFimBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+        <div><label id="trLabPos">Dia posterior (quem entra)</label><input type="hidden" id="trDiaPos" data-hifen="1"><input type="text" id="trDiaPosBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+        <div class="trFaixa hidden"><label>Até</label><input type="hidden" id="trDiaPosFim" data-hifen="1"><input type="text" id="trDiaPosFimBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
       </div>
       <div class="row" style="margin-top:12px">
         <div style="flex:1 1 240px"><label>Militar solicitante</label><select id="trSolic"></select></div>
         <div><label>Motivo</label><select id="trMotivo"><option value="">— selecione —</option><option>Particular</option><option>Necessidade do serviço</option></select></div>
       </div>
       <div class="row" style="margin-top:12px">
-        <div style="flex:1 1 260px"><label>Militar que dará o serviço no dia anterior</label><select id="trMilAnt"></select></div>
-        <div style="flex:1 1 260px"><label>Militar que dará o serviço no dia posterior</label><select id="trMilPos"></select></div>
+        <div style="flex:1 1 260px"><label id="trLabMilAnt">Militar que dará o serviço no dia anterior</label><select id="trMilAnt"></select></div>
+        <div style="flex:1 1 260px"><label id="trLabMilPos">Militar que dará o serviço no dia posterior</label><select id="trMilPos"></select></div>
       </div>
       <div class="row" style="margin-top:12px">
         <div style="flex:1 1 240px"><label>Ciente (Detalhista)</label><select id="trDetal"></select></div>
@@ -2620,6 +2645,11 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
     <div class="card reveal">
       <h2>Papeletas de troca geradas <span class="n" id="nTroca">0</span></h2>
+      <div class="row" style="margin-bottom:12px;align-items:flex-end">
+        <div style="flex:0 1 130px"><label>Ano</label><select id="trFAno"></select></div>
+        <div style="flex:0 1 190px"><label>Mês</label><select id="trFMes"></select></div>
+        <div style="align-self:center"><span class="hint" id="trFTot" style="margin:0"></span></div>
+      </div>
       <div class="scroller" id="listTroca"></div>
     </div>
   </div>
@@ -2735,9 +2765,9 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       </div>
       <div class="lqcLinha">
         <label>Navio<input type="text" id="lqcANavio" maxlength="120" value="AVHOTO" readonly></label>
-        <label>Porto<input type="text" id="lqcAPorto" maxlength="120" list="lqcPortos" autocomplete="off" placeholder="BNVC, Estação das Docas ou outro"></label><datalist id="lqcPortos"></datalist>
-        <label>Viagem de<input type="text" id="lqcAViagem" maxlength="120"></label>
-        <label>Para<input type="text" id="lqcAPara" maxlength="120"></label>
+        <label>Porto<select id="lqcAPorto"></select></label>
+        <label>Viagem de<select id="lqcAViagem"></select></label>
+        <label>Para<select id="lqcAPara"></select></label>
       </div>
       <div class="lqcAcoes">
         <span id="lqcAEstado" class="hint"></span>
@@ -2811,7 +2841,15 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 
     <div class="card reveal hidden" id="lqcC">
       <h2>Configuração</h2>
-      <p class="hint" style="margin:0">Aguardando a definição do que entra na Configuração do Livro de Quartos.</p>
+      <h3 class="lqcSub" style="margin-top:4px">Locais de Porto, Viagem de e Para</h3>
+      <p class="hint" style="margin:0 0 10px">Aparecem nesta ordem nos campos Porto, Viagem de e Para da Folha A. A <b>posição</b> é de onde o SIGAB puxa mar e vento: escolha o porto da Maré ou o município mais próximo do local.</p>
+      <div id="lqcCLocais"></div>
+      <label class="lqcCMun"><input type="checkbox" id="lqcCMun"> Depois desta lista, oferecer também os municípios do Pará</label>
+      <div class="lqcCBtns">
+        <button class="btn ghost" id="lqcCAdd" type="button">Incluir local</button>
+        <button class="btn" id="lqcCSalvar" type="button">Salvar locais</button>
+        <button class="btn ghost" id="lqcCPadrao" type="button">Voltar ao padrão</button>
+      </div>
     </div>
   </div>
 </section>
@@ -4674,6 +4712,7 @@ async function load(first){
     else SRV.__cmUnificado=true;
   }
   TRC=m.trocas||{itens:[]};
+  LQC_LOC=m.lqc_locais||null;
   SAU=m.saude||{inspecoes:[]};
   /* Plano de Busca: a chave pública não lê mais `pessoal` (passo 5b). O site usa o resumo
      (aniversário, sangue); o completo vem da função quando o Plano de Busca abre. */
@@ -4742,9 +4781,10 @@ function fillForms(){
   setDataDia('eData',t);setDataDia('gData',t);setDataDia('cSem',mondayOf(t));setDataDia('blData',t);
   setDataDia('detSemPorto',mondayOf(t));setDataDia('detDiaCond3',t);setDataDia('detDiaDem',t);setDataDia('detDiaRomaria',t);setDataDia('cgData',t);
   setDataDia('trDiaAnt',t);setDataDia('trDiaPos',addDias(t,1));
+  setDataDia('trDiaAntFim',t);setDataDia('trDiaPosFim',addDias(t,1));   /* a faixa começa de um dia só; o "até" se estica */
   setDataMes('gMes',m);
   ['eData','eFim','gData','cSem','fIni','fFim','pVal','pfIni','pfFim',
-    'detSemPorto','detDiaCond3','detDiaDem','detDiaRomaria','cgData','trDiaAnt','trDiaPos','blData',
+    'detSemPorto','detDiaCond3','detDiaDem','detDiaRomaria','cgData','trDiaAnt','trDiaPos','trDiaAntFim','trDiaPosFim','blData',
     'isData','isVenc','medVal','medBalData','ckData','rcData'].forEach(ligaCalDia);
   ['gMes'].forEach(ligaCalMes);
   if($('#ckLocal'))$('#ckLocal').value=CFG.local||'';
@@ -5141,7 +5181,7 @@ async function agMsgAbre(ref){
   $('#agMsgFaina').textContent=it?it.tit:'';
   $('#agMsgBusca').value='';
   $('#agMsgModal').classList.remove('hidden');
-  if(!podeVerSecom()){
+  if(!podeVerSecom('msg')){
     $('#agMsgLista').innerHTML='<div class="agmvazio">O banco de MSG do <b>SECOM</b> só abre para o ADMIN e para quem ele liberou.</div>';return;}
   if(SEC.msgs==null){
     $('#agMsgLista').innerHTML='<div class="agmvazio">Carregando as mensagens…</div>';
@@ -6084,6 +6124,7 @@ const SUB_SIGAB={
   ferias:[['programadas','Programação',['ferias']],['papeletas','Papeletas',['papeletas']]],
   servico:[['detalhes','Detalhes de Serviço',['detalhes']],['dservicos','Serviços',['servicos']],['dtrocas','Papeletas de troca',['trocas']]],
   munic:[['gastos','Gastos e paiol',['gastos','paiol','fornecedores']],['cardapio','Cardápio',['cardapio']],['rancho','Municiados',['rancho']]],
+  secom:[['msg','MSG (RX, TX, Controle de Prazos e Intérprete)',[]],['expediente','Expediente',[]],['lqc','Livro de Quarto de Convés',['lqc_locais']]],
   obtencao:[['radar','Radar e processos',['obtencao']],['dispensa','Dispensa Eletrônica',['obtencao','dispensa_modelos']],
     ['solemp','SOLEMPs e notas de empenho',['obtencao']],['pdm','Controle de PDM',['obtencao']]]
 };
@@ -6092,7 +6133,7 @@ const CHAVE_DONOS={crew:['efetivo'],efetivo:['efetivo'],saude:['efetivo'],medica
   tmft:['efetivo'],pessoal:['efetivo'],funcoes:['efetivo'],ferias:['ferias'],papeletas:['ferias'],
   servicos:['servico'],detalhes:['servico'],trocas:['servico'],gastos:['munic'],paiol:['munic'],fornecedores:['munic'],
   rancho:['munic'],cardapio:['munic'],comissoes:['munic'],diasmar:['painel','munic'],agenda:['agenda'],
-  obtencao:['obtencao'],dispensa_modelos:['obtencao'],catalogo_compras:['config','obtencao'],
+  obtencao:['obtencao'],dispensa_modelos:['obtencao'],catalogo_compras:['config','obtencao'],lqc_locais:['secom'],
   cfg:['painel','efetivo','ferias','servico','munic','agenda','obtencao','config']};
 const MOD_QUANTOCA=[['quadro','Quadro'],['historico','Histórico e Exportar'],['pessoal','Pessoal e Banco de dados']];
 /* Cada trava com 2FA só serve a quem EDITA o módulo dono dela: ter o 2FA não basta. */
@@ -6151,9 +6192,13 @@ function podeVer(tab){
   }
   return false;
 }
-/* SECOM: só o ADMIN e quem ele liberar no módulo. Nunca o acesso rápido. O 2FA vem na trava. */
-function podeVerSecom(){
-  return MODO==='conta'&&!!PERFIL&&PERFIL.status==='aprovado'&&(!!PERFIL.admin||permSigab('secom'));
+/* SECOM: só o ADMIN e quem ele liberar (o módulo inteiro ou só MSG, Expediente ou Livro de Quarto). Nunca o acesso rápido. */
+const SECOM_SUBS=['msg','expediente','lqc'];
+/* sem argumento: abre o SECOM (inteiro ou algum submódulo). Com `sub`: aquela parte */
+function podeVerSecom(sub){
+  if(!(MODO==='conta'&&!!PERFIL&&PERFIL.status==='aprovado'))return false;
+  if(PERFIL.admin||permSigab('secom'))return true;
+  return sub?permSigab('secom/'+sub):SECOM_SUBS.some(x=>permSigab('secom/'+x));
 }
 function nivelAcao(acao){
   const i=RAPIDO.find(x=>x.sistema==='sigab'&&x.modulo==='acao:'+acao);
@@ -6660,18 +6705,23 @@ $$('#subPainel button').forEach(b=>b.onclick=()=>{
   ['visao','diasmar','isvencer','vento','mare'].forEach(x=>$('#painel-'+x).classList.toggle('hidden',x!==SUB_PAINEL));
   renderPainel();
 });
+/* Pessoal: Tripulação (Efetivo, Disponibilidade de MIL, Funções e Encargos, Dias de Mar),
+   Movimentação, Saúde, Plano de Busca, TMFT e TMI. Os cards da Tripulação moram em blocos
+   próprios (sub-controlegeral fica dentro de sub-tripulacao; sub-funcoes e sub-diasmar, fora). */
+const EFE_TOPO=['tripulacao','movimentacao','saude','plano','tmft','tmi'];
+const EFE_TRI=[['efetivo','tri-efetivo'],['controlegeral','sub-controlegeral'],['funcoes','sub-funcoes'],['diasmar','sub-diasmar']];
+function efeMostra(){
+  const tri=SUB_EFE==='tripulacao';
+  EFE_TOPO.forEach(s=>$('#sub-'+s).classList.toggle('hidden',s!==SUB_EFE));
+  EFE_TRI.forEach(([k,id])=>$('#'+id).classList.toggle('hidden',!(tri&&SUB_TRI===k)));
+  $$('#subEfetivo button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub===SUB_EFE?'true':'false'));
+  $$('#subTri button').forEach(o=>o.setAttribute('aria-selected',o.dataset.tri===SUB_TRI?'true':'false'));
+}
 $$('#subEfetivo button').forEach(b=>b.onclick=()=>{
-  SUB_EFE=b.dataset.sub;
-  $$('#subEfetivo button').forEach(o=>o.setAttribute('aria-selected',o===b));
-  ['tripulacao','funcoes','diasmar','saude','plano','tmft','tmi'].forEach(s=>$('#sub-'+s).classList.toggle('hidden',s!==SUB_EFE));
-  renderEfetivo();
+  SUB_EFE=b.dataset.sub; efeMostra(); renderEfetivo();
 });
 $$('#subTri button').forEach(b=>b.onclick=()=>{
-  SUB_TRI=b.dataset.tri;
-  $$('#subTri button').forEach(o=>o.setAttribute('aria-selected',o===b));
-  [['efetivo','tri-efetivo'],['movimentacao','sub-movimentacao'],['controlegeral','sub-controlegeral']]
-    .forEach(([k,id])=>$('#'+id).classList.toggle('hidden',k!==SUB_TRI));
-  renderEfetivo();
+  SUB_TRI=b.dataset.tri; efeMostra(); renderEfetivo();
 });
 $$('#subFun button').forEach(b=>b.onclick=()=>{
   FUN_VISAO=b.dataset.fun;
@@ -11929,15 +11979,15 @@ function renderDetalhes(){
 function renderEfetivo(){
   if(SUB_EFE==='tripulacao'){
     if(SUB_TRI==='efetivo')renderPessoal();
-    if(SUB_TRI==='movimentacao')renderEfe();
     if(SUB_TRI==='controlegeral')renderControleGeral();
+    if(SUB_TRI==='funcoes')renderFuncoes();
+    if(SUB_TRI==='diasmar'){
+      if(SUB_DM==='controle')renderControleDM();
+      else if(SUB_DM==='controletv')renderControleTV();
+      else renderInsercaoDM();
+    }
   }
-  if(SUB_EFE==='funcoes')renderFuncoes();
-  if(SUB_EFE==='diasmar'){
-    if(SUB_DM==='controle')renderControleDM();
-    else if(SUB_DM==='controletv')renderControleTV();
-    else renderInsercaoDM();
-  }
+  if(SUB_EFE==='movimentacao')renderEfe();
   if(SUB_EFE==='saude')renderSaude();
   if(SUB_EFE==='plano')renderPlano();
   if(SUB_EFE==='tmft')renderTmft();
@@ -15128,8 +15178,7 @@ function renderIsVencer(){
     $$('.tabs button').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='efetivo'));
     ['painel','efetivo','ferias','servico','munic','pag','docs','export','config']
       .forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!=='efetivo'));
-    $$('#subEfetivo button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub==='saude'));
-    ['tripulacao','funcoes','diasmar','saude','plano','tmft','tmi'].forEach(x=>$('#sub-'+x).classList.toggle('hidden',x!=='saude'));
+    efeMostra();
     $$('#subSaude button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub==='inspecoes'));
     ['inspecoes','medicamentos'].forEach(x=>$('#saude-'+x).classList.toggle('hidden',x!=='inspecoes'));
     renderEfetivo();
@@ -16888,7 +16937,31 @@ $('#svDemAdd').onclick=async()=>{
   if(ok)toast('Serviço incluído.');
 };
 
-/* ===== serviço — papeletas de troca ===== */
+/* ===== serviço — papeletas de troca =====
+   Serviço trocado: Contramestre (papeleta de sempre; o tipo só fica registrado) ou Supervisor.
+   O Supervisor troca um dia (papeleta de sempre) ou uma faixa de dias — ele cobre, por exemplo,
+   o fim de semana inteiro. Na faixa, cada militar "dará o serviço entre os dias X e Y".
+   Registro: servico ('contramestre'|'supervisor'); na faixa, também diaAntFim e diaPosFim.
+   Papeletas antigas não têm servico nem fim: saem como sempre. */
+const TR_SERVICO={contramestre:'Contramestre',supervisor:'Supervisor'};
+function trEscolha(id){const b=document.querySelector('#'+id+' .chip[aria-pressed="true"]');return b?b.dataset.v:'';}
+function trEmFaixa(){return trEscolha('trServico')==='supervisor'&&trEscolha('trQtd')==='varios';}
+function trocaEmFaixa(t){return !!(t&&t.diaAntFim&&t.diaPosFim);}
+function trAjustaForm(){
+  const sup=trEscolha('trServico')==='supervisor', faixa=trEmFaixa(), q=faixa?'período':'dia';
+  $('#trQtdBox').classList.toggle('hidden',!sup);
+  $$('#subserv-dtrocas .trFaixa').forEach(e=>e.classList.toggle('hidden',!faixa));
+  $('#trLabAnt').textContent=faixa?'Período anterior — de':'Dia anterior (quem sai)';
+  $('#trLabPos').textContent=faixa?'Período posterior — de':'Dia posterior (quem entra)';
+  $('#trLabMilAnt').textContent='Militar que dará o serviço no '+q+' anterior';
+  $('#trLabMilPos').textContent='Militar que dará o serviço no '+q+' posterior';
+}
+['trServico','trQtd'].forEach(id=>$$('#'+id+' .chip').forEach(b=>b.onclick=()=>{
+  $$('#'+id+' .chip').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+  trAjustaForm();
+}));
+/* "05/12/2026" ou, na faixa, "05/12/2026 A 07/12/2026" */
+function trPeriodoTxt(ini,fim,meio){return brDate(ini)+(fim?meio+brDate(fim):'');}
 function nomeArquivoTroca(t){
   const sol=milPorId(t.solicitanteId);
   const nome=sol?String(sol.nome).replace(/\s+/g,'_'):'MILITAR';
@@ -16904,15 +16977,20 @@ function pdfTrocaServico(D,t){
   D.txt('AVISO HIDROCEANOGRÁFICO FLUVIAL RIO TOCANTINS',105,y,{size:13,font:'F2',align:'center'});y+=10;
   D.txt('PAPELETA DE TROCA DE SERVIÇO',105,y,{size:13,font:'F2',align:'center'});y+=14;
 
-  const prefixoTroca='TROCA DE SERVIÇO ENTRE O DIA ', dataAnt=brDate(t.diaAnt), meioTroca=' E O DIA ', dataPos=brDate(t.diaPos);
+  const faixa=trocaEmFaixa(t), rotAnt=faixa?'(PERÍODO ANTERIOR)':'(DIA ANTERIOR)', rotPos=faixa?'(PERÍODO POSTERIOR)':'(DIA POSTERIOR)';
+  const prefixoTroca=faixa?'TROCA DE SERVIÇO ENTRE OS PERÍODOS DE ':'TROCA DE SERVIÇO ENTRE O DIA ';
+  const dataAnt=faixa?trPeriodoTxt(t.diaAnt,t.diaAntFim,' A '):brDate(t.diaAnt);
+  const meioTroca=faixa?' E DE ':' E O DIA ';
+  const dataPos=faixa?trPeriodoTxt(t.diaPos,t.diaPosFim,' A '):brDate(t.diaPos);
   const fraseTroca=prefixoTroca+dataAnt+meioTroca+dataPos;
-  D.txt(fraseTroca,105,y,{size:10.5,align:'center'});
-  const x0Troca=105-larguraTxt(fraseTroca,10.5)/2;
-  const cDataAnt=x0Troca+larguraTxt(prefixoTroca,10.5)+larguraTxt(dataAnt,10.5)/2;
-  const cDataPos=x0Troca+larguraTxt(prefixoTroca+dataAnt+meioTroca,10.5)+larguraTxt(dataPos,10.5)/2;
+  let tamTroca=10.5; while(larguraTxt(fraseTroca,tamTroca)>172&&tamTroca>8)tamTroca-=0.25;   /* a faixa é mais longa: cabe na linha */
+  D.txt(fraseTroca,105,y,{size:tamTroca,align:'center'});
+  const x0Troca=105-larguraTxt(fraseTroca,tamTroca)/2;
+  const cDataAnt=x0Troca+larguraTxt(prefixoTroca,tamTroca)+larguraTxt(dataAnt,tamTroca)/2;
+  const cDataPos=x0Troca+larguraTxt(prefixoTroca+dataAnt+meioTroca,tamTroca)+larguraTxt(dataPos,tamTroca)/2;
   y+=5;
-  D.txt('(DIA ANTERIOR)',cDataAnt,y,{size:7.5,align:'center'});
-  D.txt('(DIA POSTERIOR)',cDataPos,y,{size:7.5,align:'center'});
+  D.txt(rotAnt,cDataAnt,y,{size:7.5,align:'center'});
+  D.txt(rotPos,cDataPos,y,{size:7.5,align:'center'});
   y+=13;
 
   const sol=milPorId(t.solicitanteId);
@@ -16924,20 +17002,22 @@ function pdfTrocaServico(D,t){
   D.txt('MOTIVO: '+(t.motivo||''),18,y,{size:10.5});y+=15;
 
   const mA=milPorId(t.milAntId), mP=milPorId(t.milPosId);
-  const prefM='MILITAR QUE DARÁ O SERVIÇO NO DIA ';
-  D.txt(prefM+brDate(t.diaAnt),18,y,{size:10});
-  const cDia1=18+larguraTxt(prefM,10)+larguraTxt(brDate(t.diaAnt),10)/2;
+  const prefM=faixa?'MILITAR QUE DARÁ O SERVIÇO ENTRE OS DIAS ':'MILITAR QUE DARÁ O SERVIÇO NO DIA ';
+  const quandoAnt=faixa?trPeriodoTxt(t.diaAnt,t.diaAntFim,' E '):brDate(t.diaAnt);
+  const quandoPos=faixa?trPeriodoTxt(t.diaPos,t.diaPosFim,' E '):brDate(t.diaPos);
+  D.txt(prefM+quandoAnt,18,y,{size:10});
+  const cDia1=18+larguraTxt(prefM,10)+larguraTxt(quandoAnt,10)/2;
   y+=4.6;
-  D.txt('(DIA ANTERIOR)',cDia1,y,{size:7.5,align:'center'});
+  D.txt(rotAnt,cDia1,y,{size:7.5,align:'center'});
   y+=6.5;
   D.txt(mA?rotulo(mA):'',18,y,{size:10.5});
   D.txt('ASSINATURA',153,y-3.5,{size:7.5,align:'center'});y+=4.5;
   D.txt('(GRAD/NOME)',18,y,{size:7.5});y+=13;
 
-  D.txt(prefM+brDate(t.diaPos),18,y,{size:10});
-  const cDia2=18+larguraTxt(prefM,10)+larguraTxt(brDate(t.diaPos),10)/2;
+  D.txt(prefM+quandoPos,18,y,{size:10});
+  const cDia2=18+larguraTxt(prefM,10)+larguraTxt(quandoPos,10)/2;
   y+=4.6;
-  D.txt('(DIA POSTERIOR)',cDia2,y,{size:7.5,align:'center'});
+  D.txt(rotPos,cDia2,y,{size:7.5,align:'center'});
   y+=6.5;
   D.txt(mP?rotulo(mP):'',18,y,{size:10.5});
   D.txt('ASSINATURA',153,y-3.5,{size:7.5,align:'center'});y+=4.5;
@@ -16960,14 +17040,22 @@ function pdfTrocaServico(D,t){
   D.txt('Imediato',xD,y,{size:9.5,align:'center'});
 }
 $('#trGerar').onclick=async()=>{
+  const servico=trEscolha('trServico'), faixa=trEmFaixa();
   const diaAnt=$('#trDiaAnt').value, diaPos=$('#trDiaPos').value;
+  const diaAntFim=faixa?$('#trDiaAntFim').value:'', diaPosFim=faixa?$('#trDiaPosFim').value:'';
   const solic=$('#trSolic').value, milAnt=$('#trMilAnt').value, milPos=$('#trMilPos').value;
+  if(!servico){toast('Escolha o serviço trocado: Contramestre ou Supervisor.',true);return;}
   if(!diaAnt||!diaPos){toast('Informe as duas datas da troca.',true);return;}
+  if(faixa){
+    if(!diaAntFim||!diaPosFim){toast('Informe o último dia de cada período.',true);return;}
+    if(diaAntFim<diaAnt||diaPosFim<diaPos){toast('Em cada período, o "até" não pode vir antes do "de".',true);return;}
+  }
   if(!solic){toast('Escolha o militar solicitante.',true);return;}
-  if(!milAnt||!milPos){toast('Escolha os militares que darão o serviço nos dois dias.',true);return;}
+  if(!milAnt||!milPos){toast('Escolha os militares que darão o serviço '+(faixa?'nos dois períodos.':'nos dois dias.'),true);return;}
   const detalId=$('#trDetal').value, autId=$('#trAut').value;
-  const t={id:uid(),diaAnt,diaPos,solicitanteId:solic,motivo:$('#trMotivo').value.trim(),
+  const t={id:uid(),servico,diaAnt,diaPos,solicitanteId:solic,motivo:$('#trMotivo').value.trim(),
     milAntId:milAnt,milPosId:milPos,detalhistaId:detalId,autId,ts:Date.now()};
+  if(faixa){t.diaAntFim=diaAntFim;t.diaPosFim=diaPosFim;}
   const btn=$('#trGerar'), rot=btn.textContent;
   btn.disabled=true;btn.textContent='Gerando…';
   try{
@@ -16985,16 +17073,39 @@ $('#trGerar').onclick=async()=>{
   }catch(err){toast('Falhou ao montar a papeleta: '+(err&&err.message?err.message:'erro'),true);}
   finally{btn.disabled=false;btn.textContent=rot;}
 };
+/* Filtro de Ano e Mês das listas de papeletas (troca e férias). Abre no mês atual;
+   "Todos os meses" mostra o ano inteiro. Devolve {ano:'AAAA', mes:'' | '01'..'12'}. */
+function filtroMesAno(pre,datas,aoMudar){
+  const sA=$('#'+pre+'Ano'), sM=$('#'+pre+'Mes'), h=hoje();
+  if(!sM.dataset.pronto){
+    sM.innerHTML='<option value="">Todos os meses</option>'+MESES_EXT.map((m,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">'+m+'</option>').join('');
+    sM.value=h.slice(5,7); sM.dataset.pronto='1';
+  }
+  const anos=[...new Set(datas.filter(Boolean).map(x=>String(x).slice(0,4)).concat([h.slice(0,4)]))].sort().reverse();
+  const quer=sA.value||h.slice(0,4);
+  sA.innerHTML=anos.map(a=>'<option'+(a===quer?' selected':'')+'>'+a+'</option>').join('');
+  sA.onchange=sM.onchange=aoMudar;
+  return {ano:sA.value,mes:sM.value};
+}
+const dentroDoFiltro=(iso,f)=>!!iso&&String(iso).slice(0,4)===f.ano&&(!f.mes||String(iso).slice(5,7)===f.mes);
+function filtroResumo(pre,n,total,f){
+  $('#'+pre+'Tot').textContent=n+' '+(f.mes?'em '+MESES_EXT[+f.mes-1].toLowerCase()+' de '+f.ano:'em '+f.ano)+' · '+total+' no total';
+}
+/* a lista de trocas usa a data do dia anterior; em ordem de data */
 function renderTrocas(){
-  const lst=TRC.itens.slice().sort((a,b)=>b.ts-a.ts);
+  const f=filtroMesAno('trF',TRC.itens.map(t=>t.diaAnt),renderTrocas);
+  const lst=TRC.itens.filter(t=>dentroDoFiltro(t.diaAnt,f))
+    .sort((a,b)=>String(a.diaAnt).localeCompare(String(b.diaAnt))||a.ts-b.ts);
   $('#nTroca').textContent=pad(lst.length);
-  $('#listTroca').innerHTML=lst.length?('<table><thead><tr><th>Solicitante</th><th style="width:100px">Dia ant.</th>'+
+  filtroResumo('trF',lst.length,TRC.itens.length,f);
+  $('#listTroca').innerHTML=lst.length?('<table><thead><tr><th>Solicitante</th><th>Serviço</th><th style="width:100px">Dia ant.</th>'+
     '<th style="width:100px">Dia pos.</th><th>Motivo</th><th></th></tr></thead><tbody>'+
-    lst.map(t=>'<tr><td>'+esc(nomeDe(t.solicitanteId))+'</td><td class="mono">'+brDate(t.diaAnt)+'</td>'+
-      '<td class="mono">'+brDate(t.diaPos)+'</td><td style="color:var(--muted)">'+esc(t.motivo||'—')+'</td>'+
+    lst.map(t=>'<tr><td>'+esc(nomeDe(t.solicitanteId))+'</td><td>'+esc(TR_SERVICO[t.servico]||'—')+'</td>'+
+      '<td class="mono">'+trPeriodoTxt(t.diaAnt,t.diaAntFim,' a ')+'</td>'+
+      '<td class="mono">'+trPeriodoTxt(t.diaPos,t.diaPosFim,' a ')+'</td><td style="color:var(--muted)">'+esc(t.motivo||'—')+'</td>'+
       '<td class="acts"><button class="mini" data-retr="'+t.id+'">Baixar de novo</button>'+
       '<button class="mini del" data-trdel="'+t.id+'">Excluir</button></td></tr>').join('')+
-    '</tbody></table>'):'<p class="hint" style="margin:0">Nenhuma papeleta de troca gerada ainda.</p>';
+    '</tbody></table>'):'<p class="hint" style="margin:0">Nenhuma papeleta de troca neste período.</p>';
   $$('#listTroca [data-retr]').forEach(b=>b.onclick=()=>{
     const t=TRC.itens.find(v=>v.id===b.dataset.retr);if(!t)return;
     const D=new Pdf();pdfTrocaServico(D,t);
@@ -17136,7 +17247,7 @@ function dmLigaBaseline(host){
       dmSetBaseline(inp.dataset.dmbase,inp.value.replace(',','.'));
       const ok=await salvar('diasmar',DM);
       toast(ok?'Base atualizada.':'Não foi possível gravar.',!ok);
-      if(SUB_EFE==='diasmar'&&SUB_DM==='controle')renderControleDM();
+      if(SUB_EFE==='tripulacao'&&SUB_TRI==='diasmar'&&SUB_DM==='controle')renderControleDM();
     });
   });
 }
@@ -18896,6 +19007,14 @@ async function secCarrega(){
 function renderSecom(){
   const pode=podeVerSecom();                                 /* só o ADMIN e quem ele liberou; sem 2FA */
   if(!pode){SEC.msgs=null;SEC.corpos={};}                    /* sem permissão, nada fica na memória */
+  if(pode){
+    /* mostra só as partes liberadas; se a atual não vale, vai para a primeira que vale */
+    SECOM_SUBS.forEach(x=>{const b=document.querySelector('#subSecom button[data-sub="'+x+'"]'); if(b)b.classList.toggle('hidden',!podeVerSecom(x));});
+    if(!podeVerSecom(SEC.sub)){
+      SEC.sub=SECOM_SUBS.find(x=>podeVerSecom(x));
+      $$('#subSecom button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub===SEC.sub));
+    }
+  }
   $('#secom-msg').classList.toggle('hidden',!pode||SEC.sub!=='msg');
   $('#secom-expediente').classList.toggle('hidden',!pode||SEC.sub!=='expediente');
   $('#secom-lqc').classList.toggle('hidden',!pode||SEC.sub!=='lqc');
@@ -19464,7 +19583,68 @@ function lqcRender(){
   if(LQC.sub==='B')lqcRenderB();
   if(LQC.sub==='hist')lqcRenderHist();
   if(LQC.sub==='exp')lqcRenderExp();
+  if(LQC.sub==='cfg')lqcRenderCfg();
 }
+/* ── Configuração: locais de Porto / Viagem de / Para ── */
+function lqcPosOpcoes(lat,lon){
+  const v=(a,b)=>a+'|'+b, at=lat!=null&&lat!==''&&lon!=null&&lon!==''?v(+lat,+lon):'';
+  const mare=MARE_DADOS.portos.map(p=>[v(p.lat,p.lon),p.nome]), mun=PA_CIDADES.map(c=>[v(c.lat,c.lon),c.n]);
+  const conhece=at&&mare.concat(mun).some(([k])=>k===at);
+  const op=([k,n])=>'<option value="'+k+'"'+(k===at?' selected':'')+'>'+esc(n)+'</option>';
+  return '<option value=""'+(at?'':' selected')+'>sem posição (só o nome)</option>'+
+    (at&&!conhece?'<option value="'+at+'" selected>posição gravada ('+(+lat).toFixed(3)+', '+(+lon).toFixed(3)+')</option>':'')+
+    '<optgroup label="Portos da Maré">'+mare.map(op).join('')+'</optgroup>'+
+    '<optgroup label="Municípios do Pará">'+mun.map(op).join('')+'</optgroup>';
+}
+function lqcRenderCfg(){
+  if(!LQC.cfg){const c=lqcLocCfg();LQC.cfg={locais:c.locais.map(x=>Object.assign({},x)),municipios:c.municipios!==false};}
+  const L=LQC.cfg.locais;
+  $('#lqcCLocais').innerHTML=L.length?L.map((x,i)=>'<div class="lqcLoc" data-i="'+i+'"><span class="lqcLocN">'+(i+1)+'</span>'+
+    '<input type="text" maxlength="80" data-loc="n" value="'+esc(x.n)+'" placeholder="Nome do local" aria-label="Nome do local '+(i+1)+'">'+
+    '<select data-loc="pos" aria-label="Posição do local '+(i+1)+'">'+lqcPosOpcoes(x.lat,x.lon)+'</select>'+
+    '<span class="lqcLocBts"><button type="button" class="mini" data-locmv="-1"'+(i?'':' disabled')+' aria-label="Subir">&#9650;</button>'+
+    '<button type="button" class="mini" data-locmv="1"'+(i<L.length-1?'':' disabled')+' aria-label="Descer">&#9660;</button>'+
+    '<button type="button" class="mini del" data-locdel aria-label="Excluir">Excluir</button></span></div>').join('')
+    :'<p class="hint" style="margin:0">Nenhum local na lista.</p>';
+  $('#lqcCMun').checked=LQC.cfg.municipios;
+}
+/* o que está nos campos volta para LQC.cfg antes de mexer na ordem ou gravar */
+function lqcCfgLe(){
+  $$('#lqcCLocais .lqcLoc').forEach(r=>{
+    const x=LQC.cfg.locais[+r.dataset.i]; if(!x)return;
+    x.n=r.querySelector('[data-loc="n"]').value.replace(/\s+/g,' ').trim();
+    const p=r.querySelector('[data-loc="pos"]').value;
+    if(p){const [a,b]=p.split('|');x.lat=+a;x.lon=+b;}else{delete x.lat;delete x.lon;}
+  });
+  LQC.cfg.municipios=$('#lqcCMun').checked;
+}
+$('#lqcCLocais').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const r=b.closest('.lqcLoc'), i=+r.dataset.i, L=LQC.cfg.locais;
+  lqcCfgLe();
+  if(b.dataset.locmv){const j=i+(+b.dataset.locmv); if(j<0||j>=L.length)return; [L[i],L[j]]=[L[j],L[i]];}
+  else if(b.hasAttribute('data-locdel'))L.splice(i,1);
+  lqcRenderCfg();
+});
+$('#lqcCAdd').onclick=()=>{
+  lqcCfgLe(); LQC.cfg.locais.push({n:''}); lqcRenderCfg();
+  const ins=$$('#lqcCLocais [data-loc="n"]'); if(ins.length)ins[ins.length-1].focus();
+};
+$('#lqcCPadrao').onclick=()=>confirmar('Voltar ao padrão','A lista volta a ser BNVC, Estação das Docas e os portos da Maré, com os municípios do Pará depois. Só vale depois de Salvar locais.',
+  ()=>{const p=lqcLocaisPadrao();LQC.cfg={locais:p.locais,municipios:true};lqcRenderCfg();});
+$('#lqcCSalvar').onclick=async()=>{
+  lqcCfgLe();
+  const L=LQC.cfg.locais;
+  if(L.some(x=>!x.n)){toast('Dê um nome a cada local (ou exclua a linha vazia).',true);return;}
+  const vistos=new Set();
+  for(const x of L){const k=lqcSa(x.n).toLowerCase(); if(vistos.has(k)){toast('"'+x.n+'" aparece duas vezes na lista.',true);return;} vistos.add(k);}
+  const novo={locais:L.map(x=>x.lat!=null?{n:x.n,lat:x.lat,lon:x.lon}:{n:x.n}),municipios:LQC.cfg.municipios};
+  if(await salvar('lqc_locais',novo)){
+    LQC_LOC=novo;
+    if(LQC.fa)['#lqcAPorto','#lqcAViagem','#lqcAPara'].forEach(s=>lqcSelLocal($(s),$(s).value));
+    toast('Locais gravados.');
+  }
+};
 function lqcIrPara(sub){
   LQC.sub=sub;
   $$('#subLqc button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub===sub?'true':'false'));
@@ -19486,7 +19666,7 @@ function lqcOpcoesQuarto(sel,atual){
 }
 function lqcPrepara(){
   LQC.pronto=true;
-  $('#lqcPortos').innerHTML=LQC_PORTOS.map(p=>'<option value="'+esc(p.n)+'">'+esc(p.cidade)+'</option>').join('')+PA_CIDADES.map(c=>'<option value="'+esc(c.n)+'"></option>').join('');
+  ['#lqcAPorto','#lqcAViagem','#lqcAPara'].forEach(s=>lqcSelLocal($(s),''));
   const eu=PERFIL&&PERFIL.militar?PERFIL.militar.id:'';
   LQC.fa={data:hoje(),quarto:lqcQuartoAgora(),resp_id:eu,itens:{},cab:{navio:lqcNavio(),porto:'',viagem_de:'',para:''},id:0};
   LQC.fb={data:hoje(),quarto:lqcQuartoAgora(),resp_id:eu,id:0};
@@ -19507,22 +19687,46 @@ function lqcRenderSimb(){
 
 
 /* ── mar e vento do porto: mesma fonte e mesma conta do Painel · Vento/Onda (consultaVentoVaga, Beaufort e Douglas) ── */
-const LQC_PORTOS=[{n:'BNVC',cidade:'Belém'},{n:'Estação das Docas',cidade:'Belém'}];
+/* ── locais de Porto, Viagem de e Para ──
+   Padrão: BNVC e Estação das Docas (as principais), depois os portos do Painel · Maré e, por fim,
+   os municípios do Pará (a lista do Painel · Vento/Onda). Quem tem o Livro de Quarto muda a lista
+   em Configuração; ela fica na chave lqc_locais = {locais:[{n,lat,lon}], municipios:true|false}.
+   lat/lon é de onde se puxa mar e vento; local sem posição só serve de nome. */
+let LQC_LOC=null;
+function lqcLocaisPadrao(){
+  const bel=PA_CIDADES.find(c=>c.n==='Belém')||{lat:-1.4558,lon:-48.5039};
+  return {locais:[{n:'BNVC',lat:bel.lat,lon:bel.lon},{n:'Estação das Docas',lat:bel.lat,lon:bel.lon}]
+    .concat(MARE_DADOS.portos.map(p=>({n:p.nome,lat:p.lat,lon:p.lon}))),municipios:true};
+}
+function lqcLocCfg(){return LQC_LOC&&Array.isArray(LQC_LOC.locais)?LQC_LOC:lqcLocaisPadrao();}
+/* monta o select no padrão do site; valor antigo que não está mais na lista continua aparecendo */
+function lqcSelLocal(sel,atual){
+  if(!sel)return;
+  const c=lqcLocCfg(), a=String(atual||''), nomes=c.locais.map(x=>x.n);
+  const mun=c.municipios!==false?PA_CIDADES.map(x=>x.n).filter(n=>!nomes.includes(n)):[];
+  const op=n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>';
+  sel.innerHTML='<option value="">—</option>'+(a&&!nomes.includes(a)&&!mun.includes(a)?op(a):'')+
+    '<optgroup label="Principais">'+nomes.map(op).join('')+'</optgroup>'+
+    (mun.length?'<optgroup label="Municípios do Pará">'+mun.map(op).join('')+'</optgroup>':'');
+  sel.value=a;
+}
 const lqcSa=t=>secSemAcento(t).replace(/\s+/g,' ').trim();
 /* o livro escreve SW, W e NW; o Painel usa SO, O e NO */
 const lqcRumoLivro=r=>({SO:'SW',O:'W',NO:'NW'}[normRumo(r)]||normRumo(r));
 const lqcRumoGraus=g=>lqcRumoLivro(rumoDe(g));
 function lqcLocal(porto){
   const k=lqcSa(porto); if(!k)return null;
-  const p=LQC_PORTOS.find(x=>lqcSa(x.n)===k);
-  const c=PA_CIDADES.find(x=>lqcSa(x.n)===lqcSa(p?p.cidade:porto));
-  return c?{cidade:c.n,lat:c.lat,lon:c.lon,rotulo:p?p.n+' ('+c.n+')':c.n}:null;
+  const l=lqcLocCfg().locais.find(x=>lqcSa(x.n)===k&&x.lat!=null&&x.lon!=null&&x.lat!==''&&x.lon!=='');
+  if(l)return {cidade:l.n,lat:+l.lat,lon:+l.lon,rotulo:l.n};
+  const c=PA_CIDADES.find(x=>lqcSa(x.n)===k);
+  return c?{cidade:c.n,lat:c.lat,lon:c.lon,rotulo:c.n}:null;
 }
 async function lqcClima(loc){
-  const c=LQC.clima[loc.cidade];
+  const k=(+loc.lat).toFixed(4)+'|'+(+loc.lon).toFixed(4);      /* mesma posição, mesma consulta (BNVC e Estação das Docas) */
+  const c=LQC.clima[k];
   if(c&&Date.now()-c.t<30*60*1000)return c.d;
   const d=await consultaVentoVaga(loc.lat,loc.lon);
-  LQC.clima[loc.cidade]={t:Date.now(),d:d};
+  LQC.clima[k]={t:Date.now(),d:d};
   return d;
 }
 /* o quarto dura 4 h (ou 12 h): vale a pior condição dentro dele, que é o que se registra */
@@ -19545,7 +19749,7 @@ async function lqcPreencheClima(forca){
   if(!forca&&f.id){st.textContent='';return;}               /* quarto já gravado: não mexe no que está lá */
   if(!porto){st.textContent='Informe o porto para puxar mar e vento do local.';return;}
   const loc=lqcLocal(porto);
-  if(!loc){st.textContent='Sem posição conhecida para "'+porto+'". Escolha BNVC, Estação das Docas ou um município do Pará, ou preencha mar e vento à mão.';return;}
+  if(!loc){st.textContent='Sem posição conhecida para "'+porto+'". Dê uma posição a ele em Configuração, ou preencha mar e vento à mão.';return;}
   if(!/^\d{2}-\d{2}$/.test(quarto)){st.textContent='';return;}
   const tok=++LQC.tokClima;
   st.textContent='Consultando mar e vento de '+loc.rotulo+'…';
@@ -19743,8 +19947,8 @@ async function lqcRenderA(recarrega){
   try{await lqcMes(lqcYm(f.data),recarrega);}
   catch(e){$('#lqcAEstado').textContent=e.message;}
   lqcCarregaFormA();
-  f.cab.navio=LQC_NAVIO; $('#lqcANavio').value=LQC_NAVIO; $('#lqcAPorto').value=f.cab.porto||'';
-  $('#lqcAViagem').value=f.cab.viagem_de||''; $('#lqcAPara').value=f.cab.para||'';
+  f.cab.navio=LQC_NAVIO; $('#lqcANavio').value=LQC_NAVIO; lqcSelLocal($('#lqcAPorto'),f.cab.porto);
+  lqcSelLocal($('#lqcAViagem'),f.cab.viagem_de); lqcSelLocal($('#lqcAPara'),f.cab.para);
   $('#lqcAResp').value=f.resp_id||'';
   lqcRenderItens();
   $('#lqcADia').innerHTML=lqcTabelaAHtml(f.data,lqcDoMes(lqcYm(f.data)).filter(x=>x.folha==='A'&&x.data===f.data));
@@ -23041,8 +23245,11 @@ function refazerPapeleta(id){
 }
 function renderPapeletas(){
   $('#papProxNum').value=PAP.proximoNumero;
-  const lst=PAP.itens.slice().sort((a,b)=>b.numero-a.numero);
+  /* filtro pelo mês de início das férias / licença / trânsito; dentro dele, do número maior para o menor */
+  const f=filtroMesAno('papF',PAP.itens.map(r=>r.ini),renderPapeletas);
+  const lst=PAP.itens.filter(r=>dentroDoFiltro(r.ini,f)).sort((a,b)=>b.numero-a.numero);
   $('#nPap').textContent=pad(lst.length);
+  filtroResumo('papF',lst.length,PAP.itens.length,f);
   $('#listPap').innerHTML=lst.length?('<table><thead><tr><th style="width:50px">Nº</th><th>Militar</th>'+
     '<th style="width:90px">Tipo</th><th style="width:80px">Ano</th><th style="width:100px">Início</th><th style="width:100px">Término</th>'+
     '<th class="num" style="width:60px">Dias</th><th></th></tr></thead><tbody>'+
@@ -23052,7 +23259,7 @@ function renderPapeletas(){
       '<td class="num">'+r.dias+'</td>'+
       '<td class="acts"><button class="mini" data-refaz="'+r.id+'">Baixar de novo</button>'+
       '<button class="mini del" data-papdel="'+r.id+'">Excluir</button></td></tr>').join('')+
-    '</tbody></table>'):'<p class="hint" style="margin:0">Nenhuma papeleta gerada ainda.</p>';
+    '</tbody></table>'):'<p class="hint" style="margin:0">Nenhuma papeleta neste período.</p>';
   $$('#listPap [data-refaz]').forEach(b=>b.onclick=()=>refazerPapeleta(b.dataset.refaz));
   $$('#listPap [data-papdel]').forEach(b=>b.onclick=()=>confirmar('Excluir papeleta',
     'O registro sai da lista. O número não volta a ser sugerido automaticamente.',async()=>{
