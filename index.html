@@ -1539,6 +1539,16 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 #lqcC .lqcCMun{display:flex;align-items:center;gap:8px;margin:12px 0 0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
 #lqcC .lqcCMun input{width:auto;margin:0}
 #lqcC .lqcCBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* alteração esperando o Imediato */
+.lqcPendTag{display:inline-block;margin:2px 0 0 6px;padding:1px 8px;border-radius:10px;border:1px solid var(--terra);color:var(--terra);background:#FBF1E4;font:600 10.5px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#lqcCPend .lqcPendIt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#FFFDF7}
+#lqcCPend .lqcPendCab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 6px}
+#lqcCPend .lqcPendDif{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#lqcCPend .lqcPendDif>div{min-width:0}
+#lqcCPend .lqcPendDif b{display:block;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+#lqcCPend .lqcPendTxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px}
+#lqcCPend ul{margin:0;padding-left:18px;font-size:13.5px}
+@media (max-width:640px){#lqcCPend .lqcPendDif{grid-template-columns:minmax(0,1fr)}}
 .lqcGrupo{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden}
 .lqcGrupoTit{background:#F3E9D2;padding:6px 12px;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
 .lqcItem{display:grid;grid-template-columns:190px 1fr 64px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
@@ -1546,7 +1556,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 .lqcNome{font-size:13px;color:var(--ink)}
 .lqcNome b{color:var(--brass)}
 .lqcCtl{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.lqcAdd{background:#F3E9D2 !important;border-color:var(--brass) !important}
 .lqcChip{padding:4px 10px !important;font:600 12px var(--mono) !important;cursor:pointer}
 .lqcParte{display:inline-flex;gap:5px;padding-left:6px;margin-left:2px;border-left:1px dashed var(--line)}
 .lqcCtl .lqcIn{width:150px !important;flex:0 0 auto;padding:5px 8px;font:13px var(--mono);min-height:0}
@@ -2840,8 +2849,21 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
 
     <div class="card reveal hidden" id="lqcC">
-      <h2>Configuração</h2>
-      <h3 class="lqcSub" style="margin-top:4px">Locais de Porto, Viagem de e Para</h3>
+      <h2>Configuração <span class="n">&#128274;</span></h2>
+      <!-- só o ADMIN, e com o código do autenticador -->
+      <p class="hint hidden" id="lqcCSoAdmin" style="margin:0">A Configuração do Livro de Quartos é só do Imediato (ADMIN).</p>
+      <div id="lqcCTranca" class="hidden">
+        <p class="hint" style="margin:0 0 12px">Aqui o Imediato ratifica as alterações do Livro e mexe nos locais. Digite o código de 6 dígitos do aplicativo autenticador.</p>
+        <div class="row" style="align-items:flex-end">
+          <div style="flex:0 1 220px"><label>Código do autenticador</label><input type="text" id="lqcCSenha" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"></div>
+          <div style="flex:0 1 auto"><button class="btn" id="lqcCEntrar" type="button">Abrir</button></div>
+        </div>
+      </div>
+      <div id="lqcCConteudo" class="hidden">
+      <h3 class="lqcSub" style="margin-top:4px">Alterações aguardando ratificação <span class="n" id="nLqcPend">0</span></h3>
+      <p class="hint" style="margin:0 0 10px">Quando alguém altera um quarto ou uma ocorrência já gravados, o livro continua como estava e mostra "pendente de aprovação do Imediato" até você aprovar ou recusar aqui.</p>
+      <div id="lqcCPend"></div>
+      <h3 class="lqcSub" style="margin-top:18px">Locais de Porto, Viagem de e Para</h3>
       <p class="hint" style="margin:0 0 10px">Aparecem nesta ordem nos campos Porto, Viagem de e Para da Folha A. A <b>posição</b> é de onde o SIGAB puxa mar e vento: escolha o porto da Maré ou o município mais próximo do local.</p>
       <div id="lqcCLocais"></div>
       <label class="lqcCMun"><input type="checkbox" id="lqcCMun"> Depois desta lista, oferecer também os municípios do Pará</label>
@@ -2849,6 +2871,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <button class="btn ghost" id="lqcCAdd" type="button">Incluir local</button>
         <button class="btn" id="lqcCSalvar" type="button">Salvar locais</button>
         <button class="btn ghost" id="lqcCPadrao" type="button">Voltar ao padrão</button>
+      </div>
       </div>
     </div>
   </div>
@@ -6124,7 +6147,7 @@ const SUB_SIGAB={
   ferias:[['programadas','Programação',['ferias']],['papeletas','Papeletas',['papeletas']]],
   servico:[['detalhes','Detalhes de Serviço',['detalhes']],['dservicos','Serviços',['servicos']],['dtrocas','Papeletas de troca',['trocas']]],
   munic:[['gastos','Gastos e paiol',['gastos','paiol','fornecedores']],['cardapio','Cardápio',['cardapio']],['rancho','Municiados',['rancho']]],
-  secom:[['msg','MSG (RX, TX, Controle de Prazos e Intérprete)',[]],['expediente','Expediente',[]],['lqc','Livro de Quarto de Convés',['lqc_locais']]],
+  secom:[['msg','MSG (RX, TX, Controle de Prazos e Intérprete)',[]],['expediente','Expediente',[]],['lqc','Livro de Quarto de Convés',[]]],
   obtencao:[['radar','Radar e processos',['obtencao']],['dispensa','Dispensa Eletrônica',['obtencao','dispensa_modelos']],
     ['solemp','SOLEMPs e notas de empenho',['obtencao']],['pdm','Controle de PDM',['obtencao']]]
 };
@@ -6133,7 +6156,7 @@ const CHAVE_DONOS={crew:['efetivo'],efetivo:['efetivo'],saude:['efetivo'],medica
   tmft:['efetivo'],pessoal:['efetivo'],funcoes:['efetivo'],ferias:['ferias'],papeletas:['ferias'],
   servicos:['servico'],detalhes:['servico'],trocas:['servico'],gastos:['munic'],paiol:['munic'],fornecedores:['munic'],
   rancho:['munic'],cardapio:['munic'],comissoes:['munic'],diasmar:['painel','munic'],agenda:['agenda'],
-  obtencao:['obtencao'],dispensa_modelos:['obtencao'],catalogo_compras:['config','obtencao'],lqc_locais:['secom'],
+  obtencao:['obtencao'],dispensa_modelos:['obtencao'],catalogo_compras:['config','obtencao'],lqc_locais:[],
   cfg:['painel','efetivo','ferias','servico','munic','agenda','obtencao','config']};
 const MOD_QUANTOCA=[['quadro','Quadro'],['historico','Histórico e Exportar'],['pessoal','Pessoal e Banco de dados']];
 /* Cada trava com 2FA só serve a quem EDITA o módulo dono dela: ter o 2FA não basta. */
@@ -19572,7 +19595,14 @@ async function lqcMes(ym,forca){
 const lqcDoMes=ym=>LQC.meses[ym]||[];
 
 /* ── navegação ── */
+const lqcEhAdmin=()=>MODO==='conta'&&!!(PERFIL&&PERFIL.admin&&PERFIL.status==='aprovado');
+let LQC_CFG_ABERTO=false;
 function lqcRender(){
+  /* Configuração: só o ADMIN vê o botão (e ainda passa pelo autenticador) */
+  const bCfg=document.querySelector('#subLqc button[data-sub="cfg"]');
+  if(bCfg)bCfg.classList.toggle('hidden',!lqcEhAdmin());
+  if(LQC.sub==='cfg'&&!lqcEhAdmin()){LQC.sub='simb';$$('#subLqc button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub==='simb'?'true':'false'));}
+  if(LQC.sub!=='cfg')LQC_CFG_ABERTO=false;                  /* saiu da Configuração, trancou */
   ['simb','A','B','hist','exp','cfg'].forEach(s=>{
     const id={simb:'lqcSimb',A:'lqcA',B:'lqcB',hist:'lqcH',exp:'lqcE',cfg:'lqcC'}[s];
     $('#'+id).classList.toggle('hidden',LQC.sub!==s);
@@ -19597,6 +19627,14 @@ function lqcPosOpcoes(lat,lon){
     '<optgroup label="Municípios do Pará">'+mun.map(op).join('')+'</optgroup>';
 }
 function lqcRenderCfg(){
+  const adm=lqcEhAdmin();
+  if(adm&&!LQC_CFG_ABERTO&&tfaValido())LQC_CFG_ABERTO=true;   /* 2FA confirmado há menos de 30 min */
+  $('#lqcCSoAdmin').classList.toggle('hidden',adm);
+  $('#lqcCTranca').classList.toggle('hidden',!adm||LQC_CFG_ABERTO);
+  $('#lqcCConteudo').classList.toggle('hidden',!adm||!LQC_CFG_ABERTO);
+  if(!adm)return;
+  if(!LQC_CFG_ABERTO){tfaPreparaTrava('#lqcCTranca');return;}
+  lqcRenderPend();
   if(!LQC.cfg){const c=lqcLocCfg();LQC.cfg={locais:c.locais.map(x=>Object.assign({},x)),municipios:c.municipios!==false};}
   const L=LQC.cfg.locais;
   $('#lqcCLocais').innerHTML=L.length?L.map((x,i)=>'<div class="lqcLoc" data-i="'+i+'"><span class="lqcLocN">'+(i+1)+'</span>'+
@@ -19608,6 +19646,57 @@ function lqcRenderCfg(){
     :'<p class="hint" style="margin:0">Nenhum local na lista.</p>';
   $('#lqcCMun').checked=LQC.cfg.municipios;
 }
+ligaTrava('#lqcCSenha','#lqcCEntrar',()=>{LQC_CFG_ABERTO=lqcEhAdmin();lqcRenderCfg();});
+/* ── ratificação das alterações (ADMIN) ── */
+function lqcPendResumo(r){
+  const p=r.dados.pendente||{}, pd=p.dados||{};
+  if(p.excluir){
+    const agora=r.folha==='B'?'<div class="lqcPendTxt">'+esc(r.dados.texto||'')+'</div>'
+      :'<p class="hint" style="margin:0">Folha A do quarto '+esc(r.quarto)+' de '+brDate(r.data)+', de '+esc(r.resp||'—')+'.</p>';
+    return '<div class="lqcPendDif"><div><b>Como está</b>'+agora+'</div><div><b>Pedido</b><div class="lqcPendTxt" style="color:var(--alert)">Excluir este registro do livro.</div></div></div>';
+  }
+  if(r.folha==='B'){
+    return '<div class="lqcPendDif"><div><b>Como está</b><div class="lqcPendTxt">'+esc(r.dados.texto||'')+'</div></div>'+
+      '<div><b>Como ficaria</b><div class="lqcPendTxt">'+esc(pd.texto||'')+'</div></div></div>';
+  }
+  /* Folha A: só o que muda, item por item */
+  const a=r.dados.itens||{}, n=pd.itens||{}, mud=[];
+  LQC_ITENS.forEach(it=>{const x=a[it.n]||'',y=n[it.n]||''; if(x!==y)mud.push(it.n+'. '+it.nome+': '+(x||'·')+' → '+(y||'·'));});
+  const ca=r.dados.cab||{}, cn=pd.cab||{};
+  [['porto','Porto'],['viagem_de','Viagem de'],['para','Para']].forEach(([k,rot])=>{if((ca[k]||'')!==(cn[k]||''))mud.push(rot+': '+(ca[k]||'·')+' → '+(cn[k]||'·'));});
+  if((p.resp||'')&&p.resp!==r.resp)mud.push('Responsável: '+(r.resp||'·')+' → '+p.resp);
+  return mud.length?'<ul>'+mud.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="hint" style="margin:0">Nenhum campo muda.</p>';
+}
+async function lqcRenderPend(){
+  const box=$('#lqcCPend'); box.innerHTML='<p class="hint" style="margin:0">Carregando…</p>';
+  let l;
+  try{l=(await acessoChama('lqc_pendentes')).linhas||[];}
+  catch(e){
+    if(/autenticador/i.test(e.message)){LQC_CFG_ABERTO=false;TFA_ATE=0;lqcRenderCfg();return;}
+    box.innerHTML='<p class="hint" style="margin:0;color:var(--alert)">'+esc(e.message)+'</p>';return;
+  }
+  $('#nLqcPend').textContent=l.length;
+  LQC.pend=l;
+  box.innerHTML=l.length?l.map(r=>{const p=r.dados.pendente||{};
+    return '<div class="lqcPendIt"><div class="lqcPendCab"><b>'+(p.excluir?'Excluir · ':'')+(r.folha==='A'?'Folha A':'Folha B')+' · '+brDate(r.data)+' · quarto '+esc(r.quarto)+'</b>'+
+      '<span class="hint" style="margin:0">'+(p.excluir?'pedido por ':'alterado por ')+esc(p.resp||p.por||'—')+(p.em?' em '+new Date(p.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</span></div>'+
+      lqcPendResumo(r)+
+      '<div class="lqcCBtns"><button class="btn" type="button" data-lqcrat="'+r.id+'" data-sim="1">Aprovar</button>'+
+      '<button class="btn ghost" type="button" data-lqcrat="'+r.id+'" data-sim="0">Recusar</button></div></div>';}).join('')
+    :'<p class="hint" style="margin:0">Nenhuma alteração esperando.</p>';
+}
+$('#lqcCPend').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lqcrat]'); if(!b)return;
+  const sim=b.dataset.sim==='1', id=+b.dataset.lqcrat;
+  const r=(LQC.pend||[]).find(x=>x.id===id), exc=!!(r&&r.dados.pendente&&r.dados.pendente.excluir);
+  const oque=exc?'exclusão':'alteração';
+  confirmar((sim?'Aprovar ':'Recusar ')+oque,
+    exc?(sim?'O registro sai do livro (fica no rastro de auditoria).':'O pedido é descartado e o registro continua no livro.')
+       :(sim?'A alteração passa a valer no Livro de Quartos.':'A alteração é descartada e o registro fica como estava.'),async()=>{
+      try{await acessoChama('lqc_ratificar',{id,aprovar:sim,aparelho_id:aparelhoId()});toast((exc?'Exclusão ':'Alteração ')+(sim?'aprovada.':'recusada.'));LQC.meses={};lqcRenderPend();}
+      catch(e){toast(e.message,true);}
+    });
+});
 /* o que está nos campos volta para LQC.cfg antes de mexer na ordem ou gravar */
 function lqcCfgLe(){
   $$('#lqcCLocais .lqcLoc').forEach(r=>{
@@ -19802,8 +19891,8 @@ function lqcCtlHtml(it,v){
     const pares=v&&v!=='—'?v.split(', ').filter(Boolean):[], r=(LQC.fa.rasc||{});
     const ca=it.as.map(o=>chip(o[0],o[1],r[it.n+'a']===o[0],'data-n="'+it.n+'" data-k="cj-a"')).join('');
     const cb=it.bs.map(o=>chip(o[0],o[1],r[it.n+'b']===o[0],'data-n="'+it.n+'" data-k="cj-b"')).join('');
+    /* sem botão "adicionar": o par entra sozinho quando as duas escolhas estão marcadas */
     return na+'<span class="lqcParte">'+ca+'</span><span class="lqcParte">'+cb+'</span>'+
-      '<button type="button" class="chip lqcChip lqcAdd" data-n="'+it.n+'" data-k="cj-add" data-v="+" title="Junta a amarração e a espia escolhidas ao registro">+ adicionar</button>'+
       pares.map(p=>'<button type="button" class="chip lqcChip lqcPar" data-n="'+it.n+'" data-k="cj-del" data-v="'+esc(p)+'" title="Clique para remover" aria-pressed="true">'+esc(p)+' ✕</button>').join('');
   }
   if(it.tipo==='beaufort'){
@@ -19883,14 +19972,13 @@ function lqcCliqueItem(e){
   const n=+b.dataset.n, it=lqcItem(n), v=b.dataset.v, atual=LQC.fa.itens[n]||'';
   if(b.dataset.k==='cj-a'||b.dataset.k==='cj-b'){
     const r=LQC.fa.rasc=LQC.fa.rasc||{}, k=n+(b.dataset.k==='cj-a'?'a':'b');
-    r[k]=r[k]===v?'':v; lqcRenderItens(); return;
-  }
-  if(b.dataset.k==='cj-add'){
-    const r=LQC.fa.rasc=LQC.fa.rasc||{};
-    if(!r[n+'a']||!r[n+'b']){toast('Escolha a amarração e o estado da espia antes de adicionar.',true);return;}
-    const par=r[n+'a']+'-'+r[n+'b'], lista=atual&&atual!=='—'?atual.split(', ').filter(Boolean):[];
-    if(!lista.includes(par))lista.push(par);
-    lqcSetItem(n,lista.join(', ')); r[n+'a']=''; r[n+'b']=''; lqcRenderItens(); return;
+    r[k]=r[k]===v?'':v;
+    if(r[n+'a']&&r[n+'b']){                                  /* as duas escolhas prontas: o par entra no registro */
+      const par=r[n+'a']+'-'+r[n+'b'], lista=atual&&atual!=='—'?atual.split(', ').filter(Boolean):[];
+      if(!lista.includes(par))lista.push(par);
+      lqcSetItem(n,lista.join(', ')); r[n+'a']=''; r[n+'b']='';
+    }
+    lqcRenderItens(); return;
   }
   if(b.dataset.k==='cj-del'){
     lqcSetItem(n,(atual==='—'?[]:atual.split(', ')).filter(x=>x&&x!==v).join(', ')); lqcRenderItens(); return;
@@ -19933,7 +20021,7 @@ function lqcCarregaFormA(){
   f.auto={}; f.verFaltas=false;
   if(r){f.id=r.id;f.itens=Object.assign({},r.dados.itens||{});f.resp_id=r.resp_id||f.resp_id;f.cab=Object.assign({},f.cab,r.dados.cab||{});}
   else{f.id=0;f.itens={};if(cabDia)f.cab=Object.assign({},f.cab,cabDia.cab);}
-  $('#lqcAEstado').textContent=r?'Quarto já gravado por '+(r.resp||r.por||'—')+' · editando':'Quarto novo';
+  $('#lqcAEstado').innerHTML=r?esc('Quarto já gravado por '+(r.resp||r.por||'—')+' · editando')+(lqcPend(r)?' '+lqcPendTag(r):''):'Quarto novo';
   $('#lqcAExclui').classList.toggle('hidden',!r);
 }
 async function lqcRenderA(recarrega){
@@ -19984,8 +20072,9 @@ async function lqcGravaA(){
   f.verFaltas=false;
   const bt=$('#lqcAGrava'); bt.disabled=true;
   try{
-    await acessoChama('lqc_gravar',{folha:'A',data:f.data,quarto:f.quarto,dados:{itens:f.itens,cab:f.cab},resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
-    toast('Quarto '+f.quarto+' de '+brDate(f.data)+' gravado.');
+    const r=await acessoChama('lqc_gravar',{folha:'A',data:f.data,quarto:f.quarto,dados:{itens:f.itens,cab:f.cab},resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
+    toast(r&&r.pendente?'Alteração do quarto '+f.quarto+' enviada. Fica pendente de aprovação do Imediato.'
+      :'Quarto '+f.quarto+' de '+brDate(f.data)+' gravado.');
     await lqcRenderA(true);
   }catch(e){toast(e.message,true);}
   finally{bt.disabled=false;}
@@ -20025,11 +20114,19 @@ async function lqcRenderB(recarrega){
   });
   $$('#lqcBLista [data-lqcdel]').forEach(b=>b.onclick=()=>lqcExclui(+b.dataset.lqcdel,'esta ocorrência',()=>lqcRenderB(true)));
 }
+const lqcPend=r=>!!(r&&r.dados&&r.dados.pendente);
+/* aviso de alteração ou de exclusão esperando o Imediato */
+function lqcPendTag(r){
+  if(!lqcPend(r))return '';
+  return r.dados.pendente.excluir
+    ?'<span class="lqcPendTag" title="Pediram para excluir este registro. Até o Imediato ratificar, ele continua no livro.">exclusão pendente de aprovação do Imediato</span>'
+    :'<span class="lqcPendTag" title="Alguém alterou este registro. Até o Imediato ratificar, vale o que está aqui.">alteração pendente de aprovação do Imediato</span>';
+}
 function lqcTabelaBHtml(l,acoes,marca){
   if(!l.length)return '<p class="hint" style="margin:0">Nenhuma ocorrência.</p>';
   return '<table class="lqcTabB"><thead><tr><th>Dia</th><th>Quarto</th><th>Ocorrência</th><th>Responsável</th>'+(acoes?'<th></th>':'')+'</tr></thead><tbody>'+
     l.map(r=>'<tr><td class="mono">'+brDate(r.data)+'</td><td class="mono">'+esc(r.quarto)+'</td>'+
-      '<td class="lqcTxt">'+(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''))+'</td><td>'+esc(r.resp||'')+'</td>'+
+      '<td class="lqcTxt">'+(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''))+(lqcPend(r)?'<br>'+lqcPendTag(r):'')+'</td><td>'+esc(r.resp||'')+'</td>'+
       (acoes?'<td class="acts"><button class="mini" data-lqced="'+r.id+'">Editar</button><button class="mini del" data-lqcdel="'+r.id+'">Excluir</button></td>':'')+'</tr>').join('')+
     '</tbody></table>';
 }
@@ -20043,16 +20140,19 @@ async function lqcGravaB(){
   if(!mil){toast('Escolha o responsável.',true);return;}
   const bt=$('#lqcBGrava'); bt.disabled=true;
   try{
-    await acessoChama('lqc_gravar',{folha:'B',data:f.data,quarto:f.quarto,dados:{texto},resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
-    toast(f.id?'Ocorrência alterada.':'Ocorrência gravada.');
+    const r=await acessoChama('lqc_gravar',{folha:'B',data:f.data,quarto:f.quarto,dados:{texto},resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
+    toast(r&&r.pendente?'Alteração enviada. Fica pendente de aprovação do Imediato.':f.id?'Ocorrência alterada.':'Ocorrência gravada.');
     f.id=0; f.resp_id=mil.id; $('#lqcBTexto').value='';
     await lqcRenderB(true);
   }catch(e){toast(e.message,true);}
   finally{bt.disabled=false;}
 }
 function lqcExclui(id,oque,depois){
-  confirmar('Excluir do Livro de Quartos','Excluir '+oque+'? O registro sai do livro (fica no rastro de auditoria).',async()=>{
-    try{await acessoChama('lqc_excluir',{id:id,aparelho_id:aparelhoId()});toast('Excluído.');LQC.meses={};depois();}
+  const adm=lqcEhAdmin();
+  confirmar('Excluir do Livro de Quartos','Excluir '+oque+'? '+(adm?'O registro sai do livro (fica no rastro de auditoria).'
+    :'O pedido vai para o Imediato: o registro só sai do livro quando ele aprovar.'),async()=>{
+    try{const r=await acessoChama('lqc_excluir',{id:id,aparelho_id:aparelhoId()});
+      toast(r&&r.pendente?'Pedido de exclusão enviado. Fica pendente de aprovação do Imediato.':'Excluído.');LQC.meses={};depois();}
     catch(e){toast(e.message,true);}
   });
 }
@@ -20068,10 +20168,10 @@ async function lqcRenderHist(){
     const dias=[...new Set(l.filter(x=>x.folha==='A').map(x=>x.data))].sort().reverse();
     corpo.innerHTML=dias.length?dias.map(d=>{
       const doDia=l.filter(x=>x.folha==='A'&&x.data===d);
-      return '<details class="lqcDiaH"><summary><b>'+brDate(d)+'</b> · '+doDia.length+' quarto'+(doDia.length>1?'s':'')+': '+
+      return '<details class="lqcDiaH"><summary><b>'+brDate(d)+'</b>'+(doDia.some(lqcPend)?' <span class="lqcPendTag">pendente de aprovação do Imediato</span>':'')+' · '+doDia.length+' quarto'+(doDia.length>1?'s':'')+': '+
         doDia.sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).map(x=>esc(x.quarto)+' ('+esc(x.resp||'—')+')').join(', ')+'</summary>'+
         '<div class="lqcQAcoes">'+doDia.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).map(x=>
-          '<span class="lqcQ"><b>'+esc(x.quarto)+'</b><button class="mini" data-histed="'+x.id+'">Editar</button><button class="mini del" data-histdel="'+x.id+'">Excluir</button></span>').join('')+'</div>'+
+          '<span class="lqcQ"><b>'+esc(x.quarto)+'</b>'+lqcPendTag(x)+'<button class="mini" data-histed="'+x.id+'">Editar</button><button class="mini del" data-histdel="'+x.id+'">Excluir</button></span>').join('')+'</div>'+
         '<div class="scroller">'+lqcTabelaAHtml(d,doDia)+'</div></details>';
     }).join(''):'<p class="hint" style="margin:0">Nenhuma Folha A neste mês.</p>';
   }else{
