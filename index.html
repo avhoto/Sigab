@@ -1539,6 +1539,29 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 #lqcC .lqcCMun{display:flex;align-items:center;gap:8px;margin:12px 0 0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
 #lqcC .lqcCMun input{width:auto;margin:0}
 #lqcC .lqcCBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Folha B: leque de frases prontas. Quebra de linha no celular, sem rolagem lateral. */
+#lqcB .lqcFrases{margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:#FFFDF7}
+#lqcB .lqcFrLinha{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+#lqcB .lqcFrLinha label{display:flex;flex-direction:column;gap:3px;margin:0;min-width:0}
+#lqcB .lqcFrHora{flex:0 1 100px}
+#lqcB .lqcFrSel{flex:1 1 260px}
+#lqcB .lqcFrCampos{display:flex;flex-wrap:wrap;gap:8px 10px}
+#lqcB .lqcFrCampos label{flex:0 1 110px}
+#lqcB .lqcFrLinha select,#lqcB .lqcFrLinha input{min-width:0;max-width:100%}
+#lqcB .lqcFrPrev{margin:8px 0 0;color:var(--bordo);overflow-wrap:anywhere}
+/* Folha B: revisão da sugestão de texto. Duas colunas, uma só no celular. */
+#lqcB .lqcRev{margin-top:12px;padding:12px;border:1px solid var(--brass);border-radius:10px;background:#FFFDF7}
+#lqcB .lqcRevDif{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#lqcB .lqcRevDif>div{min-width:0}
+#lqcB .lqcRevDif b{display:block;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+#lqcB .lqcRevTxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#lqcB .lqcRevSug{border-color:var(--bordo);background:#F1F6EC}
+#lqcB .lqcRevAv{margin:10px 0 0;padding-left:18px;font-size:13px}
+#lqcB .lqcRevAv li.ok{color:var(--bordo)}
+#lqcB .lqcRevAv li.atencao{color:var(--terra)}
+#lqcB .lqcCBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.lqcPadTag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted);font:600 10px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:help}
+@media (max-width:640px){#lqcB .lqcRevDif{grid-template-columns:minmax(0,1fr)}}
 /* alteração esperando o Imediato */
 .lqcPendTag{display:inline-block;margin:2px 0 0 6px;padding:1px 8px;border-radius:10px;border:1px solid var(--terra);color:var(--terra);background:#FBF1E4;font:600 10.5px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 #lqcCPend .lqcPendIt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#FFFDF7}
@@ -2804,8 +2827,34 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <label class="hidden" id="lqcBOutroL">Outro quarto<input type="text" id="lqcBOutro" placeholder="ex. 15-18" maxlength="5"></label>
         <label class="lqcResp">Responsável<select id="lqcBResp"></select></label>
       </div>
-      <label class="lqcTexto">Ocorrência<textarea id="lqcBTexto" rows="5" maxlength="8000" placeholder="Ex.: Às 08:30 o navio desatracou da BNVC."></textarea></label>
-      <div class="lqcAcoes">
+      <div class="lqcFrases">
+        <h3 class="lqcSub" style="margin-top:4px">Frases prontas</h3>
+        <p class="hint" style="margin:0 0 8px">Escolha a frase, digite a hora e toque em <b>Inserir</b>. Ela entra no texto abaixo e você ainda pode editar. Se preferir, escreva do seu jeito: o SIGAB sugere o padrão ao gravar.</p>
+        <div class="lqcFrLinha">
+          <label class="lqcFrHora">Hora<input type="text" id="lqcFrHora" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="0815"></label>
+          <label class="lqcFrSel">Frase<select id="lqcFrSel"></select></label>
+          <span class="lqcFrCampos" id="lqcFrCampos"></span>
+          <button class="btn ghost" type="button" id="lqcFrIns">Inserir no texto</button>
+        </div>
+        <p class="hint lqcFrPrev" id="lqcFrPrev"></p>
+      </div>
+      <label class="lqcTexto">Ocorrência<textarea id="lqcBTexto" rows="5" maxlength="8000" placeholder="Ex.: 08:30 o navio passou a receber energia de terra"></textarea></label>
+      <p class="hint" style="margin:6px 0 0">Escreva do seu jeito, com a hora. Ao gravar, o SIGAB sugere o texto no padrão do livro e você escolhe qual lançar.</p>
+      <div class="lqcRev hidden" id="lqcBRev">
+        <h3 class="lqcSub" style="margin-top:12px">Revise antes de lançar</h3>
+        <p class="hint" style="margin:0 0 10px">A sugestão é só uma ajuda: quem lança decide. Nada foi gravado ainda.</p>
+        <div class="lqcRevDif">
+          <div><b>Como você escreveu</b><div class="lqcRevTxt" id="lqcRevOrig"></div></div>
+          <div><b>Sugestão do SIGAB</b><div class="lqcRevTxt lqcRevSug" id="lqcRevSug"></div></div>
+        </div>
+        <ul class="lqcRevAv" id="lqcRevAv"></ul>
+        <div class="lqcCBtns">
+          <button class="btn" type="button" id="lqcRevUsa">Lançar a sugestão</button>
+          <button class="btn ghost" type="button" id="lqcRevOrigBt">Lançar como escrevi</button>
+          <button class="mini" type="button" id="lqcRevVolta">Voltar e editar</button>
+        </div>
+      </div>
+      <div class="lqcAcoes" id="lqcBAcoes">
         <span id="lqcBEstado" class="hint"></span>
         <button class="mini hidden" id="lqcBCancela" type="button">Cancelar edição</button>
         <button class="btn" id="lqcBGrava" type="button">Gravar ocorrência</button>
@@ -2831,12 +2880,11 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <h2>Exportar</h2>
       <p class="hint" style="margin:0 0 12px">PDF no formato do livro (EM-60-04), em fundo branco.</p>
       <div class="lqcTipos" id="lqcETipo">
-        <button type="button" data-tipo="livro" aria-pressed="true"><b>Exportar Livro</b><small>Capa, Folhas A de cada dia e Folha B do mês</small></button>
-        <button type="button" data-tipo="A" aria-pressed="false"><b>Folha A</b><small>Uma folha por dia escolhido</small></button>
+        <button type="button" data-tipo="A" aria-pressed="true"><b>Folha A</b><small>Uma folha por dia escolhido</small></button>
         <button type="button" data-tipo="B" aria-pressed="false"><b>Folha B</b><small>Ocorrências dos dias escolhidos</small></button>
       </div>
       <div class="lqcLinha">
-        <label>Período<select id="lqcEModo"><option value="mes">Mês inteiro</option><option value="dias">Dias escolhidos</option></select></label>
+        <label>Período<select id="lqcEModo"><option value="dias" selected>Dias escolhidos</option><option value="mes">Mês inteiro</option></select></label>
         <label id="lqcEMesL">Mês<input type="hidden" id="lqcEMes"><input type="text" id="lqcEMesBr" class="datebr" inputmode="numeric" placeholder="MM/AAAA" maxlength="7" readonly></label>
         <label id="lqcEDeL" class="hidden">De<input type="hidden" id="lqcEDe"><input type="text" id="lqcEDeBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
         <label id="lqcEAteL" class="hidden">Até<input type="hidden" id="lqcEAte"><input type="text" id="lqcEAteBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
@@ -19575,7 +19623,7 @@ const LQC_OUTRAS=['Movimentação do navio: citar local (porto, cais, navios a c
   'Ocorrências diversas cujo registro seja julgado necessário (IPMS, óbitos, grandes reparos, fanais, ordens especiais etc.).'];
 const LQC_QUARTOS=['00-04','04-08','08-12','12-16','16-20','20-24','12-24'];
 const LQC_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-let LQC={clima:{},tokClima:0,sub:'simb',hist:'A',meses:{},fa:null,fb:null,exp:{tipo:'livro'},pronto:false};
+let LQC={clima:{},tokClima:0,sub:'simb',hist:'A',meses:{},fa:null,fb:null,exp:{tipo:'A'},pronto:false};
 
 const LQC_NAVIO='AVHOTO';                                    /* o navio, sempre pelo trigrama */
 const lqcNavio=()=>LQC_NAVIO;
@@ -19612,6 +19660,8 @@ function lqcRender(){
   if(LQC.sub==='A')lqcRenderA();
   if(LQC.sub==='B')lqcRenderB();
   if(LQC.sub==='hist')lqcRenderHist();
+  if(LQC.sub==='exp'&&LQC.subVista!=='exp')$('#lqcEModo').value='dias';      /* ao abrir o Exportar: "Dias escolhidos" */
+  LQC.subVista=LQC.sub;
   if(LQC.sub==='exp')lqcRenderExp();
   if(LQC.sub==='cfg')lqcRenderCfg();
 }
@@ -19872,8 +19922,10 @@ function lqcValPartes(it,v){
   return it.partes.map(p=>{const t=toks.find(x=>p.some(o=>o[0]===x));return t||'';});
 }
 function lqcCtlHtml(it,v){
-  const chip=(val,tit,on,attrs)=>'<button type="button" class="chip lqcChip" '+attrs+' data-v="'+esc(val)+'" title="'+esc(tit)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(val)+'</button>';
-  const na=chip('—','Não se aplica',v==='—','data-n="'+it.n+'" data-k="na"');
+  const chip=(val,tit,on,attrs,rot)=>'<button type="button" class="chip lqcChip" '+attrs+' data-v="'+esc(val)+'" title="'+esc(tit)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(rot||val)+'</button>';
+  /* Lanchas prontas (8): o hífen quer dizer "nenhuma lancha pronta", e o livro leva 0-0 no campo ao lado */
+  const na=it.n===8?chip('0-0','Nenhuma lancha pronta: preenche 0-0',v==='0-0','data-n="'+it.n+'" data-k="na"','—')
+    :chip('—','Não se aplica',v==='—','data-n="'+it.n+'" data-k="na"');
   if(it.tipo==='op'){
     const conhecido=it.ops.some(o=>o[0]===v);
     return na+it.ops.map(o=>chip(o[0],o[1],v===o[0],'data-n="'+it.n+'" data-k="op"')).join('')+
@@ -20094,6 +20146,7 @@ function lqcCopiaAnterior(){
 /* ── Folha B: ocorrências ── */
 async function lqcRenderB(recarrega){
   const f=LQC.fb;
+  lqcFrMonta(); lqcFrPrevia();
   setDataDia('lqcBData',f.data);
   lqcOpcoesQuarto($('#lqcBQuarto'),f.quarto);
   $('#lqcBOutroL').classList.toggle('hidden',$('#lqcBQuarto').value!=='outro');
@@ -20126,9 +20179,236 @@ function lqcTabelaBHtml(l,acoes,marca){
   if(!l.length)return '<p class="hint" style="margin:0">Nenhuma ocorrência.</p>';
   return '<table class="lqcTabB"><thead><tr><th>Dia</th><th>Quarto</th><th>Ocorrência</th><th>Responsável</th>'+(acoes?'<th></th>':'')+'</tr></thead><tbody>'+
     l.map(r=>'<tr><td class="mono">'+brDate(r.data)+'</td><td class="mono">'+esc(r.quarto)+'</td>'+
-      '<td class="lqcTxt">'+(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''))+(lqcPend(r)?'<br>'+lqcPendTag(r):'')+'</td><td>'+esc(r.resp||'')+'</td>'+
+      '<td class="lqcTxt">'+(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''))+(r.dados.padrao==='sugestao'?'<br><span class="lqcPadTag" title="'+esc('Texto padronizado pelo SIGAB e aceito por quem lançou. Original: '+(r.dados.original||''))+'">padronizado</span>':'')+(lqcPend(r)?'<br>'+lqcPendTag(r):'')+'</td><td>'+esc(r.resp||'')+'</td>'+
       (acoes?'<td class="acts"><button class="mini" data-lqced="'+r.id+'">Editar</button><button class="mini del" data-lqcdel="'+r.id+'">Excluir</button></td>':'')+'</tr>').join('')+
     '</tbody></table>';
+}
+/* ═══ Folha B: padronização do texto (só SUGESTÃO) ═══
+   Quem lança escreve do jeito dele; ao gravar, o SIGAB propõe o texto no padrão do livro e mostra as duas
+   versões. Quem lançou escolhe: a sugestão ou o que escreveu. O livro guarda o texto escolhido e, se a
+   sugestão foi aceita, também o original (dados.original; dados.padrao = 'sugestao' | 'original').
+   Regras que valem sempre:
+     · cada hora vira um parágrafo: "Às 0915P, ..." (P é o fuso do navio; se vier Z, fica Z)
+     · ocorrências da mesma hora ficam no mesmo parágrafo, uma frase atrás da outra
+     · "Navio" sempre com inicial maiúscula; siglas em maiúsculas; ponto final em cada frase
+     · só REESCREVE uma frase quando a reconhece INTEIRA no catálogo LQC_FRASES; as demais só têm a hora,
+       as maiúsculas, a pontuação, as siglas e a acentuação do vocabulário LQC_ORTO ajustadas.
+   Sem "lookbehind" nas expressões: celular com iOS antigo falha ao ler o arquivo todo por causa dele. */
+const LQC_SIGLAS=['BNVC','MCP','MCA','DEM','BE','BB','OSE'];
+const LQC_ORTO={maquina:'máquina',maquinas:'máquinas',mecanico:'mecânico',mecanicos:'mecânicos',helice:'hélice',helices:'hélices',
+  emergencia:'emergência',eletrica:'elétrica',eletrico:'elétrico',ancora:'âncora',comunicacao:'comunicação',manutencao:'manutenção',
+  embarcacao:'embarcação',agua:'água',aguas:'águas',servico:'serviço',servicos:'serviços',ocorrencia:'ocorrência',inspecao:'inspeção',
+  combustivel:'combustível',oleo:'óleo',area:'área',iluminacao:'iluminação',navegacao:'navegação',atracacao:'atracação',
+  desatracacao:'desatracação',sinalizacao:'sinalização',tripulacao:'tripulação',guarnicao:'guarnição',exercicio:'exercício',
+  tecnico:'técnico',tecnicos:'técnicos',proximo:'próximo',unico:'único',previsao:'previsão',visao:'visão'};
+/* Catálogo de frases-padrão (as do Imediato). Serve a duas coisas:
+     1. reconhecer o que o militar escreveu (`re`: sobre a frase sem acento, sem "#", em minúsculas) e reescrever no padrão;
+     2. o leque de "Frases prontas": o militar escolhe a frase, preenche os campos (bordo etc.) e digita só a hora.
+   `campos`: o que muda na frase. `v(m)`: tira os campos da frase reconhecida. `faz(v)`: monta a frase. */
+const LQC_BORDOS=['BB','BE'];
+const LQC_FRASES=[
+  {id:'energia-terra',grupo:'Energia',rot:'O Navio passou a receber energia de terra',campos:[],
+    re:/^(?:o navio )?(?:(?:passou|comecou) a )?(?:receber |recebeu |recebe |recebendo )?energia de terra$/,
+    v:()=>({}),faz:()=>'o Navio passou a receber energia de terra'},
+  {id:'caiu-energia-cais',grupo:'Energia',rot:'Caiu a energia de terra do cais da BNVC (participado ao OSE)',campos:[],
+    re:/^(?:caiu|cai) (?:a )?energia (?:de terra )?do cais(?: da bnvc)?(?:,? sendo o fato participado ao ose(?: da bnvc)?)?$/,
+    v:()=>({}),faz:()=>'caiu a energia de terra do cais da BNVC, sendo o fato participado ao OSE da BNVC'},
+  {id:'energia-cais-restab',grupo:'Energia',rot:'Foi reestabelecido o fornecimento de energia do cais da BNVC',campos:[],
+    re:/^(?:foi )?(?:reestabelecido|restabelecido|estabelecido) (?:o )?fornecimento de energia do cais(?: da bnvc)?$/,
+    v:()=>({}),faz:()=>'foi reestabelecido o fornecimento de energia do cais da BNVC'},
+  {id:'energia-cais-interr',grupo:'Energia',rot:'Foi interrompido o fornecimento de energia do cais (manutenção programada)',campos:[],
+    re:/^(?:foi )?interrompido (?:o )?fornecimento de energia do cais devido (?:a |à )?manutencao programada(?: da bnvc)?$/,
+    v:()=>({}),faz:()=>'foi interrompido o fornecimento de energia do cais devido manutenção programada da BNVC'},
+  {id:'mca-partido',grupo:'Máquinas',rot:'Foi partido o MCA #…',campos:[{id:'a',rot:'MCA',op:LQC_BORDOS}],
+    re:[/^(?:foi )?(?:partiu|partido|partiram) (?:o )?mca (?:de )?(be|bb)$/,/^(?:o )?mca (?:de )?(be|bb) (?:foi )?(?:partiu|partido)$/],
+    v:m=>({a:m[1].toUpperCase()}),faz:v=>'foi partido o MCA #'+v.a},
+  {id:'mca-partido-bordo',grupo:'Máquinas',rot:'Foi partido o MCA #… e o Navio passou a receber energia de bordo',campos:[{id:'a',rot:'MCA',op:LQC_BORDOS}],
+    re:/^(?:foi )?(?:partiu|partido|partiram) (?:o )?mca (?:de )?(be|bb)(?:,| e|, e)? (?:o navio )?(?:passou a receber|recebeu|recebendo) energia de bordo$/,
+    v:m=>({a:m[1].toUpperCase()}),faz:v=>'foi partido o MCA #'+v.a+' e o Navio passou a receber energia de bordo'},
+  {id:'mca-parado-terra',grupo:'Máquinas',rot:'O MCA #… foi parado e o Navio passou a receber energia de terra',campos:[{id:'a',rot:'MCA',op:LQC_BORDOS}],
+    re:/^(?:o )?mca (?:de )?(be|bb) (?:foi )?(?:parado|parou) e (?:o )?navio (?:passou a receber|recebeu|recebendo) energia de terra$/,
+    v:m=>({a:m[1].toUpperCase()}),faz:v=>'o MCA #'+v.a+' foi parado e o Navio passou a receber energia de terra'},
+  {id:'carga-mca',grupo:'Máquinas',rot:'Foi passada a carga do Navio de um MCA para o outro',campos:[{id:'a',rot:'Do MCA',op:LQC_BORDOS},{id:'b',rot:'Para o MCA',op:LQC_BORDOS,outro:'a'}],
+    re:/^(?:foi )?passada (?:a )?carga (?:do navio )?do mca (?:de )?(be|bb) para (?:o )?mca (?:de )?(be|bb)$/,
+    ok:m=>m[1]!==m[2],v:m=>({a:m[1].toUpperCase(),b:m[2].toUpperCase()}),faz:v=>'foi passada a carga do Navio do MCA #'+v.a+' para o MCA #'+v.b},
+  {id:'mcp-partidos',grupo:'Máquinas',rot:'Foram partidos os MCP #BE e MCP #BB',campos:[],
+    re:/^(?:foram )?(?:partidos|partiram) (?:os )?mcp (?:de )?(be|bb)(?:,| e|, e) (?:o )?(?:mcp )?(?:de )?(be|bb)$/,
+    ok:m=>m[1]!==m[2],v:m=>({a:m[1].toUpperCase(),b:m[2].toUpperCase()}),faz:v=>'foram partidos os MCP #'+(v.a||'BE')+' e MCP #'+(v.b||'BB')},
+  {id:'mcp-parados',grupo:'Máquinas',rot:'Os MCP #BE e MCP #BB foram parados',campos:[],
+    re:/^(?:os )?mcp (?:de )?(be|bb)(?:,| e|, e) (?:o )?(?:mcp )?(?:de )?(be|bb) (?:foram )?(?:parados|pararam)$/,
+    ok:m=>m[1]!==m[2],v:m=>({a:m[1].toUpperCase(),b:m[2].toUpperCase()}),faz:v=>'os MCP #'+(v.a||'BE')+' e MCP #'+(v.b||'BB')+' foram parados'},
+  {id:'dem',grupo:'Outras',rot:'Foi tocado DEM',campos:[],
+    re:/^(?:foi |foram )?(?:tocou |tocaram |tocado |toque de |tocar )(?:o )?dem$/,
+    v:()=>({}),faz:()=>'foi tocado DEM'}
+];
+/* a frase (já sem acento/maiúscula) é de alguma do catálogo? devolve a frase no padrão, ou null */
+function lqcReconhece(k){
+  k=k.replace(/#/g,'').replace(/\s+/g,' ').trim();
+  for(const fr of LQC_FRASES)for(const re of [].concat(fr.re)){
+    const m=re.exec(k); if(m&&(!fr.ok||fr.ok(m)))return fr.faz(fr.v(m));
+  }
+  return null;
+}
+const lqcChave=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.;,:!?\s]+$/,'').replace(/\s+/g,' ').trim();
+/* acha as horas do texto: 08:30, 8h30, 08h, às 0830, 0915P, às 8 horas (4 algarismos soltos só no começo da frase ou com às/P) */
+function lqcAchaHoras(src){
+  const cand=[], letra=p=>/\p{L}/u.test(p||'');
+  const solto=i=>!/[\d:.,\/-]/.test(src[i-1]||'');
+  const pad2=n=>String(n).padStart(2,'0');
+  const poe=(m,hh,mm,zona,forca)=>{
+    let ini=m.index, pre=m[1]||'';
+    if(pre&&letra(src[ini-1])){ini+=pre.length;pre='';}                 /* "casas 8h": o "as" é da palavra */
+    if(!solto(ini+pre.length))return;
+    if(+hh>23||+mm>59)return;
+    const fim=m.index+m[0].length;
+    if(!forca(pre,zona,ini,fim))return;
+    cand.push({ini,fim,hhmm:pad2(hh)+pad2(mm),letra:(zona||'P').toUpperCase(),txt:src.slice(ini,fim)});
+  };
+  let m, re;
+  re=/((?:[àa]s\s+)?)([01]?\d|2[0-3])(?::([0-5]\d)(?!\d)|[hH]([0-5]\d)?(?![\p{L}\d]))(?:([PpZz])(?![\p{L}\d]))?/giu;
+  while((m=re.exec(src)))poe(m,m[2],m[3]||m[4]||'00',m[5],()=>true);
+  re=/((?:[àa]s\s+)?)([01]?\d|2[0-3])\s*(?:horas?|hs)(?![\p{L}\d])/giu;
+  while((m=re.exec(src)))poe(m,m[2],'00','',pre=>!!pre);                /* "2 horas" sem às é duração, não hora */
+  re=/((?:[àa]s\s+)?)([01]\d|2[0-3])([0-5]\d)(?!\d)(?:([PpZz])(?![\p{L}\d]))?/giu;
+  while((m=re.exec(src)))poe(m,m[2],m[3],m[4],(pre,zona,ini,fim)=>{
+    if(/^\s*(?:litros?|l|kg|m|metros?|nos|rpm|milhas?|graus?|º|kw|kva|hz)(?![\p{L}])/iu.test(src.slice(fim,fim+12)))return false;
+    const antes=src.slice(0,ini).replace(/[ \t]+$/,'');
+    if(pre||zona||antes.replace(/[,;:.\-–—\s]/g,'')===''||/[\n;.!?]$/.test(antes))return true;   /* com às, com P/Z, ou no começo de uma frase */
+    /* solto no meio da linha ("... energia de terra 0915 tocou dem"): só se não parecer ano nem número de outra coisa */
+    const n=+(m[2]+m[3]);
+    if((n>=1900&&n<=1959)||(n>=2000&&n<=2059))return false;                 /* parece ano */
+    const ant=(antes.match(/(\p{L}+)$/u)||['',''])[1].toLowerCase();
+    if(['em','de','do','da','dos','das','no','na','nos','nas','ano','dia','dias','n','nº','numero','número','cerca','mais','menos','com','ate','até','total','por','a','ao','os','as','portaria','ordem','os'].includes(ant))return false;
+    return /^\s+\p{L}/u.test(src.slice(fim));
+  });
+  cand.sort((a,b)=>a.ini-b.ini||b.fim-a.fim);
+  const out=[]; cand.forEach(c=>{if(!out.length||c.ini>=out[out.length-1].fim)out.push(c);});
+  return out;
+}
+/* ajustes que valem para toda frase: espaços, siglas, Navio, vocabulário do navio */
+function lqcFraseGeral(s){
+  s=s.replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/([,;:])(?=[^\s\d])/g,'$1 ').trim();
+  s=s.replace(/\p{L}+/gu,w=>{
+    const k=lqcChave(w), sg=LQC_SIGLAS.find(x=>x.toLowerCase()===k);
+    if(sg)return sg;
+    if(k==='navio'&&w.toLowerCase()===k.toLowerCase())return 'Navio';
+    const o=LQC_ORTO[k];
+    if(o&&w===w.toLowerCase())return o;
+    if(o&&w[0]===w[0].toUpperCase()&&w.slice(1)===w.slice(1).toLowerCase())return o[0].toUpperCase()+o.slice(1);
+    return w;
+  });
+  /* motor com o bordo, como nas frases do Imediato: "MCA BE", "MCP de BB" → "MCA #BE", "MCP #BB" */
+  s=s.replace(/\b(MCA|MCP)\s+(?:de\s+)?#?(BE|BB)\b/g,'$1 #$2');
+  return s;
+}
+const lqcPrimeira=(s,maiuscula)=>{
+  if(!s)return s;
+  const w=(s.match(/^\S+/)||[''])[0];
+  if(!maiuscula&&(LQC_SIGLAS.includes(w.replace(/[^\p{L}]/gu,''))||/^\d/.test(w)||w==='Navio'))return s;
+  return (maiuscula?s[0].toUpperCase():s[0].toLowerCase())+s.slice(1);
+};
+function lqcPadroniza(texto){
+  const src=String(texto||'').replace(/\r/g,'').trim();
+  const avisos=[], horas=lqcAchaHoras(src);
+  const blocos=[], poe=(hora,txt)=>{txt=txt.replace(/^[\s,;:.\-–—]+/,'').replace(/[\s,;:\-–—]+$/,'').replace(/\s+(?:e|então|entao)$/i,'').trim();if(txt)blocos.push({hora,txt});};
+  if(!horas.length)poe(null,src);
+  else{
+    poe(null,src.slice(0,horas[0].ini));
+    horas.forEach((h,i)=>{
+      const fim=(horas[i+1]||{ini:src.length}).ini, corpo=src.slice(h.fim,fim);
+      if(!corpo.replace(/[\s,;:.\-–—]/g,''))avisos.push({tipo:'atencao',txt:'A hora '+h.txt.trim()+' ficou sem texto: ela foi descartada.'});
+      poe(h.hhmm+h.letra,corpo);
+    });
+    const conv=horas.filter(h=>h.txt.trim()!=='às '+h.hhmm+h.letra&&h.txt.trim()!=='Às '+h.hhmm+h.letra).map(h=>h.txt.trim()+' → '+h.hhmm+h.letra);
+    if(conv.length)avisos.push({tipo:'ok',txt:'Hora'+(conv.length>1?'s':'')+' no padrão do livro: '+conv.join(' · ')});
+  }
+  /* frases: cada bloco vira uma ou mais frases (separa por ponto, ponto e vírgula ou linha) */
+  let total=0, conhecidas=0, semHora=0, caixaAlta=false;
+  const itens=blocos.map(b=>{
+    const protegido=b.txt.replace(/\b(sr|sra|cmt|ten|cap|sgt|cb|sd|mn|ct|cc|cf|nº)\./gi,'$1\u0001');
+    const frases=protegido.split(/\n+|;|\.(?=\s|$)/).map(x=>x.replace(/\u0001/g,'.').trim()).filter(x=>/[\p{L}\d]/u.test(x)).map(fr=>{
+      total++;
+      const k=lqcChave(fr);
+      const padrao=lqcReconhece(k); if(padrao){conhecidas++;return padrao;}
+      const letras=fr.replace(/[^\p{L}]/gu,'');
+      if(letras.length>=6&&letras===letras.toUpperCase()){fr=fr.toLowerCase();caixaAlta=true;}   /* frase toda em MAIÚSCULAS */
+      return lqcFraseGeral(fr.replace(/[.;,:!]+$/,''));
+    });
+    if(!b.hora)semHora++;
+    return {hora:b.hora,frases};
+  });
+  /* mesma hora, em seguida: um parágrafo só */
+  const grupos=[];
+  itens.forEach(it=>{const u=grupos[grupos.length-1]; if(u&&it.hora&&u.hora===it.hora)u.frases.push(...it.frases); else grupos.push({hora:it.hora,frases:it.frases.slice()});});
+  const paragrafos=grupos.map(g=>{
+    const frases=g.frases.map(f=>lqcFraseGeral(f).replace(/[.,;:\s]+$/,'')).filter(Boolean);
+    if(!g.hora)return frases.map(f=>lqcPrimeira(f,true)+'.').join(' ');
+    return 'Às '+g.hora+', '+frases.map((f,i)=>lqcPrimeira(f,i>0)+'.').join(' ');
+  });
+  const sugestao=paragrafos.join('\n');
+  if(semHora&&horas.length)avisos.push({tipo:'atencao',txt:'Há texto sem hora: ficou como frase solta, sem «Às 0000P,».'});
+  if(semHora&&!horas.length)avisos.push({tipo:'atencao',txt:'Não achei a hora no texto. Escreva-a (ex.: 0830) para o SIGAB montar «Às 0830P, …».'});
+  if(caixaAlta)avisos.push({tipo:'atencao',txt:'Texto todo em maiúsculas: passei para minúsculas, menos as siglas que o SIGAB conhece (BNVC, MCP, MCA, DEM, BE, BB, OSE). Confira se alguma sigla nova precisa voltar a ser maiúscula.'});
+  if(total){const nao=total-conhecidas;
+    if(nao>0)avisos.push({tipo:'atencao',txt:(conhecidas?conhecidas+' de '+total+' frases estão no padrão conhecido. ':'')+(nao===1?'Uma frase':'As outras '+nao+' frases')+' não reconheci: só ajustei hora, maiúsculas, pontuação e vocabulário. Confira se ficou como você quer.'});
+    else avisos.push({tipo:'ok',txt:'Todas as frases estão em padrões conhecidos.'});}
+  return {original:src,texto:sugestao,mudou:sugestao!==src,avisos:avisos,frases:total,conhecidas:conhecidas};
+}
+/* ── leque de frases prontas: o militar escolhe a frase e digita só a hora ── */
+function lqcFrMonta(){
+  const sel=$('#lqcFrSel'); if(!sel||sel.dataset.pronto)return; sel.dataset.pronto='1';
+  const grupos=[]; LQC_FRASES.forEach(f=>{let g=grupos.find(x=>x[0]===f.grupo); if(!g)grupos.push(g=[f.grupo,[]]); g[1].push(f);});
+  sel.innerHTML=grupos.map(([g,fs])=>'<optgroup label="'+esc(g)+'">'+fs.map(f=>'<option value="'+f.id+'">'+esc(f.rot)+'</option>').join('')+'</optgroup>').join('');
+  sel.onchange=lqcFrCampos;
+  $('#lqcFrHora').oninput=lqcFrPrevia;
+  $('#lqcFrIns').onclick=lqcFrInsere;
+  lqcFrCampos();
+}
+function lqcFrAtual(){return LQC_FRASES.find(f=>f.id===$('#lqcFrSel').value)||LQC_FRASES[0];}
+/* os campos da frase escolhida (bordo etc.) como selects; "Para o MCA" nunca igual a "Do MCA" */
+function lqcFrCampos(){
+  const f=lqcFrAtual(), box=$('#lqcFrCampos');
+  box.innerHTML=f.campos.map((c,i)=>'<label>'+esc(c.rot)+'<select data-frc="'+c.id+'">'+c.op.map((o,j)=>'<option'+(j===i?' selected':'')+'>'+o+'</option>').join('')+'</select></label>').join('');
+  box.querySelectorAll('select').forEach(s=>s.onchange=()=>{
+    const c=f.campos.find(x=>x.id===s.dataset.frc);
+    if(c&&c.outro){const o=box.querySelector('[data-frc="'+c.outro+'"]'); if(o&&o.value===s.value)o.value=c.op.find(x=>x!==s.value);}
+    else{const o=f.campos.find(x=>x.outro===s.dataset.frc); if(o){const t=box.querySelector('[data-frc="'+o.id+'"]'); if(t&&t.value===s.value)t.value=o.op.find(x=>x!==s.value);}}
+    lqcFrPrevia();
+  });
+  lqcFrPrevia();
+}
+function lqcFrValores(){const v={}; $$('#lqcFrCampos select').forEach(s=>{v[s.dataset.frc]=s.value;}); return v;}
+/* "815", "0815", "08:15", "8h15" → "0815"; inválida → "" */
+function lqcFrHora(t){
+  const m=String(t||'').trim().match(/^(\d{1,2})\s*(?:[:hH]\s*)?(\d{2})$/); if(!m)return '';
+  const h=+m[1], mi=+m[2]; return h>23||mi>59?'':String(h).padStart(2,'0')+String(mi).padStart(2,'0');
+}
+function lqcFrFrase(){return lqcFraseGeral(lqcFrAtual().faz(lqcFrValores()));}
+function lqcFrPrevia(){
+  const h=lqcFrHora($('#lqcFrHora').value);
+  $('#lqcFrPrev').textContent='Vai ficar: '+(h?'Às '+h+'P, ':'Às ____P, ')+lqcPrimeira(lqcFrFrase(),false)+'.';
+}
+function lqcFrInsere(){
+  const h=lqcFrHora($('#lqcFrHora').value);
+  if(!h){toast('Digite a hora da ocorrência (ex.: 0815).',true);$('#lqcFrHora').focus();return;}
+  const ta=$('#lqcBTexto'), pref='Às '+h+'P, ', f=lqcFrFrase();
+  const linhas=ta.value.replace(/\s+$/,'').split('\n').filter((x,i,a)=>x||a.length>1);
+  const ult=linhas.length?linhas[linhas.length-1]:'';
+  if(ult.startsWith(pref))linhas[linhas.length-1]=ult.replace(/\s+$/,'')+' '+lqcPrimeira(f,true)+'.';   /* mesma hora: mesmo parágrafo */
+  else linhas.push(pref+lqcPrimeira(f,false)+'.');
+  ta.value=linhas.filter(Boolean).join('\n'); ta.focus();
+  if(LQC.fb&&LQC.fb.rev)lqcBFecha();
+}
+/* revisão: mostra as duas versões e espera a escolha de quem lançou */
+function lqcBFecha(){
+  $('#lqcBRev').classList.add('hidden'); $('#lqcBAcoes').classList.remove('hidden'); $('#lqcBTexto').readOnly=false; LQC.fb.rev=null;
+}
+function lqcBMostraRev(r){
+  LQC.fb.rev=r;
+  $('#lqcRevOrig').textContent=r.original; $('#lqcRevSug').textContent=r.texto;
+  $('#lqcRevAv').innerHTML=r.avisos.map(a=>'<li class="'+(a.tipo==='atencao'?'atencao':'ok')+'">'+esc(a.txt)+'</li>').join('');
+  $('#lqcBRev').classList.remove('hidden'); $('#lqcBAcoes').classList.add('hidden'); $('#lqcBTexto').readOnly=true;
+  const alvo=$('#lqcBRev'); if(alvo.scrollIntoView)alvo.scrollIntoView({block:'nearest'});
 }
 async function lqcGravaB(){
   const f=LQC.fb;
@@ -20138,15 +20418,25 @@ async function lqcGravaB(){
   if(!/^\d{2}-\d{2}$/.test(f.quarto)){toast('Quarto inválido. Use o formato 00-04.',true);return;}
   if(!texto){toast('Escreva a ocorrência.',true);return;}
   if(!mil){toast('Escolha o responsável.',true);return;}
-  const bt=$('#lqcBGrava'); bt.disabled=true;
+  const r=lqcPadroniza(texto);
+  if(r.mudou&&r.texto){lqcBMostraRev(r);return;}               /* há sugestão: quem lançou escolhe */
+  await lqcEnviaB(texto,mil,{});
+}
+/* grava o texto escolhido; `extra` leva {original, padrao} quando houve sugestão */
+async function lqcEnviaB(texto,mil,extra){
+  const f=LQC.fb;
+  const bt=$('#lqcBGrava'), b1=$('#lqcRevUsa'), b2=$('#lqcRevOrigBt'); [bt,b1,b2].forEach(b=>{if(b)b.disabled=true;});
   try{
-    const r=await acessoChama('lqc_gravar',{folha:'B',data:f.data,quarto:f.quarto,dados:{texto},resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
+    const r=await acessoChama('lqc_gravar',{folha:'B',data:f.data,quarto:f.quarto,dados:Object.assign({texto},extra||{}),resp:lqcNomeMil(mil),resp_id:mil.id,id:f.id||0,aparelho_id:aparelhoId()});
     toast(r&&r.pendente?'Alteração enviada. Fica pendente de aprovação do Imediato.':f.id?'Ocorrência alterada.':'Ocorrência gravada.');
-    f.id=0; f.resp_id=mil.id; $('#lqcBTexto').value='';
+    f.id=0; f.resp_id=mil.id; $('#lqcBTexto').value=''; lqcBFecha();
     await lqcRenderB(true);
   }catch(e){toast(e.message,true);}
-  finally{bt.disabled=false;}
+  finally{[bt,b1,b2].forEach(b=>{if(b)b.disabled=false;});}
 }
+$('#lqcRevUsa').onclick=()=>{const r=LQC.fb.rev; if(!r)return; lqcEnviaB(r.texto,milPorId($('#lqcBResp').value),{original:r.original,padrao:'sugestao'});};
+$('#lqcRevOrigBt').onclick=()=>{const r=LQC.fb.rev; if(!r)return; lqcEnviaB(r.original,milPorId($('#lqcBResp').value),{padrao:'original'});};
+$('#lqcRevVolta').onclick=lqcBFecha;
 function lqcExclui(id,oque,depois){
   const adm=lqcEhAdmin();
   confirmar('Excluir do Livro de Quartos','Excluir '+oque+'? '+(adm?'O registro sai do livro (fica no rastro de auditoria).'
@@ -20429,7 +20719,7 @@ $('#lqcBGrava').onclick=lqcGravaB;
 $('#lqcBCancela').onclick=()=>{LQC.fb.id=0;$('#lqcBTexto').value='';lqcRenderB();};
 $('#lqcHMes').onchange=lqcRenderHist;
 $('#lqcHBusca').addEventListener('input',lqcRenderHist);
-$$('#lqcETipo button').forEach(b=>b.onclick=()=>{LQC.exp.tipo=b.dataset.tipo;lqcRenderExp();});
+$$('#lqcETipo button').forEach(b=>b.onclick=()=>{LQC.exp.tipo=b.dataset.tipo;$('#lqcEModo').value='dias';lqcRenderExp();});   /* Folha A e B abrem sempre em "Dias escolhidos" */
 ['#lqcEModo','#lqcEMes','#lqcEDe','#lqcEAte'].forEach(s=>$(s).onchange=lqcRenderExp);
 $('#lqcEGera').onclick=lqcGeraPdf;
 ['lqcAData','lqcBData','lqcEDe','lqcEAte'].forEach(ligaCalDia); ['lqcHMes','lqcEMes'].forEach(ligaCalMes);
