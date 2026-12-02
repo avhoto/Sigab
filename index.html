@@ -1615,7 +1615,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 .lqcDiasTopo .hint{margin-right:auto}
 .lqcDiasLista{display:flex;flex-wrap:wrap;gap:6px}
 .lqcDiaCk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:13px var(--mono);background:#fff}
-.lqcDiaCk small{color:var(--muted);font-size:11px}
 
 .lqcCtl .lqcRv{width:110px !important}
 .lqcClima{margin:0 0 10px;min-height:1em}
@@ -20498,11 +20497,9 @@ async function lqcRenderExp(){
   if(!ds.length){box.innerHTML='<p class="hint">Nenhum registro '+(LQC.exp.tipo==='B'?'na Folha B':LQC.exp.tipo==='A'?'na Folha A':'no livro')+' neste período.</p>';return;}
   box.innerHTML='<div class="lqcDiasTopo"><span class="hint">'+ds.length+' dia'+(ds.length>1?'s':'')+' com registro'+(dias?' — desmarque os que não quer no PDF':'')+'</span>'+
     (dias?'<button class="mini" type="button" id="lqcETodos">Marcar todos</button><button class="mini" type="button" id="lqcENenhum">Nenhum</button>':'')+'</div>'+
-    '<div class="lqcDiasLista">'+ds.map(d=>{
-      const a=l.filter(x=>x.folha==='A'&&x.data===d).length, b=l.filter(x=>x.folha==='B'&&x.data===d).length;
-      return '<label class="lqcDiaCk"><input type="checkbox" value="'+d+'" checked'+(dias?'':' disabled')+'> '+brDate(d).slice(0,5)+
-        '<small>'+(a?a+' A':'')+(a&&b?' · ':'')+(b?b+' B':'')+'</small></label>';
-    }).join('')+'</div>';
+    '<div class="lqcDiasLista">'+ds.map(d=>
+      '<label class="lqcDiaCk"><input type="checkbox" value="'+d+'" checked'+(dias?'':' disabled')+'> '+brDate(d).slice(0,5)+'</label>'
+    ).join('')+'</div>';
   if($('#lqcETodos')){$('#lqcETodos').onclick=()=>$$('#lqcEDias input').forEach(c=>c.checked=true);$('#lqcENenhum').onclick=()=>$$('#lqcEDias input').forEach(c=>c.checked=false);}
 }
 function lqcEPeriodo(){
@@ -20603,19 +20600,49 @@ function lqcPdfFolhaA(D,dia,linhas){
       if(v)lqcPdfCelula(D,v,xQ(i)+wQ/2,y,wQ);
     }
   });
-  /* serviço · assinatura · nome legível */
+  /* serviço · nome completo · posto/grad/nome de guerra (as assinaturas gov.br vão na página seguinte) */
   let y=y0+30*hR+5;
-  const cs=[[14,36,'SERVIÇO'],[50,72,'ASSINATURA'],[122,74,'NOME LEGÍVEL']];
+  const cs=[[14,36,'SERVIÇO'],[50,72,'NOME COMPLETO'],[122,74,'POSTO/GRAD/NOME DE GUERRA']];
   cs.forEach(([x,w,t])=>{D.caixa(x,y,w,6);D.txt(t,x+w/2,y+4.3,{size:8.5,font:'F2',align:'center'});});
   y+=6;
+  /* nome que cabe na célula: diminui a letra até caber (nome completo longo) */
+  const cabe=(t,w,tam)=>{while(tam>6&&larguraTxt(t,tam)>w-3)tam-=0.25;return tam;};
   for(let i=0;i<nQ;i++){
     cs.forEach(([x,w])=>D.caixa(x,y,w,5.4));
-    if(linhas[i]){
-      D.txt(linhas[i].quarto,14+18,y+3.9,{size:9,align:'center'});
-      D.txt(linhas[i].resp||'',159,y+3.9,{size:9,align:'center'});
+    const l=linhas[i];
+    if(l){
+      const m=milPorIdOuElenco(l.resp_id), completo=String((m&&m.completo)||'').toUpperCase();   /* também quem já saiu do navio */
+      D.txt(l.quarto,14+18,y+3.9,{size:9,align:'center'});
+      if(completo)D.txt(completo,86,y+3.9,{size:cabe(completo,72,9),align:'center'});
+      D.txt(l.resp||'',159,y+3.9,{size:cabe(l.resp||'',74,9),align:'center'});
     }
     y+=5.4;
   }
+  D.txt('Assinaturas eletrônicas (gov.br) na folha seguinte.',14,y+5,{size:8,font:'F3'});
+  lqcPdfRodapeImediato(D);
+  lqcPdfFolhaAAssin(D,dia,linhas);
+}
+/* Folha A, página das assinaturas: a mesma tabela Serviço / Assinatura / Nome legível, só com os quartos
+   do dia e cada linha alta o bastante para o carimbo do gov.br (mesmo espaço da Folha B). A coluna
+   Assinatura fica em branco, sem marcação: o militar põe ali o carimbo pelo assinador. */
+function lqcPdfFolhaAAssin(D,dia,linhas){
+  if(!linhas.length)return;
+  D.novaPagina();
+  D.txt('FOLHA A',105,16,{size:15,font:'F2',align:'center'});
+  D.txt('ASSINATURAS',105,23,{size:11,font:'F2',align:'center'});
+  lqcPdfCampo(D,'NAVIO:',14,34,30,100,LQC_NAVIO);
+  D.txt('DATA',104,34,{size:9,font:'F2'});
+  D.linha(114,34.8,196,34.8); D.txt(lqcDataExt(dia),155,33.7,{size:9.5,align:'center'});
+  const H=22, cs=[[14,36,'SERVIÇO'],[50,72,'ASSINATURA'],[122,74,'NOME LEGÍVEL']];
+  let y=44;
+  cs.forEach(([x,w,t])=>{D.caixa(x,y,w,6);D.txt(t,x+w/2,y+4.3,{size:8.5,font:'F2',align:'center'});});
+  y+=6;
+  linhas.forEach(l=>{
+    cs.forEach(([x,w])=>D.caixa(x,y,w,H));
+    D.txt(l.quarto,14+18,y+H/2+1.3,{size:9.5,align:'center'});
+    D.txt(l.resp||'',159,y+H/2+1.3,{size:9.5,align:'center'});
+    y+=H;
+  });
   lqcPdfRodapeImediato(D);
 }
 function lqcPdfFolhaB(D,ym,ocs){
@@ -20638,18 +20665,23 @@ function lqcPdfFolhaB(D,ym,ocs){
     lqcPdfRodapeImediato(D);
   };
   cabecalho();
-  let y=topoTab+hCab+5;
+  const yIni=topoTab+hCab+5;
+  let y=yIni;
   const larg=xs[3]-xs[2]-4;
+  /* Abaixo do nome de cada lançamento fica um espaço em branco, do mesmo tamanho sempre, para o carimbo
+     da assinatura gov.br (o selo do assinador tem uns 15 mm de altura). Não se desenha nada nele.
+     O lançamento vai inteiro para a página: texto + nome + espaço do carimbo nunca se partem. */
+  const CARIMBO=22;
   ocs.forEach(o=>{
     const linhas=quebra(o.dados.texto||'',sz,larg);
-    const precisa=linhas.length*lh+lh+3;
-    if(y+precisa>fimTab-2){D.novaPagina();cabecalho();y=topoTab+hCab+5;}
+    const precisa=linhas.length*lh+CARIMBO+4;
+    if(y>yIni&&y+precisa>fimTab-2){D.novaPagina();cabecalho();y=yIni;}
     D.txt(String(+o.data.slice(8)),(xs[0]+xs[1])/2,y,{size:sz,align:'center'});
     D.txt(o.quarto,(xs[1]+xs[2])/2,y,{size:sz,align:'center'});
     linhas.forEach((ln,k)=>D.txt(ln,xs[2]+2,y+k*lh,{size:sz}));
     y+=linhas.length*lh;
     D.txt(o.resp||'',xs[3]-2,y,{size:8.5,font:'F3',align:'right'});
-    y+=lh+3;
+    y+=CARIMBO+4;                                           /* o espaço do carimbo, e o respiro até o próximo */
   });
 }
 function lqcPdfCapa(D,meses){
