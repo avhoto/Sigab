@@ -324,7 +324,9 @@ select.obtfase{min-width:210px;font-size:12px}
 .soltab{min-width:860px}
 /* Controle de entrega: a linha acende em vermelho quando a data prevista
    venceu e em amarelo quando faltam até 5 dias úteis. */
-.cekpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.cekpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media (max-width:900px){.cekpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.cekpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cekpi{text-align:left;background:#FFF;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;
   padding:11px 13px;cursor:pointer;font:inherit;color:var(--ink)}
 .cekpi span{display:block;font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:10.5px;color:var(--muted)}
@@ -375,6 +377,58 @@ select.obtfase{min-width:210px;font-size:12px}
 .cehdet dd{margin:0;word-break:break-word}
 .cehdet .velho{grid-column:1/-1;color:var(--muted);font-style:italic}
 @media (max-width:760px){.ceops{grid-template-columns:1fr}}
+.cekpi.k-nesr{border-left-color:var(--terra)} .cekpi.k-nesr b{color:var(--terra)}
+.cekpi.k-and{border-left-color:var(--bordo)} .cekpi.k-and b{color:var(--bordo)}
+.cekpi.k-enc{border-left-color:#B9AE93} .cekpi.k-enc b{color:var(--muted)}
+.cekpi.k-perto b{color:#8A6408}
+/* uma linha por SOLEMP: quem é · trilha · estado · Atualizar */
+.ce{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.6fr) minmax(0,1fr) auto;gap:14px;align-items:center;
+  background:#FFF;border:1px solid var(--line);border-left:5px solid #B9AE93;border-radius:8px;padding:11px 13px;margin:0 0 8px}
+.ce.at{border-left-color:var(--alert);background:#FFF6F3} .ce.pe{border-left-color:#C9971A;background:#FFFBEF}
+.ce.ne{border-left-color:var(--terra)} .ce.ok{border-left-color:var(--bordo)} .ce.fi{opacity:.78}
+.cenum{font-family:var(--mono);font-size:12.5px}
+.ceforn{font-weight:600;margin-top:2px}
+.ceitem{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cetrilha{display:flex;align-items:flex-start}
+.cefic .cetrilha{margin:14px 0 4px}
+.cepasso{flex:1 1 0;min-width:0;text-align:center;position:relative;font-size:11px;color:var(--muted)}
+.cepasso:before{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line)}
+.cepasso:first-child:before{display:none}
+.cepasso .bola{position:relative;z-index:1;display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #CFC4A8;background:#FFF;
+  font:700 10px/14px var(--body);color:#FFF}
+.cepasso.f .bola{background:var(--bordo);border-color:var(--bordo)} .cepasso.f:before{background:var(--bordo)}
+.cepasso.x .bola{border-color:var(--terra);color:var(--terra)}
+.cepasso.a .bola{background:var(--alert);border-color:var(--alert)}
+.cepasso b{display:block;font-family:var(--display);font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-top:3px}
+.cepasso small{display:block;font-family:var(--mono);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ceest .cechip{max-width:100%}
+.cetg{display:inline-block;font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:9px;margin:4px 4px 0 0}
+.cetg.r{background:#F7DCD5;color:var(--alert)} .cetg.y{background:#FBEFC8;color:#8A6408} .cetg.g{background:#E1ECD9;color:var(--bordo)} .cetg.o{background:#F6E2D1;color:var(--terra)}
+.ceult{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+@media (max-width:900px){.ce{grid-template-columns:minmax(0,1fr)}}
+/* janela da SOLEMP */
+.cecab{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.cesecoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.cesec{background:#FFF;border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.cesec h4{margin:0 0 10px;font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dest)}
+.cefull{grid-column:1/-1}
+.celin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 10px}
+.celin.ce3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.ceauto{display:block;font-size:11px;color:var(--bordo);margin-top:2px}
+.cemut{color:var(--muted);font-size:12px;align-self:center}
+.ceauto.cemut{font-size:11px}
+.cesn{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cesn input{padding:5px 8px}
+.cealerta{border-radius:6px;padding:7px 10px;font-size:12.5px;margin-top:6px}
+.cealerta.r{background:#F7DCD5;color:var(--alert)} .cealerta.y{background:#FBEFC8;color:#7A5806}
+.cecont{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.cecont span{font-size:12px;background:#F4EEDF;border-radius:6px;padding:4px 9px}
+.cect{width:100%;font-size:12.5px;margin-top:6px}
+.cect td{vertical-align:top}
+.ce-rs{color:var(--bordo);font-weight:600} .ce-rn{color:var(--alert);font-weight:600}
+.cectnovo{display:grid;grid-template-columns:150px 140px 160px minmax(0,1fr) auto;gap:8px;align-items:end}
+details.cebloco summary{cursor:pointer;font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.cesecoes,.celin,.celin.ce3{grid-template-columns:minmax(0,1fr)}.cectnovo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .solitens{width:100%;margin:0 0 12px}
 .solitens td,.solitens th{font-size:12px;padding:6px 8px}
 
@@ -3678,13 +3732,13 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px">
         <h2 style="margin:0">Controle de entrega <span class="n" id="nObtCe">0</span></h2>
       </div>
-      <p class="hint" style="margin:0 0 12px">Só entram as SOLEMPs <b>empenhadas</b>. Vermelho: a data prevista venceu. Amarelo: faltam até 5 dias úteis (sábado, domingo e feriado nacional não contam). Quando o material chega ou o serviço fica pronto, a SOLEMP passa sozinha para a etapa <b>Material entregue</b>.</p>
+      <p class="hint" style="margin:0 0 12px">Do empenho à entrega: a NE chegou ao fornecedor? ele respondeu? quando entrega? Só entram as SOLEMPs <b>empenhadas</b>. Clique num indicador para filtrar. Vermelho: a data prevista ou a proposta venceu. Amarelo: faltam até 5 dias úteis (sábado, domingo e feriado nacional não contam).</p>
       <div class="cekpis" id="obtCeKpis"></div>
       <div class="row" style="align-items:flex-end;margin-bottom:12px">
         <div class="ceabas" id="obtCeAbas" style="flex:1 1 auto"></div>
         <div style="flex:0 1 280px"><input type="text" id="obtCeBusca" placeholder="SOLEMP, NE, fornecedor ou item" autocomplete="off"></div>
       </div>
-      <div class="scroller" id="obtCeLista"></div>
+      <div id="obtCeLista"></div>
     </div>
   </div><!-- fim de #obtch12-entrega -->
 
@@ -8603,7 +8657,10 @@ function solAbrirForm(id){
 /* ═════════════ Controle de entrega ═════════════
    Acompanha a SOLEMP depois do empenho: o fornecedor sabe da NE? tem data?
    responde? já mandou? Tudo fica em s.ent, dentro da própria SOLEMP:
-     {sit, prev, entregue, obs, contatos:[{d,meio,resp,txt}], hist:[{d,txt}]}
+     {sit, prev, entregue, obs,
+      neEmp (só se diferente da data da NE), neEnv, neMeio, neRec ('sim'|'nao'), neRecEm, neRecQuem,
+      propAss, propVal (dias), propVence,
+      contatos:[{d,meio,resp:'sim'|'nao'|'env',txt,quem}], hist:[{d,k,txt,quem}]}
    A anotação livre antiga ("Situação da entrega") não é apagada: vira a
    primeira linha do histórico quando a ficha é gravada pela primeira vez. */
 const CE_SIT={
@@ -8628,7 +8685,7 @@ const CE_SIT={
 };
 const CE_MEIOS=['WhatsApp','E-mail','Telefone','Presencial'];
 const ceCancelada=v=>v==='cancFalta'||v==='cancPedido';
-let CE_FILTRO='', CE_ABA='todos';
+let CE_FILTRO='', CE_ABA='pend';
 
 /* serviço é o que a natureza de despesa diz que é: 339036/37/39/40 */
 const ceTipo=s=>/^\s*3390(36|37|39|40)/.test(String(s.finNd||''))?'servico':'material';
@@ -8679,48 +8736,76 @@ function ceSemResposta(en){
   for(let i=(en.contatos||[]).length-1;i>=0;i--){if(en.contatos[i].resp==='nao')n++;else break;}
   return n;
 }
+/* quem está no SIGAB agora: vai em cada contato e lançamento (o rastro) */
+const ceQuem=()=>{try{return nomePerfil()||'';}catch(e){return '';}};
+/* data de emissão da NE, tirada da própria Nota de Empenho lançada no módulo */
+function ceNeData(s){
+  const ne=s.ne&&(OBT.nes||[]).find(n=>neNormaliza(n.numero)===neNormaliza(s.ne));
+  return ne&&/^\d{4}-\d{2}-\d{2}$/.test(ne.data||'')?ne.data:'';
+}
+const ceEmpData=s=>ceEnt(s).neEmp||ceNeData(s);
+/* o fornecedor recebeu a NE: marcado à mão, ou já respondeu, ou a situação
+   mostra que ele está ciente (registros de antes destes campos) */
+const CE_CIENTE=['semData','comData','transito','fim'];
+const ceRecebida=en=>en.neRec==='sim'||(en.neRec!=='nao'&&(CE_CIENTE.includes(en.sit)||(en.contatos||[]).some(c=>c.resp==='sim')));
+const ceDias=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+/* validade da proposta: vencida, perto (5 dias úteis) ou ok */
+function ceProposta(s){
+  const en=ceEnt(s);
+  if(!en.propVence||en.sit==='fim'||ceCancelada(en.sit))return null;
+  const h=hoje();
+  if(en.propVence<h)return {cls:'atraso',dias:ceDias(en.propVence,h)};
+  return {cls:ceUteisEntre(h,en.propVence)<=5?'perto':'ok',dias:ceDias(h,en.propVence)};
+}
+/* NE sem resposta: a NE foi enviada e o fornecedor não confirmou, ou parou de responder */
+function ceNeSemResposta(s){
+  const en=ceEnt(s);
+  if(en.sit==='fim'||ceCancelada(en.sit))return false;
+  if(en.sit==='mudo'||en.sit==='mudo3')return true;
+  return !!en.neEnv&&!ceRecebida(en);
+}
 function ceGrupo(s){
   const en=ceEnt(s), pz=cePrazo(s);
-  if(en.sit==='fim')return 'fim';
-  if(ceCancelada(en.sit))return 'canc';
-  if(pz&&pz.cls==='atraso')return 'atraso';
-  if(pz&&pz.cls==='perto')return 'perto';
-  if(en.sit==='mudo'||en.sit==='mudo3')return 'mudo';
-  if(en.sit==='transito')return 'trans';
-  if(pz)return 'ok';
-  return 'sem';
+  if(en.sit==='fim'||ceCancelada(en.sit))return 'enc';
+  /* a proposta só pesa enquanto o fornecedor não confirmou a NE:
+     depois disso ele já está comprometido com o empenho */
+  const pr=ceRecebida(en)?null:ceProposta(s);
+  if((pz&&pz.cls==='atraso')||(pr&&pr.cls==='atraso'))return 'atraso';
+  if((pz&&pz.cls==='perto')||(pr&&pr.cls==='perto'))return 'perto';
+  if(ceNeSemResposta(s))return 'nesr';
+  return 'and';
 }
 const CE_KPIS=[
-  {g:'atraso',l:'Atrasadas',d:'passou da data prevista',c:'k-atraso'},
-  {g:'perto', l:'Vencem em 5 dias úteis',d:'cobrar o fornecedor',c:'k-perto'},
-  {g:'ok',    l:'Com data, no prazo',d:'ciente, data marcada',c:'k-ok'},
-  {g:'sem',   l:'Sem data',d:'ciente sem prazo ou sem situação',c:'k-sem'},
-  {g:'mudo',  l:'Sem resposta',d:'',c:'k-mudo'},
-  {g:'trans', l:'Em trânsito / execução',d:'a caminho, sem data',c:'k-trans'},
-  {g:'fim',   l:'Entregues / prontos',d:'material entregue ou serviço pronto',c:'k-fim'},
-  {g:'canc',  l:'Canceladas',d:'sem contato ou a pedido',c:'k-canc'}
+  {g:'atraso',l:'Atrasadas',d:'passou da data prevista ou a proposta venceu',c:'k-atraso'},
+  {g:'perto', l:'Vencem logo',d:'entrega ou proposta em 5 dias úteis',c:'k-perto'},
+  {g:'nesr',  l:'NE sem resposta',d:'o fornecedor não confirmou a NE ou parou de responder',c:'k-nesr'},
+  {g:'and',   l:'Em andamento',d:'ciente, com data ou a caminho',c:'k-and'},
+  {g:'enc',   l:'Encerradas',d:'entregues ou canceladas',c:'k-enc'}
 ];
-const CE_ORDEM={atraso:0,perto:1,mudo:2,sem:3,trans:4,ok:5,fim:6,canc:7};
+const CE_ORDEM={atraso:0,perto:1,nesr:2,and:3,enc:4};
+const CE_LINHA={atraso:'at',perto:'pe',nesr:'ne',and:'ok',enc:'fi'};
 const ceDataBr=iso=>iso?iso.split('-').reverse().join('/'):'';
+const ceDiaMes=iso=>iso?ceDataBr(iso).slice(0,5):'';
+const ceNdias=n=>n+' '+(n===1?'dia':'dias');
 
 function renderControleEntrega(){
   if(!$('#obtCeLista'))return;
   const todas=(OBT.solemps||[]).filter(ceEntra);
   const cont={};CE_KPIS.forEach(k=>cont[k.g]=0);
   let mudo3=0;
-  todas.forEach(s=>{cont[ceGrupo(s)]++;if(ceEnt(s).sit==='mudo3')mudo3++;});
+  todas.forEach(s=>{const g=ceGrupo(s);cont[g]++;if(g==='nesr'&&ceEnt(s).sit==='mudo3')mudo3++;});
   $('#obtCeKpis').innerHTML=CE_KPIS.map(k=>'<button type="button" class="cekpi '+k.c+'" data-cekpi="'+k.g+'" aria-pressed="'+(CE_FILTRO===k.g)+'">'+
-    '<span>'+esc(k.l)+'</span><b>'+cont[k.g]+'</b><i>'+esc(k.g==='mudo'?(mudo3?mudo3+' já com 3 tentativas':'fornecedor calado'):k.d)+'</i></button>').join('');
-  const abas=[['todos','Todos'],['material','Material'],['servico','Serviço'],['pend','Pendentes'],['fim','Entregues'],['canc','Canceladas']];
+    '<span>'+esc(k.l)+'</span><b>'+cont[k.g]+'</b><i>'+esc(k.d+(k.g==='nesr'&&mudo3?' · '+mudo3+' já com 3 tentativas':''))+'</i></button>').join('');
+  const abas=[['pend','Pendentes'],['material','Material'],['servico','Serviço'],['fim','Entregues'],['canc','Canceladas'],['todos','Todas']];
   $('#obtCeAbas').innerHTML=abas.map(a=>'<button type="button" class="chip" data-ceaba="'+a[0]+'" aria-pressed="'+(CE_ABA===a[0])+'">'+a[1]+'</button>').join('');
   const q=(($('#obtCeBusca')||{}).value||'').trim();
   const lista=todas.filter(s=>{
-    const g=ceGrupo(s);
+    const g=ceGrupo(s), sit=ceEnt(s).sit;
     if(CE_FILTRO&&g!==CE_FILTRO)return false;
     if(CE_ABA==='material'||CE_ABA==='servico'){if(ceTipo(s)!==CE_ABA)return false;}
-    else if(CE_ABA==='pend'){if(g==='fim'||g==='canc')return false;}
-    else if(CE_ABA==='fim'){if(g!=='fim')return false;}
-    else if(CE_ABA==='canc'){if(g!=='canc')return false;}
+    else if(CE_ABA==='pend'){if(g==='enc'&&!CE_FILTRO)return false;}
+    else if(CE_ABA==='fim'){if(sit!=='fim')return false;}
+    else if(CE_ABA==='canc'){if(!ceCancelada(sit))return false;}
     return solCasa(s,q);
   }).sort((a,b)=>{
     const ga=CE_ORDEM[ceGrupo(a)],gb=CE_ORDEM[ceGrupo(b)];
@@ -8729,34 +8814,57 @@ function renderControleEntrega(){
     return pa<pb?-1:pa>pb?1:String(a.numero).localeCompare(String(b.numero));
   });
   $('#nObtCe').textContent=lista.length;
-  $('#obtCeLista').innerHTML=lista.length?
-    '<table class="cetab"><thead><tr><th style="width:120px">SOLEMP / NE</th><th style="width:190px">Fornecedor</th><th>Itens</th>'+
-    '<th style="width:220px">Situação</th><th style="width:150px">Data prevista</th><th style="width:130px">Contatos</th><th style="width:80px"></th></tr></thead><tbody>'+
-    lista.map(ceLinhaHtml).join('')+'</tbody></table>'
+  $('#obtCeLista').innerHTML=lista.length?lista.map(ceLinhaHtml).join('')
     :'<p class="hint" style="margin:0">'+(todas.length?'Nenhuma SOLEMP com esses filtros.':'Nenhuma SOLEMP empenhada para acompanhar.')+'</p>';
 }
+/* a trilha: Empenhada → NE enviada → Recebida → Prevista → Entregue */
+function ceTrilha(s){
+  const en=ceEnt(s), tipo=ceTipo(s), pz=cePrazo(s), rec=ceRecebida(en);
+  const fim=en.sit==='fim', canc=ceCancelada(en.sit);
+  const P=(cls,b,rot,sub)=>'<div class="cepasso'+(cls?' '+cls:'')+'"><span class="bola">'+b+'</span><b>'+rot+'</b><small>'+esc(sub)+'</small></div>';
+  let h=P('f','✓','Empenhada',ceDiaMes(ceEmpData(s))||'—');
+  h+=en.neEnv?P('f','✓','NE enviada',ceDiaMes(en.neEnv))
+    :rec?P('f','✓','NE enviada','—'):P(canc?'':'x',canc?'':'?','NE enviada',canc?'—':'ainda não');
+  h+=rec?P('f','✓','Recebida',ceDiaMes(en.neRecEm)||'—')
+    :en.neEnv&&!canc?P('x','?','Recebida','não confirmou'):P('','','Recebida','—');
+  h+=!en.prev?P(fim?'f':'',fim?'✓':'','Prevista','—')
+    :fim?P('f','✓','Prevista',ceDiaMes(en.prev))
+    :pz&&pz.cls==='atraso'?P('a','!','Prevista',ceDiaMes(en.prev)):P('','','Prevista',ceDiaMes(en.prev));
+  const rotFim=tipo==='servico'?'Pronto':'Entregue';
+  h+=fim?P('f','✓',rotFim,ceDiaMes(en.entregue)||'—'):canc?P('a','×',rotFim,'cancelada'):P('','',rotFim,'—');
+  return '<div class="cetrilha">'+h+'</div>';
+}
+/* etiquetas de alerta da SOLEMP: prazo de entrega, NE e proposta */
+function ceTags(s){
+  const en=ceEnt(s), pz=cePrazo(s), pr=ceProposta(s), t=[];
+  const tag=(c,x)=>'<span class="cetg '+c+'">'+esc(x)+'</span>';
+  const uteis=n=>n+' '+(n===1?'dia útil':'dias úteis');
+  if(pz)t.push(pz.cls==='atraso'?tag('r','atrasada '+uteis(pz.n)):pz.n===0?tag('y','vence hoje'):
+    tag(pz.cls==='perto'?'y':'g',(pz.cls==='perto'?'faltam ':'no prazo · ')+uteis(pz.n)));
+  if(ceNeSemResposta(s))t.push(tag('o',en.neEnv?'NE sem resposta há '+ceNdias(ceDias(en.neEnv,hoje())):'NE sem resposta'));
+  else if(!en.neEnv&&!ceRecebida(en)&&en.sit!=='fim'&&!ceCancelada(en.sit))t.push(tag('o','NE ainda não enviada'));
+  if(pr&&pr.cls!=='ok')t.push(tag(pr.cls==='atraso'?'r':'y',pr.cls==='atraso'?'proposta vencida':'proposta vence '+ceDiaMes(en.propVence)));
+  return t.join('');
+}
+function ceUltimo(en){
+  const tent=ceSemResposta(en), cts=(en.contatos||[]), ult=cts.slice(-1)[0];
+  if(tent)return tent+' '+(tent===1?'tentativa':'tentativas')+' sem resposta · última '+ceDiaMes(ult.d)+' · '+ult.meio;
+  if(ult)return 'Último contato: '+ceDiaMes(ult.d)+' · '+ult.meio+(ult.resp==='sim'?' · respondeu':ult.resp==='env'?' · envio da NE':'');
+  return 'nenhum contato registrado';
+}
 function ceLinhaHtml(s){
-  const en=ceEnt(s), pz=cePrazo(s), sit=ceSitDe(s,en.sit), tipo=ceTipo(s);
+  const en=ceEnt(s), sit=ceSitDe(s,en.sit), tipo=ceTipo(s), g=ceGrupo(s);
   const n=(s.itens||[]).length, primeiro=n?String(s.itens[0].desc||''):'—';
-  let data;
-  if(en.sit==='fim')data=(en.entregue?'<b>'+ceDataBr(en.entregue)+'</b><br>':'')+'<span class="cetag ok">'+(tipo==='servico'?'pronto':'entregue')+'</span>';
-  else if(ceCancelada(en.sit))data='<span class="cetag canc">cancelada</span>';
-  else if(pz)data='<b>'+ceDataBr(en.prev)+'</b><br><span class="cetag '+pz.cls+'">'+
-    (pz.cls==='atraso'?'atrasada '+pz.n+' '+(pz.n===1?'dia útil':'dias úteis')
-     :pz.n===0?'vence hoje':(pz.cls==='perto'?'faltam ':'no prazo · ')+pz.n+' '+(pz.n===1?'dia útil':'dias úteis'))+'</span>';
-  else data='<span class="obtfalta">—</span>';
-  const tent=ceSemResposta(en), ult=(en.contatos||[]).slice(-1)[0];
-  const bolas='<span class="on">'+'●'.repeat(Math.min(tent,3))+'</span><span class="off">'+'●'.repeat(3-Math.min(tent,3))+'</span>';
-  return '<tr class="'+(pz&&pz.cls!=='ok'?'ce-'+pz.cls:'')+'">'+
-    '<td class="mono">'+esc(s.numero||'—')+'<br>'+esc(s.ne||'')+'</td>'+
-    '<td>'+esc(s.fornecedor||'—')+'<div class="obtmeta">'+esc([s.contato,tipo==='servico'?'Serviço':'Material'].filter(Boolean).join(' · '))+'</div></td>'+
-    '<td>'+esc(primeiro.length>50?primeiro.slice(0,50)+'…':primeiro)+
-      '<div class="obtmeta">'+(n>1?'e mais '+(n-1)+' '+(n-1>1?'itens':'item')+' · ':'')+brl(solTotal(s))+'</div></td>'+
-    '<td><span class="cechip '+(sit?sit.c:'c-nada')+'">'+esc(sit?sit.l:'Situação não registrada')+'</span>'+
-      (en.obs?'<div class="obtmeta">'+esc(en.obs)+'</div>':'')+'</td>'+
-    '<td class="cedata">'+data+'</td>'+
-    '<td class="cetent">'+bolas+'<small>'+(ult?'último: '+esc(ceDataBr(ult.d).slice(0,5))+' · '+esc(ult.meio):'nenhum registro')+'</small></td>'+
-    '<td><button class="btn ghost" style="padding:6px 10px;font-size:10.5px" data-ceabre="'+esc(s.id)+'">Atualizar</button></td></tr>';
+  return '<div class="ce '+CE_LINHA[g]+'" data-g="'+g+'">'+
+    '<div class="ceid"><div class="cenum">'+esc(s.numero||'—')+(s.ne?' · '+esc(s.ne):'')+'</div>'+
+      '<div class="ceforn">'+esc(s.fornecedor||'—')+'</div>'+
+      '<div class="ceitem">'+esc(primeiro)+(n>1?' · e mais '+(n-1)+' '+(n-1>1?'itens':'item'):'')+' · '+brl(solTotal(s))+' · '+(tipo==='servico'?'Serviço':'Material')+'</div></div>'+
+    ceTrilha(s)+
+    '<div class="ceest"><span class="cechip '+(sit?sit.c:'c-nada')+'">'+esc(sit?sit.l:'Situação não registrada')+'</span>'+
+      '<div>'+ceTags(s)+'</div>'+
+      '<span class="ceult">'+esc(ceUltimo(en))+'</span>'+
+      (en.obs?'<span class="ceult">'+esc(en.obs)+'</span>':'')+'</div>'+
+    '<button class="btn ghost" style="padding:6px 10px;font-size:10.5px" data-ceabre="'+esc(s.id)+'">Atualizar</button></div>';
 }
 async function ceGrava(s,en,msg){
   s.ent=en; s.ts=Date.now();
@@ -8765,49 +8873,131 @@ async function ceGrava(s,en,msg){
   if($('#obtSolLista'))renderSolemps();
   if(await salvar('obtencao',OBT))toast(msg);
 }
+const CE_VALIDADES=[30,35,60,90];
 function ceAbrirFicha(id){
   const s=(OBT.solemps||[]).find(x=>x.id===id); if(!s)return;
   const en=JSON.parse(JSON.stringify(ceEnt(s)));
   const tipo=ceTipo(s), host=$('#modalHost');
+  const rotPrev=tipo==='servico'?'Data prevista de prontificação':'Data prevista de entrega';
+  const rotEnt=tipo==='servico'?'Data em que ficou pronto':'Data em que foi entregue';
+  const forn=tipo==='servico'?'prestador':'fornecedor';
+  /* o que está na tela e ainda não foi gravado (sobrevive aos redesenhos) */
+  let rec=en.neRec||'';
   const desenha=()=>{
-    const ops=CE_SIT[tipo].map(o=>'<label class="ceop"><input type="radio" name="ceSit" value="'+o.v+'"'+(en.sit===o.v?' checked':'')+'> '+esc(o.l)+'</label>').join('');
-    const linhas=ceLancamentos(en);
-    host.innerHTML='<div class="backdrop"><div class="modal" style="max-width:780px">'+
-      '<h3>'+(tipo==='servico'?'Prontificação':'Entrega')+' — SOLEMP '+esc(s.numero)+'</h3>'+
-      '<p class="hint" style="margin:0 0 12px">'+esc([s.ne,s.fornecedor,(s.itens&&s.itens[0]?s.itens[0].desc:''),brl(solTotal(s))].filter(Boolean).join(' · '))+
+    const ops=CE_SIT[tipo].map(o=>'<option value="'+o.v+'"'+(en.sit===o.v?' selected':'')+'>'+esc(o.l)+'</option>').join('');
+    const linhas=ceLancamentos(en), cts=(en.contatos||[]).slice().reverse();
+    const recebida=rec==='sim'||(rec!=='nao'&&ceRecebida(en));
+    const tent=ceSemResposta(en), ult=(en.contatos||[]).slice(-1)[0], pri=(en.contatos||[])[0];
+    const valOutro=en.propVal&&!CE_VALIDADES.includes(+en.propVal)?en.propVal:'';
+    const quemRec=en.neRec==='sim'&&en.neRecQuem?'marcado por '+en.neRecQuem+(en.neRecEm?' em '+ceDataBr(en.neRecEm):''):'qualquer militar do módulo marca; o rastro guarda quem e quando';
+    host.innerHTML='<div class="backdrop"><div class="modal cefic" style="max-width:880px">'+
+      '<div class="cecab"><h3 style="margin:0">'+(tipo==='servico'?'Prontificação':'Entrega')+' — SOLEMP '+esc(s.numero)+'</h3><span id="ceCabTags">'+ceTags(s)+'</span></div>'+
+      '<p class="hint" style="margin:4px 0 0">'+esc([s.ne,s.fornecedor,(s.itens&&s.itens[0]?s.itens[0].desc:''),brl(solTotal(s))].filter(Boolean).join(' · '))+
         ' · <b>'+(tipo==='servico'?'Serviço':'Material')+'</b></p>'+
-      '<label>Situação</label><div class="ceops">'+ops+'</div>'+
-      '<div class="row">'+
-        '<div style="flex:1 1 170px"><label>'+(tipo==='servico'?'Data prevista de prontificação':'Data prevista de entrega')+'</label><input type="hidden" id="ceDtPrev"><input type="text" id="ceDtPrevBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
-        '<div style="flex:1 1 170px"><label>'+(tipo==='servico'?'Data em que ficou pronto':'Data em que foi entregue')+'</label><input type="hidden" id="ceDtEnt"><input type="text" id="ceDtEntBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
-        '<div style="flex:2 1 260px"><label>Observação</label><input type="text" id="ceObs" value="'+esc(en.obs||'')+'"></div></div>'+
-      '<p class="hint" style="margin:6px 0 0">Com data prevista, a linha fica amarela a 5 dias úteis e vermelha depois de vencida. Ao marcar “'+
-        esc(CE_SIT[tipo][5].l)+'”, a SOLEMP passa para a etapa “Material entregue”.</p>'+
-      '<div class="cebloco"><label>Registrar tentativa de contato</label><div class="row">'+
-        '<div style="flex:0 1 150px"><input type="hidden" id="ceCtD"><input type="text" id="ceCtDBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
-        '<div style="flex:0 1 140px"><select id="ceCtMeio">'+CE_MEIOS.map(m=>'<option>'+m+'</option>').join('')+'</select></div>'+
-        '<div style="flex:0 1 160px"><select id="ceCtResp"><option value="sim">Respondeu</option><option value="nao">Não respondeu</option></select></div>'+
-        '<div style="flex:1 1 200px"><input type="text" id="ceCtTxt" placeholder="o que foi dito (opcional)"></div>'+
-        '<div style="flex:0 1 auto"><button class="btn ghost" id="ceCtOk">Registrar</button></div></div>'+
-        '<p class="hint" style="margin:6px 0 0">Três tentativas seguidas sem resposta mudam a situação para “não respondeu após 3 tentativas”. Uma resposta zera a contagem. O registro é gravado na hora.</p>'+
+      ceTrilha(Object.assign({},s,{ent:en}))+
+      '<div class="cesecoes">'+
+      /* 1 · Nota de Empenho */
+      '<div class="cesec"><h4>1 · Nota de Empenho</h4>'+
+        '<div class="celin"><div><label>Empenhada em</label><input type="hidden" id="ceNeEmp"><input type="text" id="ceNeEmpBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly>'+
+          '<span class="ceauto">'+(ceNeData(s)?'da NE '+esc(s.ne):'a NE não está lançada no módulo: informe')+'</span></div>'+
+          '<div><label>Enviada ao '+forn+' em</label><input type="hidden" id="ceNeEnv"><input type="text" id="ceNeEnvBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div></div>'+
+        '<div class="celin"><div><label>Enviada por</label><select id="ceNeMeio"><option value="">—</option>'+CE_MEIOS.map(m=>'<option'+(en.neMeio===m?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'+
+          '<div><label>'+(tipo==='servico'?'Prestador':'Fornecedor')+' recebeu a NE?</label><div class="cesn">'+
+            '<button type="button" class="chip" data-cerec="sim" aria-pressed="'+recebida+'">Sim, confirmou</button>'+
+            '<button type="button" class="chip" data-cerec="nao" aria-pressed="'+(!recebida)+'">Ainda não confirmou</button></div>'+
+            '<span class="ceauto cemut">'+esc(quemRec)+'</span></div></div>'+
+        (en.neEnv&&!recebida&&en.sit!=='fim'&&!ceCancelada(en.sit)?'<div class="cealerta y">Enviada há '+ceNdias(ceDias(en.neEnv,hoje()))+' e o '+forn+' ainda não respondeu: NE sem resposta.</div>':'')+
       '</div>'+
-      '<div class="cebloco"><label>Histórico <span class="n">'+linhas.length+'</span></label>'+
-        '<p class="hint" style="margin:2px 0 0">Todos os lançamentos deste item, do mais recente para o mais antigo. Clique num lançamento para ver tudo o que foi registrado, inclusive a observação.</p>'+
+      /* 2 · Proposta */
+      '<div class="cesec"><h4>2 · Proposta</h4>'+
+        '<div class="celin"><div><label>Proposta assinada em</label><input type="hidden" id="cePropAss"><input type="text" id="cePropAssBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
+          '<div><label>Validade</label><div class="cesn">'+CE_VALIDADES.map(v=>'<button type="button" class="chip" data-ceval="'+v+'" aria-pressed="'+(+en.propVal===v)+'">'+v+'</button>').join('')+
+            '<input type="text" id="cePropOutro" inputmode="numeric" maxlength="3" placeholder="outro" value="'+esc(valOutro)+'" style="width:72px"><span class="cemut">dias</span></div></div></div>'+
+        '<div class="celin"><div><label>Vence em</label><input type="hidden" id="cePropVence"><input type="text" id="cePropVenceBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly>'+
+          '<span class="ceauto" id="cePropComo"></span></div>'+
+          '<div><label>Faltam</label><input type="text" id="cePropFaltam" disabled></div></div>'+
+        '<div id="cePropAlerta"></div>'+
+      '</div>'+
+      /* 3 · Entrega */
+      '<div class="cesec cefull"><h4>3 · '+(tipo==='servico'?'Prontificação':'Entrega')+'</h4>'+
+        '<div class="celin ce3"><div><label>Situação</label><select id="ceSit"><option value="">Situação não registrada</option>'+ops+'</select></div>'+
+          '<div><label>'+rotPrev+'</label><input type="hidden" id="ceDtPrev"><input type="text" id="ceDtPrevBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
+          '<div><label>'+rotEnt+'</label><input type="hidden" id="ceDtEnt"><input type="text" id="ceDtEntBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div></div>'+
+        '<div><label>Observação</label><input type="text" id="ceObs" value="'+esc(en.obs||'')+'" placeholder="ex.: fornecedor pediu prorrogação"></div>'+
+        '<p class="hint" style="margin:6px 0 0">Com data prevista, a linha fica amarela a 5 dias úteis e vermelha depois de vencida. Ao marcar “'+
+          esc(CE_SIT[tipo][5].l)+'”, a SOLEMP passa para a etapa “Material entregue”.</p>'+
+      '</div>'+
+      /* 4 · Contatos */
+      '<div class="cesec cefull"><h4>4 · Contatos com o '+forn+' <span class="n">'+cts.length+'</span></h4>'+
+        (cts.length?'<div class="cecont"><span>'+cts.length+' '+(cts.length===1?'contato':'contatos')+'</span>'+
+          (tent?'<span>'+tent+' sem resposta seguidos</span>':'')+
+          '<span>último há '+ceNdias(Math.max(0,ceDias(ult.d||hoje(),hoje())))+'</span><span>primeiro contato '+ceDiaMes(pri.d)+'</span></div>'+
+          '<div class="scroller"><table class="cect"><thead><tr><th style="width:92px">Data</th><th style="width:92px">Meio</th><th style="width:120px">Resposta</th><th>O que foi dito</th><th style="width:160px">Quem registrou</th></tr></thead><tbody>'+
+          cts.map(c=>'<tr><td class="mono">'+esc(ceDataBr(c.d))+'</td><td>'+esc(c.meio||'')+'</td>'+
+            '<td class="'+(c.resp==='sim'?'ce-rs':c.resp==='nao'?'ce-rn':'')+'">'+(c.resp==='sim'?'respondeu':c.resp==='nao'?'não respondeu':'—')+'</td>'+
+            '<td>'+esc(c.txt||'')+'</td><td>'+(c.quem?esc(c.quem):'<span class="obtfalta">—</span>')+'</td></tr>').join('')+
+          '</tbody></table></div>'
+          :'<p class="hint" style="margin:0">Nenhum contato registrado ainda.</p>')+
+        '<label style="margin-top:12px">Registrar contato</label><div class="cectnovo">'+
+          '<div><input type="hidden" id="ceCtD"><input type="text" id="ceCtDBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
+          '<div><select id="ceCtMeio">'+CE_MEIOS.map(m=>'<option>'+m+'</option>').join('')+'</select></div>'+
+          '<div><select id="ceCtResp"><option value="sim">Respondeu</option><option value="nao">Não respondeu</option></select></div>'+
+          '<div><input type="text" id="ceCtTxt" placeholder="o que foi dito (opcional)"></div>'+
+          '<div><button class="btn ghost" id="ceCtOk">Registrar</button></div></div>'+
+        '<p class="hint" style="margin:6px 0 0">Três tentativas seguidas sem resposta mudam a situação para “não respondeu após 3 tentativas”. Uma resposta zera a contagem e confirma que a NE chegou. Quem registrou sai do login, sozinho. O registro é gravado na hora.</p>'+
+      '</div></div>'+
+      '<details class="cebloco"><summary>Histórico <span class="n">'+linhas.length+'</span></summary>'+
+        '<p class="hint" style="margin:6px 0 0">Todos os lançamentos deste item, do mais recente para o mais antigo. Clique num lançamento para ver tudo o que foi registrado.</p>'+
         (linhas.length?'<ul class="cehist">'+linhas.map((l,i)=>
           '<li><div class="cehl" data-hi="'+i+'"><b>'+esc(ceDataBr(l.d)||'—')+'</b><span>'+esc(ceLancResumo(l))+'</span><i>detalhes</i></div></li>').join('')+'</ul>'
           :'<p class="hint" style="margin:8px 0 0">Nenhum lançamento ainda.</p>')+
-      '</div>'+
+      '</details>'+
       '<div class="actions"><button class="btn ghost" id="ceNo">Cancelar</button><button class="btn" id="ceOk">Gravar</button></div></div></div>';
     /* calendário do SIGAB (DD/MM/AAAA), no lugar do seletor nativo do navegador */
-    [['ceDtPrev',en.prev],['ceDtEnt',en.entregue],['ceCtD',hoje()]].forEach(c=>{ligaCalDia(c[0]);setDataDia(c[0],c[1]||'');});
-    const le=()=>{
-      const r=host.querySelector('input[name="ceSit"]:checked');
-      return {sit:r?r.value:en.sit,prev:$('#ceDtPrev').value,entregue:$('#ceDtEnt').value,obs:$('#ceObs').value.trim()};
+    [['ceNeEmp',ceEmpData(Object.assign({},s,{ent:en}))],['ceNeEnv',en.neEnv],['cePropAss',en.propAss],['cePropVence',en.propVence],
+     ['ceDtPrev',en.prev],['ceDtEnt',en.entregue],['ceCtD',hoje()]].forEach(c=>{ligaCalDia(c[0]);setDataDia(c[0],c[1]||'');});
+    const valor=()=>{
+      const b=host.querySelector('[data-ceval][aria-pressed="true"]');
+      if(b)return +b.dataset.ceval;
+      const o=parseInt($('#cePropOutro').value,10);
+      return o>0?o:0;
     };
-    /* marcar entregue sem data preenche hoje */
-    host.querySelectorAll('input[name="ceSit"]').forEach(r=>r.onchange=()=>{
-      if(r.value==='fim'&&!$('#ceDtEnt').value)setDataDia('ceDtEnt',hoje());
+    /* vencimento: assinatura + validade, ou a data escolhida direto */
+    const atuProp=(calcula)=>{
+      const ass=$('#cePropAss').value, v=valor();
+      if(calcula&&ass&&v)setDataDia('cePropVence',addDias(ass,v));
+      const ve=$('#cePropVence').value, h=hoje();
+      $('#cePropComo').textContent=ass&&v&&ve===addDias(ass,v)?'calculado: '+ceDiaMes(ass)+' + '+v+' dias · ou escolha a data direto'
+        :ve?'escolhida direto':'assinatura + validade, ou escolha a data direto';
+      const d=ve?ceDias(h,ve):null;
+      $('#cePropFaltam').value=d===null?'':d<0?'venceu há '+ceNdias(-d):d===0?'vence hoje':ceNdias(d);
+      const fech=en.sit==='fim'||ceCancelada(en.sit);
+      $('#cePropAlerta').innerHTML=fech||d===null?'':d<0?'<div class="cealerta r">A proposta venceu em '+ceDataBr(ve)+'. Confirme com o '+forn+' se ele mantém o fornecimento.</div>'
+        :ceUteisEntre(h,ve)<=5?'<div class="cealerta y">A proposta vence em '+ceNdias(d)+'. Depois disso o '+forn+' pode desistir sem penalidade: confirme a entrega antes.</div>':'';
+    };
+    atuProp(false);
+    $('#cePropAss').addEventListener('change',()=>atuProp(true));
+    $('#cePropVence').addEventListener('change',()=>atuProp(false));
+    host.querySelectorAll('[data-ceval]').forEach(b=>b.onclick=()=>{
+      const on=b.getAttribute('aria-pressed')!=='true';
+      host.querySelectorAll('[data-ceval]').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed',String(on)); if(on)$('#cePropOutro').value='';
+      atuProp(true);
     });
+    $('#cePropOutro').addEventListener('input',()=>{
+      $('#cePropOutro').value=$('#cePropOutro').value.replace(/\D/g,'');
+      if($('#cePropOutro').value)host.querySelectorAll('[data-ceval]').forEach(x=>x.setAttribute('aria-pressed','false'));
+      atuProp(true);
+    });
+    host.querySelectorAll('[data-cerec]').forEach(b=>b.onclick=()=>{
+      rec=b.dataset.cerec;
+      host.querySelectorAll('[data-cerec]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    });
+    const le=()=>({sit:$('#ceSit').value,prev:$('#ceDtPrev').value,entregue:$('#ceDtEnt').value,obs:$('#ceObs').value.trim(),
+      neEmp:$('#ceNeEmp').value,neEnv:$('#ceNeEnv').value,neMeio:$('#ceNeMeio').value,
+      propAss:$('#cePropAss').value,propVal:valor()||'',propVence:$('#cePropVence').value});
+    /* marcar entregue sem data preenche hoje */
+    $('#ceSit').onchange=()=>{if($('#ceSit').value==='fim'&&!$('#ceDtEnt').value)setDataDia('ceDtEnt',hoje());};
     $('#ceNo').onclick=()=>host.innerHTML='';
     /* abre/fecha o detalhe no lugar, sem redesenhar a janela (não perde o que já foi digitado) */
     host.querySelectorAll('.cehl').forEach(el=>el.onclick=()=>{
@@ -8818,10 +9008,25 @@ function ceAbrirFicha(id){
       if(!aberto)li.insertAdjacentHTML('beforeend',ceLancDetalhe(linhas[Number(el.dataset.hi)],s,tipo));
     });
     host.querySelector('.backdrop').onclick=e=>{if(e.target===host.querySelector('.backdrop'))host.innerHTML='';};
+    /* aplica o que está na tela em `en`, deixando um lançamento por mudança */
+    const aplica=()=>{
+      const v=le();
+      if(v.sit==='fim'&&!v.entregue)v.entregue=hoje();
+      const ant=ceFoto(en);
+      /* passou a "ciente", "em trânsito" ou "entregue": a NE chegou */
+      if(v.sit!==en.sit&&CE_CIENTE.includes(v.sit))rec='sim';
+      /* marcou que recebeu e a situação dizia "não responde": agora está ciente */
+      if(rec==='sim'&&en.neRec!=='sim'&&v.sit===en.sit&&(v.sit==='mudo'||v.sit==='mudo3'))v.sit=v.prev?'comData':'semData';
+      ceAplicaNe(en,v,rec,s,forn);
+      Object.assign(en,{prev:v.prev,entregue:v.entregue,obs:v.obs});
+      if(v.sit!==en.sit)ceMudaSit(en,v.sit,tipo); else ceLancaAtualizacao(en,ant);
+      return v;
+    };
     /* registra a tentativa de contato preenchida no bloco de baixo */
     const registraContato=()=>{
       const d=$('#ceCtD').value||hoje(), resp=$('#ceCtResp').value;
-      en.contatos=(en.contatos||[]).concat([Object.assign({d,ts:Date.now(),meio:$('#ceCtMeio').value,resp,txt:$('#ceCtTxt').value.trim()},ceFoto(en))]);
+      en.contatos=(en.contatos||[]).concat([Object.assign({d,ts:Date.now(),meio:$('#ceCtMeio').value,resp,txt:$('#ceCtTxt').value.trim(),quem:ceQuem()},ceFoto(en))]);
+      if(resp==='sim'&&en.neRec!=='sim'){en.neRec='sim';en.neRecEm=d;en.neRecQuem=ceQuem();rec='sim';}
       const seguidas=ceSemResposta(en);
       if(en.sit!=='fim'&&!ceCancelada(en.sit)){
         if(seguidas>=3)ceMudaSit(en,'mudo3',tipo);
@@ -8830,28 +9035,45 @@ function ceAbrirFicha(id){
       }
     };
     $('#ceCtOk').onclick=async()=>{
-      const v=le(), ant=ceFoto(en);
-      Object.assign(en,{prev:v.prev,entregue:v.entregue,obs:v.obs});
-      if(v.sit!==en.sit)ceMudaSit(en,v.sit,tipo); else ceLancaAtualizacao(en,ant);
-      registraContato();
+      aplica(); registraContato();
       await ceGrava(s,JSON.parse(JSON.stringify(en)),'contato registrado');
       desenha();
     };
     $('#ceOk').onclick=async()=>{
-      const v=le();
-      if(v.sit==='comData'&&!v.prev){toast('informe a data prevista',true);return;}
-      const ant=ceFoto(en);
-      Object.assign(en,{prev:v.prev,entregue:v.sit==='fim'?(v.entregue||hoje()):v.entregue,obs:v.obs});
-      if(v.sit!==en.sit)ceMudaSit(en,v.sit,tipo); else ceLancaAtualizacao(en,ant);
+      if($('#ceSit').value==='comData'&&!$('#ceDtPrev').value){toast('informe a data prevista',true);return;}
+      aplica();
       /* Escreveu "o que foi dito" e foi direto no Gravar, sem clicar Registrar:
          antes o texto se perdia calado. Agora vira o registro do contato. */
       const pend=$('#ceCtTxt').value.trim();
       if(pend)registraContato();
       host.innerHTML='';
-      await ceGrava(s,en,'SOLEMP '+s.numero+': entrega atualizada'+(pend?' e contato registrado':''));
+      await ceGrava(s,en,'SOLEMP '+s.numero+': '+(tipo==='servico'?'prontificação':'entrega')+' atualizada'+(pend?' e contato registrado':''));
     };
   };
   desenha();
+}
+/* campos da NE e da proposta: cada mudança vira lançamento com o nome de quem fez */
+function ceAplicaNe(en,v,rec,s,forn){
+  const lanca=(k,txt)=>{en.hist=(en.hist||[]).concat([Object.assign({d:hoje(),ts:Date.now(),k,txt,quem:ceQuem()},ceFoto(en))]);};
+  if((en.neEmp||'')!==v.neEmp&&v.neEmp!==ceNeData(s)){en.neEmp=v.neEmp;lanca('ne','Empenhada em '+(ceDataBr(v.neEmp)||'—'));}
+  else if(v.neEmp===ceNeData(s)&&en.neEmp)en.neEmp='';
+  if((en.neEnv||'')!==v.neEnv||(en.neMeio||'')!==v.neMeio){
+    const primeiro=!en.neEnv&&!!v.neEnv;
+    en.neEnv=v.neEnv; en.neMeio=v.neMeio;
+    lanca('ne',v.neEnv?'NE enviada ao '+forn+' em '+ceDataBr(v.neEnv)+(v.neMeio?' por '+v.neMeio:''):'Envio da NE apagado');
+    /* o envio é o primeiro contato do rastro */
+    if(primeiro)en.contatos=(en.contatos||[]).concat([Object.assign({d:v.neEnv,ts:Date.now(),meio:v.neMeio||'—',resp:'env',
+      txt:'Envio da NE '+(s.ne||'')+' ao '+forn+'.',quem:ceQuem()},ceFoto(en))]);
+  }
+  if(rec&&rec!==(en.neRec||'')){
+    en.neRec=rec;
+    if(rec==='sim'){en.neRecEm=hoje();en.neRecQuem=ceQuem();lanca('ne','O '+forn+' confirmou o recebimento da NE');}
+    else{en.neRecEm='';en.neRecQuem='';lanca('ne','Recebimento da NE desmarcado: ainda não confirmou');}
+  }
+  if((en.propAss||'')!==v.propAss||String(en.propVal||'')!==String(v.propVal||'')||(en.propVence||'')!==v.propVence){
+    en.propAss=v.propAss; en.propVal=v.propVal; en.propVence=v.propVence;
+    lanca('prop',v.propVence?'Proposta vence em '+ceDataBr(v.propVence)+(v.propAss&&v.propVal?' ('+ceDataBr(v.propAss)+' + '+v.propVal+' dias)':''):'Validade da proposta apagada');
+  }
 }
 /* Cada lançamento do histórico leva a foto da ficha naquele momento (situação,
    datas e observação), para o clique mostrar tudo o que foi lançado. Quem chama
@@ -8860,7 +9082,7 @@ function ceFoto(en){return {sit:en.sit||'',prev:en.prev||'',entregue:en.entregue
 function ceMudaSit(en,v,tipo){
   en.sit=v;
   const o=CE_SIT[tipo].find(x=>x.v===v);
-  en.hist=(en.hist||[]).concat([Object.assign({d:hoje(),ts:Date.now(),k:'sit',txt:'Situação: '+(o?o.l:v)},ceFoto(en))]);
+  en.hist=(en.hist||[]).concat([Object.assign({d:hoje(),ts:Date.now(),k:'sit',txt:'Situação: '+(o?o.l:(v||'não registrada')),quem:ceQuem()},ceFoto(en))]);
 }
 /* mudou só data ou observação (sem mudar a situação): também é um lançamento */
 function ceLancaAtualizacao(en,ant){
@@ -8869,7 +9091,7 @@ function ceLancaAtualizacao(en,ant){
   if((ant.entregue||'')!==(en.entregue||''))m.push('data de entrega');
   if((ant.obs||'')!==(en.obs||''))m.push('observação');
   if(!m.length)return;
-  en.hist=(en.hist||[]).concat([Object.assign({d:hoje(),ts:Date.now(),k:'atu',txt:'Atualização: '+m.join(', ')},ceFoto(en))]);
+  en.hist=(en.hist||[]).concat([Object.assign({d:hoje(),ts:Date.now(),k:'atu',txt:'Atualização: '+m.join(', '),quem:ceQuem()},ceFoto(en))]);
 }
 /* junta contatos e histórico num só, do mais novo para o mais antigo */
 function ceLancamentos(en){
@@ -8881,15 +9103,18 @@ function ceLancamentos(en){
 }
 function ceLancResumo(x){
   const r=x.r;
-  if(x.k==='ct')return r.meio+' · '+(r.resp==='sim'?'respondeu':'não respondeu')+(r.txt?' — '+r.txt:'');
-  return r.txt||'';
+  const q=r.quem?' · '+r.quem:'';
+  if(x.k==='ct')return r.resp==='env'?(r.txt||'Envio da NE')+(r.meio&&r.meio!=='—'?' ('+r.meio+')':'')+q
+    :r.meio+' · '+(r.resp==='sim'?'respondeu':'não respondeu')+(r.txt?' — '+r.txt:'')+q;
+  return (r.txt||'')+q;
 }
 function ceLancDetalhe(x,s,tipo){
   const r=x.r, lin=(t,v)=>'<dt>'+esc(t)+'</dt><dd>'+(v?esc(v):'<span class="obtfalta">—</span>')+'</dd>';
-  const tipoTxt={ct:'Tentativa de contato',sit:'Mudança de situação',atu:'Atualização da ficha',hist:'Anotação'}[x.k]||'Lançamento';
+  const tipoTxt={ct:r.resp==='env'?'Envio da NE':'Tentativa de contato',sit:'Mudança de situação',atu:'Atualização da ficha',
+    ne:'Nota de Empenho',prop:'Proposta',hist:'Anotação'}[x.k]||'Lançamento';
   const rotSit=v=>{const o=CE_SIT[tipo].find(z=>z.v===v);return o?o.l:'';};
-  let h='<dl class="cehdet">'+lin('Data',ceDataBr(x.d))+lin('Tipo',tipoTxt);
-  if(x.k==='ct')h+=lin('Meio',r.meio)+lin('Resposta',r.resp==='sim'?'Respondeu':'Não respondeu')+lin('O que foi dito',r.txt);
+  let h='<dl class="cehdet">'+lin('Data',ceDataBr(x.d))+lin('Tipo',tipoTxt)+(r.quem?lin('Registrado por',r.quem):'');
+  if(x.k==='ct')h+=lin('Meio',r.meio)+lin('Resposta',r.resp==='sim'?'Respondeu':r.resp==='env'?'—':'Não respondeu')+lin('O que foi dito',r.txt);
   else h+=lin('Registro',r.txt);
   if('sit' in r){
     h+=lin('Situação',rotSit(r.sit))+lin(tipo==='servico'?'Data prevista de prontificação':'Data prevista de entrega',ceDataBr(r.prev))+
@@ -13580,8 +13805,10 @@ function renderPainel(){
   const com=gastosDaComissao();
   const municiados=all().filter(x=>RAN.estado[x.id]!=='dispensado').length;
   const novo=[['Efetivo',all().length],['A bordo',bordo],['Destacados',des.length],
-    ['Afastados hoje',af.length],['Municiados hoje',municiados],
-    ['Saldo da comissão',com?brl((com.recebido||0)-com.total):'—']];
+    ['Afastados hoje',af.length],['Municiados hoje',municiados]];
+  /* o saldo só fica no Painel com o navio em comissão hoje; fora dela
+     (ou sem comissão cadastrada) ele aparece só no Municiamento */
+  if(comEmCursoHoje(com&&com.cfg))novo.push(['Saldo da comissão',brl((com.recebido||0)-com.total)]);
   if($('#kpis').children.length!==novo.length){
     $('#kpis').innerHTML=novo.map(k=>'<div class="kpi"><span>'+k[0]+'</span><b>0</b></div>').join('');
   }
@@ -20846,6 +21073,10 @@ function gastosDaCom(id){
 }
 /* a comissão em curso hoje; se nenhuma, a próxima a começar; se nenhuma,
    a última encerrada */
+function comEmCursoHoje(c){
+  const t=hoje();
+  return !!(c&&c.ini&&c.ini<=t&&(!c.fim||c.fim>=t));
+}
 function comVigente(){
   const t=hoje(), lst=comissoes().filter(c=>c.ini);
   const emCurso=lst.filter(c=>c.ini<=t&&(!c.fim||c.fim>=t)).sort((a,b)=>b.ini.localeCompare(a.ini))[0];
