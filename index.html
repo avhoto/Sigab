@@ -1590,6 +1590,17 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 #lqcCLocais .lqcLoc input{flex:1 1 200px;min-width:0}
 #lqcCLocais .lqcLoc select{flex:1 1 220px;min-width:0}
 #lqcCLocais .lqcLoc .lqcLocBts{display:flex;gap:6px;flex:0 0 auto}
+#lqcCFrases .lqcFr{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+#lqcCFrases .lqcFrL1{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lqcCFrases .lqcFrL1 .lqcLocN{flex:0 0 26px;font:600 12px var(--mono);color:var(--brass);text-align:right}
+#lqcCFrases .lqcFrL1 input{flex:1 1 200px;min-width:0}
+#lqcCFrases .lqcFrOp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-left:34px}
+#lqcCFrases .lqcFrOp span{flex:0 0 74px;font-size:12px;color:var(--muted)}
+#lqcCFrases .lqcFrOp input{flex:1 1 150px;min-width:0}
+#lqcCFrases .lqcFrBts{display:flex;gap:6px;padding-left:34px}
+#lqcCQuartos .lqcQt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#lqcCQuartos .lqcQt .lqcLocN{flex:0 0 26px;font:600 12px var(--mono);color:var(--brass);text-align:right}
+#lqcCQuartos .lqcQt input{flex:0 1 120px;min-width:0;font-family:var(--mono);text-align:center}
 #lqcC .lqcCMun{display:flex;align-items:center;gap:8px;margin:12px 0 0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
 #lqcC .lqcCMun input{width:auto;margin:0}
 #lqcC .lqcCBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -1649,7 +1660,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 .lqcTabA .lqcG span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font:600 10px var(--display);letter-spacing:.08em;text-transform:uppercase;margin:auto}
 .lqcTabB{width:100%;border-collapse:collapse}
 .lqcTabB td{vertical-align:top}
-.lqcTabB .lqcTxt{white-space:pre-wrap;min-width:260px}
+.lqcTabB .lqcTxt{white-space:pre-wrap;min-width:260px;text-align:justify}
 .lqcSimbLista{display:grid;gap:6px}
 .lqcSimbIt{display:grid;grid-template-columns:210px 1fr;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13.5px}
 .lqcSimbIt b{color:var(--ink)}
@@ -2972,6 +2983,22 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <button class="btn ghost" id="lqcCAdd" type="button">Incluir local</button>
         <button class="btn" id="lqcCSalvar" type="button">Salvar locais</button>
         <button class="btn ghost" id="lqcCPadrao" type="button">Voltar ao padrão</button>
+      </div>
+      <h3 class="lqcSub" style="margin-top:22px">Frases prontas da Folha B <span class="n" id="nLqcFr">0</span></h3>
+      <p class="hint" style="margin:0 0 10px">É o leque "Frases prontas" da Folha B. O <b>texto do livro</b> é a frase como ela vai ficar escrita; onde o militar escolhe uma opção (o bordo, por exemplo), escreva <b>{1}</b> (e <b>{2}</b>) e preencha as opções ao lado: <i>Foi partido o MCA #{1}</i> com opções <i>BE, BB</i>. O <b>rótulo</b> é o nome que aparece no leque (se ficar em branco, vale o próprio texto). O SIGAB também usa estas frases para reconhecer o que o militar escreve e sugerir o texto no padrão.</p>
+      <div id="lqcCFrases"></div>
+      <div class="lqcCBtns">
+        <button class="btn ghost" id="lqcCFrAdd" type="button">Incluir frase</button>
+        <button class="btn" id="lqcCFrSalvar" type="button">Salvar frases</button>
+        <button class="btn ghost" id="lqcCFrPadrao" type="button">Voltar ao padrão</button>
+      </div>
+      <h3 class="lqcSub" style="margin-top:22px">Horários dos quartos <span class="n" id="nLqcQt">0</span></h3>
+      <p class="hint" style="margin:0 0 10px">São as opções do campo Quarto na Folha A e na Folha B, nesta ordem. Escreva no formato <b>HH-HH</b> (ex.: <i>00-04</i>, <i>12-24</i>); o quarto que passa da meia-noite pode ser <i>22-02</i>. Quarto já gravado com horário que sair da lista continua aparecendo no livro.</p>
+      <div id="lqcCQuartos"></div>
+      <div class="lqcCBtns">
+        <button class="btn ghost" id="lqcCQtAdd" type="button">Incluir quarto</button>
+        <button class="btn" id="lqcCQtSalvar" type="button">Salvar quartos</button>
+        <button class="btn ghost" id="lqcCQtPadrao" type="button">Voltar ao padrão</button>
       </div>
       </div>
     </div>
@@ -19859,7 +19886,14 @@ const lqcOrdQ=(a,b)=>String(a).localeCompare(String(b));
 const lqcDataExt=iso=>{const d=new Date(iso+'T12:00:00');return d.getDate()+' de '+LQC_MESES[d.getMonth()]+' de '+d.getFullYear();};
 const lqcItem=n=>LQC_ITENS[n-1];
 function lqcNomeMil(m){return m?(postoBase(m.posto)+' '+(m.nome||'')).trim():'';}
-function lqcQuartoAgora(){const h=new Date().getHours();return LQC_QUARTOS[Math.floor(h/4)];}
+/* os quartos do seletor: os do navio (Configuração do Livro, lqc_locais.quartos) ou o padrão */
+function lqcQuartos(){return LQC_LOC&&Array.isArray(LQC_LOC.quartos)&&LQC_LOC.quartos.length?LQC_LOC.quartos:LQC_QUARTOS;}
+/* o quarto de agora: o mais curto que contém a hora atual (12-24 só vale se nenhum outro servir) */
+function lqcQuartoAgora(){
+  const h=new Date().getHours(), L=lqcQuartos();
+  const cont=L.map(q=>{const [a,b]=q.split('-').map(Number);return {q,a,b,t:(b>a?b:b+24)-a,ok:b>a?h>=a&&h<b:(h>=a||h<b)};}).filter(x=>x.ok).sort((x,y)=>x.t-y.t);
+  return cont.length?cont[0].q:L[0];
+}
 async function lqcBusca(de,ate,folha){const r=await acessoChama('lqc_listar',{de,ate,folha:folha||''});return r.linhas||[];}
 async function lqcMes(ym,forca){
   if(!forca&&LQC.meses[ym])return LQC.meses[ym];
@@ -19921,6 +19955,10 @@ function lqcRenderCfg(){
     '<button type="button" class="mini del" data-locdel aria-label="Excluir">Excluir</button></span></div>').join('')
     :'<p class="hint" style="margin:0">Nenhum local na lista.</p>';
   $('#lqcCMun').checked=LQC.cfg.municipios;
+  if(!LQC.cfgFr)LQC.cfgFr=JSON.parse(JSON.stringify(LQC_LOC&&Array.isArray(LQC_LOC.frases)&&LQC_LOC.frases.length?LQC_LOC.frases:lqcFrasesPadraoCfg()));
+  lqcFrLe(); lqcRenderFrCfg();
+  if(!LQC.cfgQt)LQC.cfgQt=lqcQuartos().slice();
+  lqcQtLe(); lqcRenderQtCfg();
 }
 ligaTrava('#lqcCSenha','#lqcCEntrar',()=>{LQC_CFG_ABERTO=lqcEhAdmin();lqcRenderCfg();});
 /* ── ratificação das alterações (ADMIN) ── */
@@ -20004,10 +20042,129 @@ $('#lqcCSalvar').onclick=async()=>{
   const vistos=new Set();
   for(const x of L){const k=lqcSa(x.n).toLowerCase(); if(vistos.has(k)){toast('"'+x.n+'" aparece duas vezes na lista.',true);return;} vistos.add(k);}
   const novo={locais:L.map(x=>x.lat!=null?{n:x.n,lat:x.lat,lon:x.lon}:{n:x.n}),municipios:LQC.cfg.municipios};
+  if(LQC_LOC&&Array.isArray(LQC_LOC.frases))novo.frases=LQC_LOC.frases;
+  if(LQC_LOC&&Array.isArray(LQC_LOC.quartos))novo.quartos=LQC_LOC.quartos;
   if(await salvar('lqc_locais',novo)){
     LQC_LOC=novo;
     if(LQC.fa)['#lqcAPorto','#lqcAViagem','#lqcAPara'].forEach(s=>lqcSelLocal($(s),$(s).value));
     toast('Locais gravados.');
+  }
+};
+/* ── frases prontas: edição ── */
+function lqcRenderFrCfg(){
+  const F=LQC.cfgFr; if(!F)return;
+  $('#nLqcFr').textContent=F.length;
+  const grupos=[...new Set(F.map(x=>x.g).filter(Boolean))];
+  const op=(x,j)=>{const c=(x.c||[])[j]||{};
+    return '<div class="lqcFrOp"><span>Opção {'+(j+1)+'}</span><input type="text" maxlength="40" data-fr="c'+j+'r" value="'+esc(c.rot||'')+'" placeholder="nome (ex.: MCA)" aria-label="Nome da opção '+(j+1)+'">'+
+      '<input type="text" maxlength="80" data-fr="c'+j+'o" value="'+esc((c.op||[]).join(', '))+'" placeholder="opções separadas por vírgula (ex.: BE, BB)" aria-label="Opções da opção '+(j+1)+'"></div>';};
+  $('#lqcCFrases').innerHTML='<datalist id="lqcFrGrupos">'+grupos.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+    (F.length?F.map((x,i)=>'<div class="lqcFr" data-i="'+i+'"><div class="lqcFrL1"><span class="lqcLocN">'+(i+1)+'</span>'+
+      '<input type="text" maxlength="40" list="lqcFrGrupos" data-fr="g" value="'+esc(x.g||'')+'" placeholder="Grupo (ex.: Máquinas)" aria-label="Grupo da frase '+(i+1)+'" style="flex:0 1 180px">'+
+      '<input type="text" maxlength="120" data-fr="r" value="'+esc(x.r||'')+'" placeholder="Rótulo no leque (opcional)" aria-label="Rótulo da frase '+(i+1)+'"></div>'+
+      '<div class="lqcFrL1"><span class="lqcLocN"></span><input type="text" maxlength="240" data-fr="t" value="'+esc(x.t||'')+'" placeholder="Texto que vai para o livro, ex.: Foi partido o MCA #{1}" aria-label="Texto da frase '+(i+1)+'"></div>'+
+      op(x,0)+op(x,1)+
+      '<div class="lqcFrBts"><button type="button" class="mini" data-frmv="-1"'+(i?'':' disabled')+' aria-label="Subir">&#9650;</button>'+
+      '<button type="button" class="mini" data-frmv="1"'+(i<F.length-1?'':' disabled')+' aria-label="Descer">&#9660;</button>'+
+      '<button type="button" class="mini del" data-frdel aria-label="Excluir">Excluir</button></div></div>').join('')
+    :'<p class="hint" style="margin:0">Nenhuma frase na lista.</p>');
+}
+/* o que está nos campos volta para LQC.cfgFr antes de mexer na ordem ou gravar */
+function lqcFrLe(){
+  if(!LQC.cfgFr)return;
+  $$('#lqcCFrases .lqcFr').forEach(r=>{
+    const x=LQC.cfgFr[+r.dataset.i]; if(!x)return;
+    const g=n=>r.querySelector('[data-fr="'+n+'"]').value.replace(/\s+/g,' ').trim();
+    x.g=g('g'); x.r=g('r'); x.t=g('t');
+    x.c=[0,1].map(j=>({rot:g('c'+j+'r'),op:g('c'+j+'o').split(/[,;\/]/).map(z=>z.trim()).filter(Boolean)}));
+  });
+}
+$('#lqcCFrases').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const r=b.closest('.lqcFr'), i=+r.dataset.i, F=LQC.cfgFr;
+  lqcFrLe();
+  if(b.dataset.frmv){const j=i+(+b.dataset.frmv); if(j<0||j>=F.length)return; [F[i],F[j]]=[F[j],F[i]];}
+  else if(b.hasAttribute('data-frdel'))F.splice(i,1);
+  lqcRenderFrCfg();
+});
+$('#lqcCFrAdd').onclick=()=>{
+  lqcFrLe(); const F=LQC.cfgFr, ult=F.length?F[F.length-1].g:'Outras';
+  F.push({g:ult||'Outras',r:'',t:'',c:[]}); lqcRenderFrCfg();
+  const ins=$$('#lqcCFrases [data-fr="t"]'); if(ins.length)ins[ins.length-1].focus();
+};
+$('#lqcCFrPadrao').onclick=()=>confirmar('Voltar ao padrão','A lista volta às frases do Imediato que vieram com o SIGAB. Só vale depois de Salvar frases.',
+  ()=>{LQC.cfgFr=lqcFrasesPadraoCfg();lqcRenderFrCfg();});
+$('#lqcCFrSalvar').onclick=async()=>{
+  lqcFrLe();
+  const F=LQC.cfgFr;
+  if(!F.length){toast('Deixe ao menos uma frase na lista.',true);return;}
+  const vistos=new Set();
+  for(let i=0;i<F.length;i++){
+    const x=F[i], n=i+1;
+    if(!x.t){toast('A frase '+n+' está sem texto.',true);return;}
+    const usados=[...x.t.matchAll(/\{(\d+)\}/g)].map(m=>+m[1]);
+    if(usados.some(u=>u<1||u>2)){toast('Frase '+n+': só existem {1} e {2}.',true);return;}
+    if(new Set(usados).size!==usados.length){toast('Frase '+n+': cada {1} ou {2} só pode aparecer uma vez.',true);return;}
+    for(const u of usados)if(!((x.c||[])[u-1]||{op:[]}).op.length){toast('Frase '+n+': preencha as opções de {'+u+'}.',true);return;}
+    const k=lqcChave(x.t); if(vistos.has(k)){toast('A frase '+n+' repete outra da lista.',true);return;} vistos.add(k);
+  }
+  const frases=F.map(x=>{
+    let c=(x.c||[]).map(z=>z.op.length?{rot:z.rot||'',op:z.op}:{rot:'',op:[]});
+    while(c.length&&!c[c.length-1].op.length)c.pop();
+    const o={g:x.g||'Outras',t:x.t,c}; if(x.r)o.r=x.r; if(x.p)o.p=x.p; return o;
+  });
+  const base=lqcLocCfg(), novo={locais:base.locais,municipios:base.municipios!==false,frases};
+  if(LQC_LOC&&Array.isArray(LQC_LOC.quartos))novo.quartos=LQC_LOC.quartos;
+  if(await salvar('lqc_locais',novo)){
+    LQC_LOC=novo;
+    const sel=$('#lqcFrSel'); if(sel){delete sel.dataset.pronto; lqcFrMonta();}
+    toast('Frases gravadas.');
+  }
+};
+/* ── quartos: edição ── */
+function lqcRenderQtCfg(){
+  const Q=LQC.cfgQt; if(!Q)return;
+  $('#nLqcQt').textContent=Q.length;
+  $('#lqcCQuartos').innerHTML=Q.length?Q.map((q,i)=>'<div class="lqcQt" data-i="'+i+'"><span class="lqcLocN">'+(i+1)+'</span>'+
+    '<input type="text" maxlength="5" inputmode="numeric" data-qt value="'+esc(q)+'" placeholder="HH-HH" aria-label="Horário do quarto '+(i+1)+'">'+
+    '<span class="lqcLocBts"><button type="button" class="mini" data-qtmv="-1"'+(i?'':' disabled')+' aria-label="Subir">&#9650;</button>'+
+    '<button type="button" class="mini" data-qtmv="1"'+(i<Q.length-1?'':' disabled')+' aria-label="Descer">&#9660;</button>'+
+    '<button type="button" class="mini del" data-qtdel aria-label="Excluir">Excluir</button></span></div>').join('')
+    :'<p class="hint" style="margin:0">Nenhum quarto na lista.</p>';
+}
+function lqcQtLe(){
+  if(!LQC.cfgQt)return;
+  $$('#lqcCQuartos .lqcQt').forEach(r=>{LQC.cfgQt[+r.dataset.i]=r.querySelector('[data-qt]').value.trim();});
+}
+$('#lqcCQuartos').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const i=+b.closest('.lqcQt').dataset.i, Q=LQC.cfgQt;
+  lqcQtLe();
+  if(b.dataset.qtmv){const j=i+(+b.dataset.qtmv); if(j<0||j>=Q.length)return; [Q[i],Q[j]]=[Q[j],Q[i]];}
+  else if(b.hasAttribute('data-qtdel'))Q.splice(i,1);
+  lqcRenderQtCfg();
+});
+$('#lqcCQtAdd').onclick=()=>{
+  lqcQtLe(); LQC.cfgQt.push(''); lqcRenderQtCfg();
+  const ins=$$('#lqcCQuartos [data-qt]'); if(ins.length)ins[ins.length-1].focus();
+};
+$('#lqcCQtPadrao').onclick=()=>confirmar('Voltar ao padrão','Os quartos voltam a 00-04, 04-08, 08-12, 12-16, 16-20, 20-24 e 12-24. Só vale depois de Salvar quartos.',
+  ()=>{LQC.cfgQt=LQC_QUARTOS.slice();lqcRenderQtCfg();});
+$('#lqcCQtSalvar').onclick=async()=>{
+  lqcQtLe();
+  const Q=LQC.cfgQt.map(q=>q.replace(/\s+/g,'')), vistos=new Set();
+  if(!Q.length){toast('Deixe ao menos um quarto na lista.',true);return;}
+  for(let i=0;i<Q.length;i++){
+    const m=/^(\d{2})-(\d{2})$/.exec(Q[i]);
+    if(!m||+m[1]>23||+m[2]>24||m[1]===m[2]){toast('Quarto '+(i+1)+': escreva o horário como HH-HH (ex.: 08-12).',true);return;}
+    if(vistos.has(Q[i])){toast('O quarto '+Q[i]+' aparece duas vezes.',true);return;} vistos.add(Q[i]);
+  }
+  const base=lqcLocCfg(), novo={locais:base.locais,municipios:base.municipios!==false,quartos:Q};
+  if(LQC_LOC&&Array.isArray(LQC_LOC.frases))novo.frases=LQC_LOC.frases;
+  if(await salvar('lqc_locais',novo)){
+    LQC_LOC=novo; LQC.cfgQt=Q.slice();
+    [['#lqcAQuarto','#lqcAOutro'],['#lqcBQuarto','#lqcBOutro']].forEach(([id,out])=>{const sel=$(id); if(sel){const a=sel.value; lqcOpcoesQuarto(sel,a==='outro'?$(out).value.trim():a);}});
+    lqcRenderQtCfg(); toast('Quartos gravados.');
   }
 };
 function lqcIrPara(sub){
@@ -20026,8 +20183,9 @@ function lqcOpcoesResp(sel,atual){
   sel.value=atual&&lista.some(m=>m.id===atual)?atual:'';
 }
 function lqcOpcoesQuarto(sel,atual){
-  sel.innerHTML=LQC_QUARTOS.map(q=>'<option>'+q+'</option>').join('')+'<option value="outro">Outro…</option>';
-  sel.value=LQC_QUARTOS.includes(atual)?atual:'outro';
+  const L=lqcQuartos();
+  sel.innerHTML=L.map(q=>'<option>'+q+'</option>').join('')+'<option value="outro">Outro…</option>';
+  sel.value=L.includes(atual)?atual:'outro';
 }
 function lqcPrepara(){
   LQC.pronto=true;
@@ -20432,7 +20590,7 @@ const LQC_ORTO={maquina:'máquina',maquinas:'máquinas',mecanico:'mecânico',mec
      2. o leque de "Frases prontas": o militar escolhe a frase, preenche os campos (bordo etc.) e digita só a hora.
    `campos`: o que muda na frase. `v(m)`: tira os campos da frase reconhecida. `faz(v)`: monta a frase. */
 const LQC_BORDOS=['BB','BE'];
-const LQC_FRASES=[
+const LQC_FRASES_PADRAO=[
   {id:'energia-terra',grupo:'Energia',rot:'O Navio passou a receber energia de terra',campos:[],
     re:/^(?:o navio )?(?:(?:passou|comecou) a )?(?:receber |recebeu |recebe |recebendo )?energia de terra$/,
     v:()=>({}),faz:()=>'o Navio passou a receber energia de terra'},
@@ -20467,10 +20625,39 @@ const LQC_FRASES=[
     re:/^(?:foi |foram )?(?:tocou |tocaram |tocado |toque de |tocar )(?:o )?dem$/,
     v:()=>({}),faz:()=>'foi tocado DEM'}
 ];
+/* ── frases prontas editáveis: o ADMIN inclui, altera e exclui em Configuração. Ficam em lqc_locais.frases
+   ({g:grupo, r:rótulo no leque (opcional), t:texto do livro com {1} e {2} onde o militar escolhe, c:[{rot,op:[..]}],
+   p:id da frase do padrão de onde veio}). Sem lista gravada, vale o padrão (LQC_FRASES_PADRAO). ── */
+const lqcFrTextoPadrao=f=>{const v={};f.campos.forEach((c,i)=>{v[c.id]='{'+(i+1)+'}';});return lqcPrimeira(f.faz(v),true);};
+function lqcFrasesPadraoCfg(){
+  return LQC_FRASES_PADRAO.map(f=>({g:f.grupo,r:f.rot,t:lqcFrTextoPadrao(f),c:f.campos.map(c=>({rot:c.rot,op:c.op.slice()})),p:f.id}));
+}
+function lqcFraseDeCfg(c,i){
+  const ids=['a','b'], t=String(c.t||''), escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const campos=(c.c||[]).slice(0,2).map((x,j)=>({id:ids[j],rot:x.rot||'Opção '+(j+1),op:(x.op||[]).slice()})).filter(x=>x.op.length);
+  if(campos.length===2&&campos[0].op.join('|')===campos[1].op.join('|'))campos[1].outro='a';
+  const campoDe=n=>campos.find(z=>z.id===ids[n-1]);
+  const ord=[]; t.replace(/\{(\d)\}/g,(m,n)=>{ord.push(+n);return m;});
+  const k=lqcChave(t.replace(/#/g,'').replace(/\{(\d)\}/g,'zq$1zq'));
+  const src='^'+escRe(k).replace(/zq(\d)zq/g,(m,n)=>{const cc=campoDe(+n);return cc?'('+cc.op.map(o=>escRe(lqcChave(o))).join('|')+')':'';})+'$';
+  let re=[new RegExp(src)];
+  const pad=c.p&&LQC_FRASES_PADRAO.find(x=>x.id===c.p);
+  if(pad&&lqcFrTextoPadrao(pad)===t)re=re.concat(pad.re);       /* frase do padrão sem mudar: segue reconhecendo as variações dela */
+  return {id:'c'+i,grupo:c.g||'Outras',rot:(c.r&&c.r.trim())||t.replace(/\{\d\}/g,'…'),campos,re,
+    ok:ord.length===2&&campos[1]&&campos[1].outro?(m=>m[1]!==m[2]):null,
+    v:m=>{const o={};ord.forEach((n,gi)=>{const cc=campoDe(n);if(cc)o[cc.id]=cc.op.find(x=>lqcChave(x)===m[gi+1])||m[gi+1];});return o;},
+    faz:v=>lqcPrimeira(t.replace(/\{(\d)\}/g,(m,n)=>{const cc=campoDe(+n);return cc&&v[cc.id]!=null?v[cc.id]:'';}),false)};
+}
+function lqcFrases(){
+  const c=LQC_LOC&&Array.isArray(LQC_LOC.frases)&&LQC_LOC.frases.length?LQC_LOC.frases:null;
+  if(!c)return LQC_FRASES_PADRAO;
+  if(lqcFrases.cache&&lqcFrases.cache.src===c)return lqcFrases.cache.lst;
+  const lst=c.map(lqcFraseDeCfg); lqcFrases.cache={src:c,lst}; return lst;
+}
 /* a frase (já sem acento/maiúscula) é de alguma do catálogo? devolve a frase no padrão, ou null */
 function lqcReconhece(k){
   k=k.replace(/#/g,'').replace(/\s+/g,' ').trim();
-  for(const fr of LQC_FRASES)for(const re of [].concat(fr.re)){
+  for(const fr of lqcFrases())for(const re of [].concat(fr.re)){
     const m=re.exec(k); if(m&&(!fr.ok||fr.ok(m)))return fr.faz(fr.v(m));
   }
   return null;
@@ -20583,14 +20770,14 @@ function lqcPadroniza(texto){
 /* ── leque de frases prontas: o militar escolhe a frase e digita só a hora ── */
 function lqcFrMonta(){
   const sel=$('#lqcFrSel'); if(!sel||sel.dataset.pronto)return; sel.dataset.pronto='1';
-  const grupos=[]; LQC_FRASES.forEach(f=>{let g=grupos.find(x=>x[0]===f.grupo); if(!g)grupos.push(g=[f.grupo,[]]); g[1].push(f);});
+  const grupos=[]; lqcFrases().forEach(f=>{let g=grupos.find(x=>x[0]===f.grupo); if(!g)grupos.push(g=[f.grupo,[]]); g[1].push(f);});
   sel.innerHTML=grupos.map(([g,fs])=>'<optgroup label="'+esc(g)+'">'+fs.map(f=>'<option value="'+f.id+'">'+esc(f.rot)+'</option>').join('')+'</optgroup>').join('');
   sel.onchange=lqcFrCampos;
   $('#lqcFrHora').oninput=lqcFrPrevia;
   $('#lqcFrIns').onclick=lqcFrInsere;
   lqcFrCampos();
 }
-function lqcFrAtual(){return LQC_FRASES.find(f=>f.id===$('#lqcFrSel').value)||LQC_FRASES[0];}
+function lqcFrAtual(){const L=lqcFrases();return L.find(f=>f.id===$('#lqcFrSel').value)||L[0];}
 /* os campos da frase escolhida (bordo etc.) como selects; "Para o MCA" nunca igual a "Do MCA" */
 function lqcFrCampos(){
   const f=lqcFrAtual(), box=$('#lqcFrCampos');
@@ -20900,12 +21087,17 @@ function lqcPdfFolhaB(D,ym,ocs){
      O lançamento vai inteiro para a página: texto + nome + espaço do carimbo nunca se partem. */
   const CARIMBO=22;
   ocs.forEach(o=>{
-    const linhas=quebra(o.dados.texto||'',sz,larg);
+    /* texto justificado: toda linha enche a coluna, menos a última de cada parágrafo */
+    const linhas=[], ultima=[];
+    String(o.dados.texto||'').split('\n').forEach(par=>{
+      const q=quebra(par,sz,larg); q.forEach((ln,k)=>{linhas.push(ln);ultima.push(k===q.length-1);});
+    });
+    if(!linhas.length){linhas.push('');ultima.push(true);}
     const precisa=linhas.length*lh+CARIMBO+4;
     if(y>yIni&&y+precisa>fimTab-2){D.novaPagina();cabecalho();y=yIni;}
     D.txt(String(+o.data.slice(8)),(xs[0]+xs[1])/2,y,{size:sz,align:'center'});
     D.txt(o.quarto,(xs[1]+xs[2])/2,y,{size:sz,align:'center'});
-    linhas.forEach((ln,k)=>D.txt(ln,xs[2]+2,y+k*lh,{size:sz}));
+    linhas.forEach((ln,k)=>D.txt(ln,xs[2]+2,y+k*lh,{size:sz,justifica:ultima[k]?0:larg}));
     y+=linhas.length*lh;
     D.txt(o.resp||'',xs[3]-2,y,{size:8.5,font:'F3',align:'right'});
     y+=CARIMBO+4;                                           /* o espaço do carimbo, e o respiro até o próximo */
@@ -23541,7 +23733,13 @@ Pdf.prototype.txt=function(s,x,y,o){
   let X=x;
   if(o.align==='center')X=x-larguraTxt(s,size,negrito)/2;
   if(o.align==='right')X=x-larguraTxt(s,size,negrito);
-  this.ops.push('BT /'+f+' '+size+' Tf '+(X*MM).toFixed(2)+' '+((this.PGH-y)*MM).toFixed(2)+' Td ('+escPdf(s)+') Tj ET');
+  /* justificado: o que falta para a linha encher `justifica` mm vai para os espaços (operador Tw) */
+  let tw='';
+  if(o.justifica){
+    const esp=(String(s).match(/ /g)||[]).length, falta=o.justifica-larguraTxt(s,size,negrito);
+    if(esp&&falta>0)tw=(falta*MM/esp).toFixed(3)+' Tw ';
+  }
+  this.ops.push('BT /'+f+' '+size+' Tf '+(X*MM).toFixed(2)+' '+((this.PGH-y)*MM).toFixed(2)+' Td '+tw+'('+escPdf(s)+') Tj ET');
 };
 /* mesma linha, várias fontes: usado para o nome completo com o nome de
    guerra em negrito e o resto em regular */
