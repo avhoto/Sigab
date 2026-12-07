@@ -1598,6 +1598,10 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 #lqcCFrases .lqcFrOp span{flex:0 0 74px;font-size:12px;color:var(--muted)}
 #lqcCFrases .lqcFrOp input{flex:1 1 150px;min-width:0}
 #lqcCFrases .lqcFrBts{display:flex;gap:6px;padding-left:34px}
+#movFicha .movFicha{background:#FFF;border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:13.5px}
+#movFicha .movFNome{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+#movFicha .movFr{display:inline-block;min-width:130px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+#movFicha .movFMut{margin-top:6px;font-size:12px;color:var(--muted)}
 #lqcCQuartos .lqcQt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 #lqcCQuartos .lqcQt .lqcLocN{flex:0 0 26px;font:600 12px var(--mono);color:var(--brass);text-align:right}
 #lqcCQuartos .lqcQt input{flex:0 1 120px;min-width:0;font-family:var(--mono);text-align:center}
@@ -2087,8 +2091,10 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     <div class="progChip" id="movChip"></div>
     <div class="card reveal">
       <h2>Hist&oacute;rico de movimenta&ccedil;&otilde;es <span class="n" id="nEfe">0</span></h2>
-      <p class="hint" style="margin:0 0 12px">Todos os movimentos, do mais recente para o mais antigo &mdash; inclusive de quem j&aacute; saiu do calend&aacute;rio. Escolha um m&ecirc;s para ver s&oacute; as movimenta&ccedil;&otilde;es dele.</p>
-      <div class="row" style="margin-bottom:12px"><div style="flex:0 1 200px"><label>M&ecirc;s</label><select id="movMes"></select></div></div>
+      <p class="hint" style="margin:0 0 12px">Todos os movimentos, do mais recente para o mais antigo &mdash; inclusive de quem j&aacute; saiu do calend&aacute;rio. Escolha um m&ecirc;s para ver s&oacute; as movimenta&ccedil;&otilde;es dele. Para achar um militar que j&aacute; destacou aqui, em qualquer &eacute;poca, busque pelo nome ou pelo NIP: a busca ignora o m&ecirc;s e mostra posto/gradua&ccedil;&atilde;o, NIP e nome completo.</p>
+      <div class="row" style="margin-bottom:12px"><div style="flex:0 1 200px"><label>M&ecirc;s</label><select id="movMes"></select></div>
+        <div style="flex:1 1 260px"><label>Buscar militar</label><input type="text" id="movBusca" placeholder="nome, nome completo ou NIP" autocomplete="off"></div></div>
+      <div id="movFicha"></div>
       <div class="scroller" id="listEfe"></div>
     </div>
   </div>
@@ -14354,7 +14360,10 @@ function abrirEditMovimento(id){
   const host=$('#modalHost');
   host.innerHTML='<div class="backdrop"><div class="modal"><h3>Editar movimento</h3>'+
     '<p class="sub">'+esc((e.posto||'')+' '+(e.nome||''))+' — '+esc(TIPO_EFE[e.tipo]||e.tipo)+
-    '. Corrige o registro; não mexe no cadastro do militar.</p><div class="fields">'+
+    '. Corrige o registro; não mexe no cadastro do militar.</p>'+
+    (()=>{const d=movDadosDe(EFE.eventos.filter(v=>(v.mil||v.nip||chave(v.nome||''))===(e.mil||e.nip||chave(e.nome||''))));
+      return '<p class="sub" style="margin-top:-6px"><b>'+esc(d.completo||'nome completo não registrado')+'</b> · '+esc(d.posto||'posto não registrado')+' · NIP '+esc(d.nip||'não registrado')+'</p>';})()+
+    '<div class="fields">'+
     '<div class="row"><div><label>'+(comPer?(curso?'Início do curso':'Início do destaque'):'Data')+'</label>'+
       '<input type="hidden" id="edData"><input type="text" id="edDataBr" class="datebr" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
     (comPer?'<div><label>'+(curso?'Fim previsto do curso':'Fim do destaque')+'</label><input type="hidden" id="edFim"><input type="text" id="edFimBr" class="datebr" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>':'')+
@@ -14626,6 +14635,7 @@ function movFimEfetivo(e){
 const movAindaVale=(e,corte)=>(movFimEfetivo(e)||'9999-12-31')>=corte;
 $('#movAno').onchange=()=>renderEfe();
 $('#movMes').onchange=()=>renderEfe();
+$('#movBusca').addEventListener('input',()=>renderEfe());
 $('#movEditToggle').onclick=()=>{
   movEditando=!movEditando;
   $('#movEditToggle').classList.toggle('on',movEditando);
@@ -14634,6 +14644,37 @@ $('#movEditToggle').onclick=()=>{
     'Embarque e desembarque marcam só o dia; destaque e curso preenchem o período. O que terminou há mais de '+MOV_DIAS_NO_CALENDARIO+' dias sai do calendário e continua no histórico, abaixo. Toque numa barra pra ver os detalhes.';
   $('#movChip').classList.remove('on');
 };
+/* Dados de um militar a partir de TODOS os movimentos dele (e do cadastro, se ainda existir):
+   fica o posto, o NIP e o nome completo mais completos que houver, mesmo de quem já saiu do navio. */
+function movDadosDe(evsDoMil){
+  const o=evsDoMil.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.ts||0)-(a.ts||0));
+  const cad=o.map(e=>e.mil&&milPorId(e.mil)).find(Boolean)||null;
+  const pega=k=>{const e=o.find(x=>x[k]);return (e&&e[k])||(cad&&cad[k])||'';};
+  return {posto:pega('posto'),guerra:pega('nome'),completo:pega('completo'),nip:pega('nip'),om:pega('om'),cad,evs:o};
+}
+function renderEfeFicha(evsTodos,q){
+  const box=$('#movFicha'); if(!box)return;
+  if(!q){box.innerHTML='';return;}
+  const k=chave(q), dig=String(q).replace(/\D/g,'');
+  const grupos={};
+  evsTodos.forEach(e=>{const g=e.mil||e.nip||chave(e.nome||'');(grupos[g]=grupos[g]||[]).push(e);});
+  const achados=Object.values(grupos).map(movDadosDe).filter(d=>{
+    const alvo=chave(d.posto+' '+d.guerra+' '+d.completo+' '+d.nip+' '+d.om);
+    return alvo.indexOf(k)>=0||(dig.length>=4&&String(d.nip).replace(/\D/g,'').indexOf(dig)>=0);
+  });
+  if(!achados.length){box.innerHTML='<p class="hint" style="margin:0 0 12px">Nenhum militar com “'+esc(q)+'” nos movimentos registrados.</p>';return;}
+  box.innerHTML=achados.slice(0,12).map(d=>{
+    const ev=d.evs, ult=ev[0], pri=ev[ev.length-1];
+    const dest=ev.filter(e=>e.tipo==='destaque_entrada').length;
+    const agora=d.cad?(d.cad.grupo==='destacado'?'destacado aqui agora':'está no efetivo'):'não está mais no efetivo';
+    const lin=(r,v)=>'<div><span class="movFr">'+r+'</span> '+(v?esc(v):'<span class="obtfalta">não registrado</span>')+'</div>';
+    return '<div class="movFicha"><div class="movFNome">'+esc((d.posto+' '+d.guerra).trim())+'</div>'+
+      lin('Posto/Graduação',d.posto)+lin('NIP',d.nip)+lin('Nome completo',d.completo)+lin('Nome de guerra',d.guerra)+
+      (d.om?lin('OM',d.om):'')+
+      '<div class="movFMut">'+ev.length+(ev.length===1?' movimento':' movimentos')+(dest?' · '+dest+(dest===1?' destaque aqui':' destaques aqui'):'')+
+        ' · de '+esc(brDate(pri.data))+' a '+esc(brDate(ult.data))+' · '+esc(agora)+'</div></div>';
+  }).join('')+(achados.length>12?'<p class="hint" style="margin:0 0 8px">Mostrando 12 de '+achados.length+'. Digite mais do nome para afinar.</p>':'');
+}
 function renderEfe(){
   renderPendDest();
   const evs=EFE.eventos.filter(e=>e.data);
@@ -14725,10 +14766,20 @@ function renderEfe(){
   mSel.innerHTML='<option value="">Todos os meses</option>'+
     meses.map(m=>'<option value="'+m+'">'+m.slice(5)+'/'+m.slice(0,4)+'</option>').join('');
   mSel.value=meses.includes(mAntes)?mAntes:'';
-  const filtroMes=mSel.value;
+  const qBusca=(($('#movBusca')||{}).value||'').trim();
+  /* com busca, o mês não vale: o militar aparece em qualquer época */
+  const filtroMes=qBusca?'':mSel.value;
+  mSel.disabled=!!qBusca;
+  const kBusca=chave(qBusca), digBusca=qBusca.replace(/\D/g,'');
+  const casaBusca=e=>{
+    const m=e.mil&&milPorId(e.mil);
+    const alvo=chave((e.posto||'')+' '+(e.nome||'')+' '+(e.completo||'')+' '+(e.nip||'')+' '+(e.om||'')+' '+(m?(m.completo||'')+' '+(m.nip||''):''));
+    return alvo.indexOf(kBusca)>=0||(digBusca.length>=4&&String(e.nip||(m&&m.nip)||'').replace(/\D/g,'').indexOf(digBusca)>=0);
+  };
+  renderEfeFicha(EFE.eventos.filter(e=>e.data),qBusca);
   const ev=EFE.eventos.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||b.ts-a.ts)
-    .filter(e=>!filtroMes||(e.data||'').slice(0,7)===filtroMes);
-  $('#nEfe').textContent=pad(ev.length)+(filtroMes?' de '+pad(EFE.eventos.length):'');
+    .filter(e=>(!filtroMes||(e.data||'').slice(0,7)===filtroMes)&&(!qBusca||casaBusca(e)));
+  $('#nEfe').textContent=pad(ev.length)+(filtroMes||qBusca?' de '+pad(EFE.eventos.length):'');
   $('#listEfe').innerHTML=ev.length?('<table><thead><tr><th style="width:150px">Período</th><th>Militar</th>'+
     '<th style="width:150px">Movimento</th><th style="width:90px">OM</th><th>ORDMOV / MSG REF / obs.</th>'+
     '<th style="width:150px"></th></tr></thead><tbody>'+
@@ -14744,7 +14795,8 @@ function renderEfe(){
         else if(e.pend==='dispensado')sit='<br><span class="pill">dispensado</span>';
       }
       return '<tr><td>'+per+sit+'</td>'+
-      '<td>'+esc((e.posto||'')+' '+(e.nome||''))+(e.nip?'<br><span class="mono" style="color:var(--muted);font-size:11px">'+esc(e.nip)+'</span>':'')+'</td>'+
+      '<td>'+esc((e.posto||'')+' '+(e.nome||''))+(e.completo&&chave(e.completo)!==chave(e.nome)?'<br><span style="color:var(--muted);font-size:11.5px">'+esc(e.completo)+'</span>':'')+
+        (e.nip?'<br><span class="mono" style="color:var(--muted);font-size:11px">NIP '+esc(e.nip)+'</span>':'')+'</td>'+
       '<td><span class="pill '+(e.tipo==='embarque'||e.tipo==='destaque_volta'||e.tipo==='destaque_entrada'||e.tipo==='curso_volta'||e.tipo==='efetivacao'?'in':'out')+'">'+
         esc(TIPO_EFE[e.tipo]||e.tipo)+'</span>'+
         (e.tipo==='curso_ida'?'<br><span style="font-size:10.5px;color:var(--'+(e.destacado?'terra':'bordo')+')">'+
@@ -14754,7 +14806,7 @@ function renderEfe(){
       '<td class="acts"><button class="mini" data-efeedit="'+e.id+'">Editar</button>'+
       '<button class="mini del" data-efedel="'+e.id+'">Excluir</button></td></tr>';
     }).join('')+
-    '</tbody></table>'):'<p class="hint" style="margin:0">'+(filtroMes?'Nenhum movimento neste mês.':'Nenhum movimento registrado ainda.')+'</p>';
+    '</tbody></table>'):'<p class="hint" style="margin:0">'+(qBusca?'Nenhum movimento para esta busca.':filtroMes?'Nenhum movimento neste mês.':'Nenhum movimento registrado ainda.')+'</p>';
   $$('#listEfe [data-efeedit]').forEach(b=>b.onclick=()=>abrirEditMovimento(b.dataset.efeedit));
   $$('#listEfe [data-efedel]').forEach(b=>b.onclick=()=>confirmar('Excluir registro',
     'O movimento sai da relação. O cadastro do militar não muda.',async()=>{
