@@ -1347,6 +1347,7 @@ select.g-in{appearance:auto}
 .acTopo b{font-family:var(--display);letter-spacing:.06em;font-size:15px}
 .acTopo small{font:11px var(--mono);color:var(--muted)}
 .acTag{font:10px var(--mono);letter-spacing:.1em;padding:2px 6px;border-radius:5px;background:#F1ECDD;color:var(--dest);margin-left:6px}
+.acNovo{display:inline-block;font:600 9.5px var(--display);letter-spacing:.1em;text-transform:uppercase;background:#F6E2D1;color:var(--terra);border-radius:8px;padding:1px 7px;margin-left:4px}
 .acPerms{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;font-size:12.5px}
 .acPerms label{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
 .acSis{font:10px var(--mono);letter-spacing:.14em;color:var(--muted);flex-basis:100%;margin-top:4px}
@@ -3138,15 +3139,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
   </div>
 
   <div id="sub-gastos">
-    <div class="card reveal" style="border-left:3px solid var(--brass)">
-      <h2>Comiss&atilde;o em curso</h2>
-      <p class="hint" style="margin:0 0 12px">Todo gasto lan&ccedil;ado aqui entra na comiss&atilde;o escolhida. &Eacute; por ela que o Controle Geral separa receita, despesa e custo por militar.</p>
-      <div class="row" style="align-items:flex-end">
-        <div style="flex:1 1 280px"><label>Comiss&atilde;o</label><select id="gComissao"></select></div>
-        <div style="flex:0 1 auto"><button class="btn ghost" id="gNovaCom">+ Nova comiss&atilde;o</button></div>
-      </div>
-      <div id="gComResumo" class="hint" style="margin:12px 2px 0"></div>
-    </div>
+    <p class="hint" id="gComAtiva" style="margin:0 2px 12px"></p>
     <div class="card reveal">
       <h2>Ler nota fiscal <span class="n" id="nfMotor">local</span></h2>
       <p class="hint" style="margin:0 0 12px">Solte aqui o XML, o PDF ou a foto da nota. O XML e o PDF com texto são lidos aqui mesmo, de graça. Foto e PDF escaneado vão para a leitura inteligente, se estiver configurada em Configurações. Nada é gravado antes de você conferir.</p>
@@ -3241,6 +3234,15 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
   </div>
 
   <div id="sub-munconfig" class="hidden">
+    <div class="card reveal" style="border-left:3px solid var(--brass)">
+      <h2>Comiss&atilde;o em curso</h2>
+      <p class="hint" style="margin:0 0 12px">Todo gasto lan&ccedil;ado em Gastos entra na comiss&atilde;o escolhida aqui. &Eacute; por ela que o Controle Geral separa receita, despesa e custo por militar.</p>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1 1 280px"><label>Comiss&atilde;o</label><select id="gComissao"></select></div>
+        <div style="flex:0 1 auto"><button class="btn ghost" id="gNovaCom">+ Nova comiss&atilde;o</button></div>
+      </div>
+      <div id="gComResumo" class="hint" style="margin:12px 2px 0"></div>
+    </div>
     <div class="card reveal">
       <h2>Configura&ccedil;&otilde;es de comiss&otilde;es</h2>
       <p class="hint" style="margin:0 0 12px">O tipo de cada comiss&atilde;o decide em qual grupo do Planejamento ela entra. S&oacute; "base na sede" &eacute; marcado &agrave; m&atilde;o &mdash; fora da sede, curta ou normal se resolve sozinho pela dura&ccedil;&atilde;o (15 dias). Para mudar nome, datas, militares ou valor por militar, use Editar.</p>
@@ -4681,7 +4683,7 @@ async function salvar(chave,valor,acao){
     toast('Dados ainda não carregados do banco. Recarregue a página antes de alterar.',true);
     return false;
   }
-  if(!podeGravar(chave)&&!(acao&&podeAcao(acao))){avisaSoLeitura();return false;}
+  if((!podeGravar(chave)||subAtivoBloqueia(chave))&&!(acao&&podeAcao(acao))){avisaSoLeitura();return false;}
   if(chave==='pessoal'&&valor===PES&&!PES_OK){toast('O Plano de Busca ainda não carregou. Abra-o de novo e tente outra vez.',true);return false;}
   try{await gravarChave(chave,valor,acao);lastSync=new Date();return true;}
   catch(e){toast('Não foi possível gravar: '+e.message,true);return false;}
@@ -6271,20 +6273,55 @@ const ACESSO_URL=SB_URL+'/functions/v1/acesso';
 const SESSAO_KEY='sigabSessao', PERFIL_KEY='sigabPerfil', RAPIDO_KEY='sigabRapido';
 const MOD_SIGAB=[['painel','Painel'],['efetivo','Pessoal'],['ferias','Férias'],['servico','Serviço'],['secom','SECOM'],
   ['munic','Municiamento'],['agenda','Agenda ADM'],['obtencao','Obtenção'],['config','Configurações']];
-/* Submódulos que dá para liberar sozinhos: cada um grava só as suas chaves (na obtencao,
-   só os seus campos). Espelho de SIGAB_SUBS na função `acesso` — é lá que vale de verdade.
-   Módulo sem lista aqui só se libera inteiro. `cfg` nunca é de submódulo. */
-const SUB_SIGAB={
-  efetivo:[['tripulacao','Tripulação e movimentação',['crew','efetivo']],['funcoes','Funções e Encargos',['funcoes']],
-    ['diasmar','Dias de Mar',['diasmar']],['saude','Saúde e TAF',['saude','medicamentos','taf']],
-    ['plano','Plano de Busca',['pessoal']],['tmft','TMFT',['tmft']]],
-  ferias:[['programadas','Programação',['ferias']],['papeletas','Papeletas',['papeletas']]],
-  servico:[['detalhes','Detalhes de Serviço',['detalhes']],['dservicos','Serviços',['servicos']],['dtrocas','Papeletas de troca',['trocas']]],
-  munic:[['gastos','Gastos e paiol',['gastos','paiol','fornecedores']],['cardapio','Cardápio',['cardapio']],['rancho','Municiados',['rancho']]],
-  secom:[['msg','MSG (RX, TX, Controle de Prazos e Intérprete)',[]],['expediente','Expediente',[]],['lqc','Livro de Quarto de Convés',[]]],
-  obtencao:[['radar','Radar e processos',['obtencao']],['dispensa','Dispensa Eletrônica',['obtencao','dispensa_modelos']],
-    ['solemp','SOLEMPs e notas de empenho',['obtencao']],['pdm','Controle de PDM',['obtencao']]]
+/* ── SUBMÓDULOS: o catálogo sai da própria tela ───────────────────────────────────────────────
+   Cada submódulo é um botão das abas de subníveis (#subMunic, #subObt…). A lista da tela de Acessos
+   é montada a partir deles (subCatalogo), então botão novo, renomeado ou removido já aparece, muda ou
+   some lá sem ninguém editar tabela nenhuma. O que cada um grava é SUB_CHAVES.
+   REGRA DE ACESSO
+     · permissão "tab/sub" (marcada à mão) libera aquele submódulo;
+     · permissão do módulo inteiro ("tab") libera só os submódulos que já existiam quando esta regra
+       entrou (SUB_BASE, lista congelada). Submódulo criado DEPOIS não vem junto: ninguém o edita até o
+       ADMIN marcar, nem quem edita o módulo todo;
+     · mudou o identificador de um submódulo (reorganização): a permissão antiga deixa de valer, porque
+       o id velho não existe mais — o ADMIN marca de novo no id novo.
+   Submódulo novo que grava dado NOVO: declare a chave em SUB_CHAVES e em CHAVE_DONOS com dono [] (e em
+   SIGAB_SUBS, no servidor, com novo:true). Aí nem o módulo inteiro grava essa chave. */
+const SUB_DOM={painel:['#subPainel'],efetivo:['#subEfetivo','#subTri'],ferias:['#subFerias'],servico:['#subServico'],
+  secom:['#subSecom'],munic:['#subMunic'],agenda:['#subAgenda'],obtencao:['#subObt','#subObtCh12']};
+/* botões que só agrupam outros (os filhos já entram) ou repetem o pai */
+const SUB_PULA=['efetivo/efetivo','obtencao/controleh12'];
+/* o que cada submódulo grava (chaves do banco). Sem linha = não grava chave própria. */
+const SUB_CHAVES={
+  'painel/diasmar':['diasmar'],
+  'efetivo/tripulacao':['crew','efetivo'],'efetivo/funcoes':['funcoes'],'efetivo/diasmar':['diasmar'],
+  'efetivo/saude':['saude','medicamentos','taf'],'efetivo/plano':['pessoal'],'efetivo/tmft':['tmft'],
+  'ferias/programadas':['ferias'],'ferias/papeletas':['papeletas'],
+  'servico/detalhes':['detalhes'],'servico/dservicos':['servicos'],'servico/dtrocas':['trocas'],
+  'munic/gastos':['gastos','fornecedores'],'munic/paiol':['paiol'],'munic/cardapio':['cardapio'],'munic/mcontrole':['rancho'],
+  'munic/munconfig':['comissoes'],
+  'agenda/radar':['agenda'],'agenda/acervo':['agenda'],'agenda/backup':['agenda'],'agenda/conf':['agenda'],'agenda/check':['agenda'],
+  'obtencao/radar':['obtencao'],'obtencao/dispensa':['obtencao','dispensa_modelos'],'obtencao/solemp':['obtencao'],
+  'obtencao/entrega':['obtencao'],'obtencao/empenhos':['obtencao'],'obtencao/materiais':['obtencao'],'obtencao/financeiro':['obtencao']
 };
+/* Submódulos que existiam quando a regra entrou: o módulo inteiro cobre só estes. NÃO mexa nesta lista
+   ao criar um submódulo novo — é justamente ele que fica de fora até o ADMIN liberar. */
+const SUB_BASE=new Set(["painel/visao", "painel/diasmar", "painel/isvencer", "painel/vento", "painel/mare", "efetivo/tripulacao", "efetivo/movimentacao", "efetivo/saude", "efetivo/plano", "efetivo/tmft", "efetivo/tmi", "efetivo/controlegeral", "efetivo/funcoes", "efetivo/diasmar", "ferias/cumpridas", "ferias/programadas", "ferias/papeletas", "ferias/controle", "servico/detalhes", "servico/dhistorico", "servico/dservicos", "servico/dtrocas", "servico/dcontrole", "secom/msg", "secom/expediente", "secom/lqc", "munic/gastos", "munic/paiol", "munic/cardapio", "munic/planejamento", "munic/mcontrole", "munic/munconfig", "agenda/radar", "agenda/acervo", "agenda/backup", "agenda/conf", "agenda/check", "agenda/geral", "obtencao/radar", "obtencao/processos", "obtencao/config", "obtencao/dispensa", "obtencao/solemp", "obtencao/entrega", "obtencao/empenhos", "obtencao/materiais", "obtencao/financeiro"]);
+const subRotulo=b=>(b.textContent||'').replace(/\s*\d+\s*de\s*\d+\s*$/,'').replace(/\s+/g,' ').trim();
+/* [[id, rótulo, chaves, base]] de um módulo, lido dos botões que estão na tela agora */
+function subCatalogo(tab){
+  const out=[], vistos=new Set();
+  (SUB_DOM[tab]||[]).forEach(sel=>{
+    const box=document.querySelector(sel); if(!box)return;
+    box.querySelectorAll(':scope > button').forEach(bt=>{
+      const id=bt.dataset.sub||bt.dataset.tri||bt.dataset.ch12; if(!id)return;
+      const k=tab+'/'+id; if(SUB_PULA.includes(k)||vistos.has(k))return;
+      vistos.add(k);
+      out.push([id,subRotulo(bt),SUB_CHAVES[k]||[],SUB_BASE.has(k)]);
+    });
+  });
+  return out;
+}
+const subExiste=(tab,id)=>subCatalogo(tab).some(x=>x[0]===id);
 /* chave -> módulos donos (mesmo SIGAB_CHAVES da função `acesso`) */
 const CHAVE_DONOS={crew:['efetivo'],efetivo:['efetivo'],saude:['efetivo'],medicamentos:['efetivo'],taf:['efetivo'],
   tmft:['efetivo'],pessoal:['efetivo'],funcoes:['efetivo'],ferias:['ferias'],papeletas:['ferias'],
@@ -6351,11 +6388,13 @@ function podeVer(tab){
 }
 /* SECOM: só o ADMIN e quem ele liberar (o módulo inteiro ou só MSG, Expediente ou Livro de Quarto). Nunca o acesso rápido. */
 const SECOM_SUBS=['msg','expediente','lqc'];
+/* os submódulos do SECOM que a tela tem agora (inclui os que forem criados depois) */
+const secomSubs=()=>{const c=subCatalogo('secom').map(x=>x[0]);return c.length?c:SECOM_SUBS;};
 /* sem argumento: abre o SECOM (inteiro ou algum submódulo). Com `sub`: aquela parte */
 function podeVerSecom(sub){
   if(!(MODO==='conta'&&!!PERFIL&&PERFIL.status==='aprovado'))return false;
   if(PERFIL.admin||permSigab('secom'))return true;
-  return sub?permSigab('secom/'+sub):SECOM_SUBS.some(x=>permSigab('secom/'+x));
+  return sub?permSub('secom',sub):secomSubs().some(x=>permSub('secom',x));
 }
 function nivelAcao(acao){
   const i=RAPIDO.find(x=>x.sistema==='sigab'&&x.modulo==='acao:'+acao);
@@ -6372,22 +6411,49 @@ function podeAcao(acao){
 function podeVerPlano(){return podeEditar('efetivo','plano');}
 /* edita o módulo inteiro, ou (com `sub`) o módulo inteiro ou aquele submódulo */
 function permSigab(mod){ return (PERFIL.permissoes||[]).some(p=>p.sistema==='sigab'&&p.modulo===mod&&p.edita); }
+/* edita este submódulo: marcado à mão, ou o módulo inteiro E o submódulo é dos que já existiam (SUB_BASE) */
+function permSub(tab,sub){
+  if(!PERFIL)return false;
+  /* o submódulo tem de existir na tela: id renomeado ou removido não deixa permissão velha valendo */
+  if(!subExiste(tab,sub))return false;
+  return permSigab(tab+'/'+sub)||(permSigab(tab)&&SUB_BASE.has(tab+'/'+sub));
+}
 function podeEditar(tab,sub){
   if(MODO!=='conta'||!PERFIL||PERFIL.status!=='aprovado')return false;
   if(PERFIL.admin)return true;
-  return permSigab(tab)||(!!sub&&permSigab(tab+'/'+sub));
+  return sub?permSub(tab,sub):permSigab(tab);
 }
 /* submódulos que a pessoa edita dentro de um módulo que ela não edita inteiro */
 function subsLiberados(tab){
   if(MODO!=='conta'||!PERFIL||PERFIL.status!=='aprovado'||PERFIL.admin||permSigab(tab))return [];
-  return (SUB_SIGAB[tab]||[]).filter(([s])=>permSigab(tab+'/'+s));
+  return subCatalogo(tab).filter(([s])=>permSub(tab,s));
 }
 /* pode gravar esta chave? mesma regra da função `acesso`: módulo dono ou submódulo que a grava */
 function podeGravar(chave){
   if(MODO!=='conta'||!PERFIL||PERFIL.status!=='aprovado')return false;
   if(PERFIL.admin)return true;
-  if((CHAVE_DONOS[chave]||[]).some(permSigab))return true;
-  return Object.keys(SUB_SIGAB).some(m=>SUB_SIGAB[m].some(([s,,ch])=>ch.includes(chave)&&permSigab(m+'/'+s)));
+  /* o módulo inteiro libera as chaves dele, menos as que só submódulo NOVO grava (esse espera o ADMIN) */
+  if((CHAVE_DONOS[chave]||[]).some(permSigab)&&!soSubNovoGrava(chave))return true;
+  return Object.keys(SUB_DOM).some(m=>subCatalogo(m).some(([s,,ch])=>ch.includes(chave)&&permSub(m,s)));
+}
+/* a chave tem donos entre os submódulos e TODOS são novos (fora de SUB_BASE)? */
+function soSubNovoGrava(chave){
+  let ha=false;
+  for(const m of Object.keys(SUB_DOM))for(const [,,ch,base] of subCatalogo(m)){if(!ch.includes(chave))continue;ha=true;if(base)return false;}
+  return ha;
+}
+/* Edição dentro de um submódulo NOVO que ainda não foi liberado a quem edita o módulo inteiro: mesmo que a
+   chave seja velha (compartilhada), o submódulo aberto agora não pode gravar. Só vale para submódulo fora
+   de SUB_BASE, então não toca em nada do que já existia. */
+function subAtivoBloqueia(chave){
+  if(MODO!=='conta'||!PERFIL||PERFIL.admin)return false;
+  if(!(CHAVE_DONOS[chave]||[]).includes(TAB))return false;
+  return (SUB_DOM[TAB]||[]).some(sel=>{
+    const box=document.querySelector(sel); if(!box)return false;
+    const ativo=box.querySelector(':scope > button[aria-selected="true"]'); if(!ativo)return false;
+    const id=ativo.dataset.sub||ativo.dataset.tri||ativo.dataset.ch12, k=TAB+'/'+id;
+    return !!id&&!SUB_PULA.includes(k)&&!SUB_BASE.has(k)&&!permSigab(k);
+  });
 }
 let AVISO_LEITURA=0;
 function avisaSoLeitura(){
@@ -6681,11 +6747,15 @@ function acChecks(p){
   const tem=(s,m)=>(p.permissoes||[]).some(x=>x.sistema===s&&x.modulo===m&&x.edita);
   const dis=p.admin?' disabled':'';
   const sig=MOD_SIGAB.map(([m,r])=>{
-    const subs=SUB_SIGAB[m]||[], tudo=p.admin||tem('sigab',m);
+    const subs=subCatalogo(m), tudo=p.admin||tem('sigab',m);
+    /* módulo inteiro cobre só os submódulos antigos (base); os novos ficam desmarcados até o ADMIN marcar */
+    const marcado=(s,base)=>p.admin||tem('sigab',m+'/'+s)||(tem('sigab',m)&&base);
     return '<label><input type="checkbox" data-s="sigab" data-m="'+m+'"'+(tudo?' checked':'')+dis+'> '+esc(r)+
       (subs.length?'</label><button type="button" class="acAbre" data-acabre="'+m+'" aria-expanded="false"></button>':'</label>')+
-      (subs.length?'<div class="acSubs" data-acsubs="'+m+'"><span class="acSubTit">SUBMÓDULOS DE '+esc(r.toUpperCase())+' — marque só o que ele pode editar</span>'+
-        subs.map(([s,rs])=>'<label><input type="checkbox" data-s="sigab" data-m="'+m+'" data-sub="'+s+'"'+(tudo||tem('sigab',m+'/'+s)?' checked':'')+(tudo?' disabled':'')+'> '+esc(rs)+'</label>').join('')+'</div>':'');
+      (subs.length?'<div class="acSubs" data-acsubs="'+m+'"><span class="acSubTit">SUBMÓDULOS DE '+esc(r.toUpperCase())+' — marque só o que ele pode editar'+
+        (tudo&&subs.some(x=>!x[3])?' · os marcados <b>novo</b> não vêm com o módulo inteiro':'')+'</span>'+
+        subs.map(([s,rs,,base])=>'<label><input type="checkbox" data-s="sigab" data-m="'+m+'" data-sub="'+s+'" data-base="'+(base?1:0)+'"'+(marcado(s,base)?' checked':'')+((tudo&&base)||p.admin?' disabled':'')+'> '+esc(rs)+
+          (base?'':' <span class="acNovo">novo</span>')+'</label>').join('')+'</div>':'');
   }).join('');
   const qtc=MOD_QUANTOCA.map(([m,r])=>'<label><input type="checkbox" data-s="quantoca" data-m="'+m+'"'+(tem('quantoca',m)||p.admin?' checked':'')+dis+'> '+esc(r)+'</label>').join('');
   return '<div class="acPerms" data-perfil="'+p.id+'"><span class="acSis">EDITA NO SIGAB</span>'+sig+
@@ -6696,11 +6766,12 @@ function acAtualizaCard(box){
   const pega=(m,sub)=>box.querySelector('input[data-s="sigab"][data-m="'+m+'"]'+(sub?'[data-sub="'+sub+'"]':':not([data-sub])'));
   const partes=[];
   MOD_SIGAB.forEach(([m,r])=>{
-    const subs=SUB_SIGAB[m]||[], cMod=pega(m), tudo=cMod&&cMod.checked;
-    const marc=subs.filter(([s])=>{const c=pega(m,s);if(c){if(tudo)c.checked=true;c.disabled=tudo||cMod.disabled;}return c&&c.checked;});
+    const subs=subCatalogo(m), cMod=pega(m), tudo=cMod&&cMod.checked;
+    const marc=subs.filter(([s,,,base])=>{const c=pega(m,s);if(c){if(tudo&&base)c.checked=true;c.disabled=(tudo&&base)||cMod.disabled;}return c&&c.checked;});
     const bt=box.querySelector('[data-acabre="'+m+'"]');
     if(bt){bt.textContent=tudo?'tudo':marc.length?marc.length+' de '+subs.length:'▾';bt.classList.toggle('parcial',!tudo&&marc.length>0);}
-    if(tudo)partes.push(r+' (tudo)'); else if(marc.length)partes.push(r+': '+marc.map(x=>x[1]).join(', '));
+    const novos=marc.filter(x=>!x[3]);
+    if(tudo)partes.push(r+' (tudo'+(novos.length?' + '+novos.map(x=>x[1]).join(', '):'')+')'); else if(marc.length)partes.push(r+': '+marc.map(x=>x[1]).join(', '));
   });
   const res=box.querySelector('.acResumo');
   if(res)res.textContent='Edita no SIGAB: '+(partes.join(' · ')||'nada')+' — o resto ele só vê.';
@@ -6711,7 +6782,8 @@ function acPermsDe(id){
   box.querySelectorAll('input:checked').forEach(i=>{
     if(!i.dataset.sub){out.push({sistema:i.dataset.s,modulo:i.dataset.m,edita:true});return;}
     const mod=box.querySelector('input[data-s="sigab"][data-m="'+i.dataset.m+'"]:not([data-sub])');
-    if(!(mod&&mod.checked))out.push({sistema:'sigab',modulo:i.dataset.m+'/'+i.dataset.sub,edita:true});
+    /* com o módulo inteiro marcado, só os submódulos antigos vão "de carona"; o novo marcado à mão é gravado à parte */
+    if(!(mod&&mod.checked&&i.dataset.base==='1'))out.push({sistema:'sigab',modulo:i.dataset.m+'/'+i.dataset.sub,edita:true});
   });
   return out;
 }
@@ -8413,7 +8485,7 @@ function solAbrirPreviaRelatorio(linhas){
       }else{
         atualizadas++;
         const novaEtapa=solEtapaRelEvolui(s.etapa,l.situacao);
-        if(novaEtapa){ s.etapa=novaEtapa; s.ts=Date.now(); evoluidas++; }
+        if(novaEtapa){ const ant=s.etapa; s.etapa=novaEtapa; s.ts=Date.now(); solSincEntrega(s,ant); evoluidas++; }
       }
       s.finCelula=l.finCelula; s.finNd=l.finNd; s.finPlano=l.finPlano; s.finPtres=l.finPtres;
       s.finSituacao=l.situacao; s.finMes=l.data?l.data.slice(0,7):''; s.finValor=l.finValor;
@@ -8591,8 +8663,10 @@ function solLigaLista(){
   $$('button[data-soletapa]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const s=(OBT.solemps||[]).find(x=>x.id===b.dataset.soletapa); if(!s)return;
-    s.etapa=b.dataset.v; s.ts=Date.now();
+    const ant=s.etapa; s.etapa=b.dataset.v; s.ts=Date.now();
+    solSincEntrega(s,ant);
     renderSolemps();
+    if($('#obtCeLista'))renderControleEntrega();
     if(await salvar('obtencao',OBT))toast(s.numero+' → '+solEtapaRot(s.etapa));
   });
   $$('button[data-solfil]').forEach(b=>b.onclick=()=>{
@@ -8678,8 +8752,9 @@ function solAbrirForm(id){
       fornecedor:$('#sfForn').value.trim(),cnpj:$('#sfCnpj').value.trim(),contato:$('#sfTel').value.trim(),
       etapa:$('#sfEtapa').value,entrega:$('#sfEnt').value.trim(),nf:$('#sfNf').value.trim(),
       obs:$('#sfObs').value.trim(),itens:solTextoParaItens($('#sfItens').value),ts:Date.now()};
-    if(s)Object.assign(s,dados);
-    else OBT.solemps.push(solNormaliza(dados));
+    if(s){const ant=s.etapa; Object.assign(s,dados); solSincEntrega(s,ant);}
+    else{const n=solNormaliza(dados); OBT.solemps.push(n); if(solEtapaIdx(n.etapa)>=solEtapaIdx('entregue'))solSincEntrega(n,'empenhada');}
+    if($('#obtCeLista'))renderControleEntrega();
     host.innerHTML='';
     const selA=$('#obtSolAno'); if(selA)delete selA.dataset.pronto;  /* pode ter surgido ano novo */
     renderSolemps();
@@ -8720,16 +8795,43 @@ const CE_MEIOS=['WhatsApp','E-mail','Telefone','Presencial'];
 const ceCancelada=v=>v==='cancFalta'||v==='cancPedido';
 let CE_FILTRO='', CE_ABA='pend';
 
-/* serviço é o que a natureza de despesa diz que é: 339036/37/39/40 */
-const ceTipo=s=>/^\s*3390(36|37|39|40)/.test(String(s.finNd||''))?'servico':'material';
+/* serviço é o que a natureza de despesa diz que é: 339036/37/39/40. Vale a ND da própria Nota de
+   Empenho lançada no módulo; a do relatório do SAFin (finNd) às vezes vem trocada (copo de vidro
+   como 339039) e só é usada quando a NE não está lançada. */
+function ceNdDe(s){
+  const ne=s.ne&&(OBT.nes||[]).find(n=>neNormaliza(n.numero)===neNormaliza(s.ne));
+  return ne&&ne.nd?String(ne.nd):String(s.finNd||'');
+}
+const ceTipo=s=>/^\s*3390(36|37|39|40)/.test(ceNdDe(s))?'servico':'material';
 const ceSitDe=(s,v)=>CE_SIT[ceTipo(s)].find(x=>x.v===v)||null;
 function ceEnt(s){
   if(s.ent)return s.ent;
-  return {sit:'',prev:'',entregue:'',obs:'',contatos:[],
+  return {sit:s.etapa==='entregue'||s.etapa==='certificada'?'fim':'',prev:'',entregue:'',obs:'',contatos:[],
     hist:s.entrega?[{d:'',txt:'Anotação anterior: '+s.entrega}]:[]};
 }
 /* entra no controle: tem empenho e está empenhada, ou já foi acompanhada aqui */
-const ceEntra=s=>!!String(s.ne||'').trim()&&(s.etapa==='empenhada'||s.etapa==='entregue'||!!s.ent);
+const ceEntra=s=>!!String(s.ne||'').trim()&&(s.etapa==='empenhada'||s.etapa==='entregue'||s.etapa==='certificada'||!!s.ent);
+/* Controle SOLEMP → Controle de entrega: a etapa mudou lá, a ficha acompanha.
+   Passou para "Material entregue" ou "NF certificada": a entrega fica como feita (data de hoje, se não houver).
+   Voltou para antes de entregue: a ficha deixa de dizer entregue. Cada mudança fica no histórico. */
+function solSincEntrega(s,antes){
+  if(!s||!String(s.ne||'').trim()||antes===s.etapa)return false;
+  const ent=solEtapaIdx(s.etapa)>=solEtapaIdx('entregue'), era=solEtapaIdx(antes)>=solEtapaIdx('entregue');
+  if(ent===era)return false;
+  /* sem ficha ainda: parte do que ela era ANTES da mudança (senão a etapa nova já a faria "entregue") */
+  const en=JSON.parse(JSON.stringify(ceEnt(s.ent?s:Object.assign({},s,{etapa:antes})))), tipo=ceTipo(s);
+  if(ent&&en.sit!=='fim'){
+    en.entregue=en.entregue||hoje();
+    ceMudaSit(en,'fim',tipo);
+    en.hist[en.hist.length-1].txt+=' (marcada no Controle SOLEMP: '+solEtapaRot(s.etapa)+')';
+  }else if(!ent&&en.sit==='fim'){
+    en.entregue='';
+    ceMudaSit(en,en.prev?'comData':'semData',tipo);
+    en.hist[en.hist.length-1].txt+=' (a SOLEMP voltou para '+solEtapaRot(s.etapa)+' no Controle SOLEMP)';
+  }else return false;
+  s.ent=en;
+  return true;
+}
 
 /* feriados nacionais: os fixos e os que dependem da Páscoa (carnaval,
    Sexta-feira Santa, Corpus Christi) */
@@ -8902,6 +9004,10 @@ function ceLinhaHtml(s){
 async function ceGrava(s,en,msg){
   s.ent=en; s.ts=Date.now();
   if(en.sit==='fim'&&solEtapaIdx(s.etapa)<solEtapaIdx('entregue'))s.etapa='entregue';
+  /* deixou de estar entregue: "Material entregue" volta para "SOLEMP empenhada".
+     "NF certificada" não volta sozinha (a nota já foi certificada): só avisa. */
+  if(en.sit!=='fim'&&s.etapa==='entregue')s.etapa='empenhada';
+  if(en.sit!=='fim'&&s.etapa==='certificada')msg+=' · a SOLEMP segue como "NF certificada" no Controle SOLEMP; mude lá se for o caso';
   renderControleEntrega();
   if($('#obtSolLista'))renderSolemps();
   if(await salvar('obtencao',OBT))toast(msg);
@@ -13984,10 +14090,11 @@ async function incluirMil(g,d){
   if(!CREW.militares)CREW.militares=[];
   CREW.militares.push({id:uid(),grupo:g,posto:(d.posto||'').toUpperCase(),nip:d.nip||'',
     completo:(d.completo||'').toUpperCase(),nome:d.nome.toUpperCase(),om:(d.om||'').toUpperCase(),
-    status:'bordo',desde:Date.now(),motivo:'',por:''});
+    /* entra como licenciado; o QUANTOCA o põe a bordo quando alguém registrar o regresso */
+    status:'terra',desde:Date.now(),motivo:'Licença',por:'Aguardando regresso no QUANTOCA'});
   const ok=await salvar('crew',CREW);
   renderPessoal();milOptions();renderPainel();
-  toast(ok?(g==='destacado'?'Destacado incluído no quadro e no cadastro.':'Militar incluído no quadro e no cadastro.')
+  toast(ok?(g==='destacado'?'Destacado incluído no quadro e no cadastro. Entra como licenciado até o regresso ser registrado no QUANTOCA.':'Militar incluído no quadro e no cadastro. Entra como licenciado até o regresso ser registrado no QUANTOCA.')
          :'Não foi possível gravar.',!ok);
   return ok;
 }
@@ -14145,7 +14252,9 @@ $('#eAdd').onclick=async()=>{
       if(!nome){toast('Escolha um militar ou informe o nome de guerra.',true);return;}
       x={id:uid(),grupo:quadro,posto:$('#eNPosto').value.trim().toUpperCase(),
         nip:$('#eNNip').value.trim(),completo:$('#eNComp').value.trim().toUpperCase(),nome,om:om,
-        status:'bordo',desde:Date.now(),motivo:'',por:''};
+        /* Militar novo (embarque ou destaque para cá): entra como LICENCIADO, não a bordo. Quem o põe a bordo
+           é o QUANTOCA, quando alguém registrar o regresso dele (Serviço / Rotina normal). */
+        status:'terra',desde:Date.now(),motivo:'Licença',por:'Aguardando regresso no QUANTOCA'};
       CREW.militares.push(x);id=x.id;
     }else{
       /* desembarque com data futura: o militar segue no quadro (e na TMFT) até o dia;
@@ -19385,9 +19494,9 @@ function renderSecom(){
   if(!pode){SEC.msgs=null;SEC.corpos={};}                    /* sem permissão, nada fica na memória */
   if(pode){
     /* mostra só as partes liberadas; se a atual não vale, vai para a primeira que vale */
-    SECOM_SUBS.forEach(x=>{const b=document.querySelector('#subSecom button[data-sub="'+x+'"]'); if(b)b.classList.toggle('hidden',!podeVerSecom(x));});
+    secomSubs().forEach(x=>{const b=document.querySelector('#subSecom button[data-sub="'+x+'"]'); if(b)b.classList.toggle('hidden',!podeVerSecom(x));});
     if(!podeVerSecom(SEC.sub)){
-      SEC.sub=SECOM_SUBS.find(x=>podeVerSecom(x));
+      SEC.sub=secomSubs().find(x=>podeVerSecom(x));
       $$('#subSecom button').forEach(o=>o.setAttribute('aria-selected',o.dataset.sub===SEC.sub));
     }
   }
@@ -21379,11 +21488,16 @@ function renderComissaoGastos(){
   if(CFG.comissaoAtiva&&[...el.options].some(o=>o.value===CFG.comissaoAtiva))el.value=CFG.comissaoAtiva;
   const c=comPorId(el.value);
   const r=$('#gComResumo'); if(!r)return;
-  if(!c){r.innerHTML='<span style="color:var(--terra)">Cadastre uma comissão antes de lançar gastos — é ela que organiza todo o controle.</span>';return;}
+  const av=$('#gComAtiva');
+  if(!c){
+    r.innerHTML='<span style="color:var(--terra)">Cadastre uma comissão antes de lançar gastos — é ela que organiza todo o controle.</span>';
+    if(av)av.innerHTML='<span style="color:var(--terra)">Nenhuma comissão cadastrada: cadastre em <b>Configurações</b> antes de lançar gastos.</span>';
+    return;}
   const rec=recebidoDe(c), gas=gastosDaCom(c.id).reduce((a,b)=>a+(+b.valor||0),0);
   r.innerHTML='<b>'+esc(c.nome||'Comissão')+'</b> · '+(c.militares||0)+' militares · '+diasCom(c)+' dias'+
     ' · recebido '+brl(rec)+' · gasto '+brl(gas)+
     ' · <span style="color:'+(rec-gas>=0?'var(--bordo)':'var(--alert)')+'">saldo '+brl(rec-gas)+'</span>';
+  if(av)av.innerHTML='Lançando na comissão <b>'+esc(c.nome||'Comissão')+'</b> · saldo <span style="color:'+(rec-gas>=0?'var(--bordo)':'var(--alert)')+'">'+brl(rec-gas)+'</span>. Para trocar de comissão ou criar outra, vá em <b>Configurações</b>.';
 }
 /* ── cadastro / edição ── */
 function abrirComissao(id){
@@ -22488,7 +22602,7 @@ function renderMunic(){
   if(SUB==='planejamento')renderPlanejamento();
   if(SUB==='gastos'){ligaDropNota();renderComissaoGastos();renderNotasLidas();renderGastos();}
   if(SUB==='mcontrole'){ if(SUB_CTRL==='municiados')renderRancho(); else renderControleMunic(); }
-  if(SUB==='munconfig')renderMunConfig();
+  if(SUB==='munconfig'){renderComissaoGastos();renderMunConfig();}
 }
 function renderMunConfig(){
   const lst=comissoes().slice().sort((a,b)=>(b.ini||'').localeCompare(a.ini||''));
