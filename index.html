@@ -202,6 +202,34 @@ td{padding:9px 8px;border-bottom:1px solid #E3DAC4;vertical-align:top}
 td.mono{font-family:var(--mono);font-size:12px;white-space:nowrap}
 td.num{font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap}
 th.num{text-align:right}
+.peMeta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.peMeta div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.peMeta span{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.peMeta b{display:block;font:500 20px var(--mono);margin-top:2px}
+.peMeta i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.peMeta .w b{color:var(--terra)}
+.peCats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.peCat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.peCat[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.peCat .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
+.peCat .v{font:500 14px var(--mono);margin-top:2px}
+.peCat .bar{height:5px;border-radius:3px;background:#EFE8D6;margin-top:6px;overflow:hidden}
+.peCat .bar i{display:block;height:100%;background:var(--brass)}
+.peTool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.peTool input{flex:1 1 240px;width:auto}
+.peSheet{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:560px;background:#fff;-webkit-overflow-scrolling:touch}
+.peSheet table{width:100%;min-width:760px}
+.peSheet thead th{position:sticky;top:0;z-index:2;background:#F4EEDF;cursor:pointer;user-select:none;white-space:nowrap}
+.peSheet td{white-space:nowrap}
+.peSheet td.nome{white-space:normal;min-width:220px}
+.peSheet tr.peGrp td{background:#EFE6CF;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
+.peSheet tr.peGrp td .r{float:right;font-family:var(--mono);letter-spacing:0;text-transform:none;color:var(--ink)}
+.peSheet .s{color:var(--brass)}
+.peDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--bordo)}
+.peDot.b{background:var(--alert)}.peDot.s{background:#C9971A}.peDot.z{background:#B9AE93}
+.peRodape{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+.peLeg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+@media (max-width:820px){.peMeta{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gradeserv td.rowlab{box-shadow:1px 0 0 var(--line)}
 .tmftGrid th,.tmftGrid td{white-space:nowrap}
@@ -3070,16 +3098,23 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div class="scroller" id="listDup"></div>
     </div>
     <div class="card reveal"><h2>Estoque <span class="n" id="nPaiol">0</span></h2>
-      <div class="row" style="align-items:flex-end;margin-bottom:10px">
-        <div style="flex:1 1 240px"><label>Procurar</label><input type="text" id="pBusca" placeholder="nome do g&ecirc;nero"></div>
+      <div class="peMeta" id="peMeta"></div>
+      <div class="peCats" id="pFiltroCat"></div>
+      <div class="peTool">
+        <input type="text" id="pBusca" placeholder="Procurar g&ecirc;nero">
+        <button type="button" class="chip" data-pef="" aria-pressed="true">Todos</button>
+        <button type="button" class="chip" data-pef="semp" aria-pressed="false">Sem pre&ccedil;o</button>
+        <button type="button" class="chip" data-pef="baixo" aria-pressed="false">Abaixo do m&iacute;nimo</button>
+        <button type="button" class="chip" data-pef="vence" aria-pressed="false">Vencendo</button>
+        <button type="button" class="chip" id="peAgr" aria-pressed="true">Agrupar por categoria</button>
+        <span style="flex:1"></span>
+        <button class="btn ghost" id="pSelModo">Selecionar para juntar</button>
+        <button class="btn ghost" id="peBaixar">Baixar planilha</button>
       </div>
-      <label>Categorias</label>
-      <div class="chips" id="pFiltroCat" style="margin-bottom:12px"></div>
-      <div class="row" style="margin-bottom:10px;align-items:center">
-        <div style="flex:0 1 auto"><button class="btn ghost" id="pSelModo">Selecionar para juntar</button></div>
-        <div style="flex:1 1 auto" id="pSelInfo" class="hint" style="margin:0"></div>
-      </div>
-      <div class="scroller" id="listPaiol"></div></div>
+      <div id="pSelInfo" class="hint" style="margin:0 0 8px"></div>
+      <div class="peSheet" id="listPaiol"></div>
+      <div class="peRodape"><span id="peConta"></span><span id="peSoma"></span></div>
+      <div class="peLeg"><span><i class="peDot"></i>em ordem</span><span><i class="peDot s"></i>sem pre&ccedil;o</span><span><i class="peDot b"></i>abaixo do m&iacute;nimo ou vencendo</span><span><i class="peDot z"></i>zerado</span></div></div>
     </div>
 
     <div id="paiol-vales" class="hidden">
@@ -23164,20 +23199,47 @@ function renderVencePaiol(){
     }).join('')+'</tbody></table>';
 }
 let PAI_CATS=null;      /* null = todas */
+let PE_F='', PE_ORD='nome', PE_DESC=false, PE_AGR=true;
+function peEstado(i){
+  const lim=addDias(hoje(),15);
+  if(!(+i.qtd>0))return 'z';
+  if((+i.min>0&&+i.qtd<=+i.min)||(i.val&&i.val<=lim))return 'b';
+  if(!(+i.preco>0))return 's';
+  return '';
+}
 function montaFiltroPaiol(){
   const host=$('#pFiltroCat'); if(!host)return;
   const usadas=[...new Set(PAI.itens.map(i=>i.cat||'Outros'))].sort();
   if(!PAI_CATS)PAI_CATS=new Set(usadas);
-  host.innerHTML=usadas.map(c=>'<button type="button" class="chip" data-pcat="'+esc(c)+'" aria-pressed="'+
-      PAI_CATS.has(c)+'">'+esc(c)+'</button>').join('')+
-    '<button type="button" class="chip" data-pcat="__todas" style="border-color:var(--brass);color:var(--brass)">Todas</button>';
+  const tot={}; usadas.forEach(c=>tot[c]={n:0,v:0});
+  PAI.itens.forEach(i=>{const t=tot[i.cat||'Outros'];t.n++;t.v+=(+i.qtd||0)*(+i.preco||0);});
+  const mx=Math.max(1,...usadas.map(c=>tot[c].v));
+  const unica=PAI_CATS.size===1?[...PAI_CATS][0]:null;
+  host.innerHTML=usadas.map(c=>'<button type="button" class="peCat" data-pcat="'+esc(c)+'" aria-pressed="'+(unica===c)+'">'+
+    '<div class="t"><span>'+esc(c)+'</span><small>'+tot[c].n+'</small></div>'+
+    '<div class="v">'+brl(tot[c].v)+'</div><div class="bar"><i style="width:'+(100*tot[c].v/mx).toFixed(0)+'%"></i></div></button>').join('');
   $$('#pFiltroCat [data-pcat]').forEach(b=>b.onclick=()=>{
     const c=b.dataset.pcat;
-    if(c==='__todas')PAI_CATS=new Set(usadas);
-    else { if(PAI_CATS.has(c))PAI_CATS.delete(c); else PAI_CATS.add(c);
-      if(!PAI_CATS.size)PAI_CATS=new Set(usadas); }
+    PAI_CATS=(unica===c)?new Set(usadas):new Set([c]);
     renderPaiol();
   });
+}
+function peLigaBarra(){
+  if(!$('#peAgr')||$('#peAgr').dataset.ligado)return;
+  $('#peAgr').dataset.ligado='1';
+  $$('[data-pef]').forEach(b=>b.onclick=()=>{PE_F=b.dataset.pef;
+    $$('[data-pef]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPaiol();});
+  $('#peAgr').onclick=()=>{PE_AGR=!PE_AGR;$('#peAgr').setAttribute('aria-pressed',PE_AGR);renderPaiol();};
+  $('#peBaixar').onclick=()=>{
+    const L=PAI.itens.slice().sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''))||String(a.nome||'').localeCompare(String(b.nome||'')));
+    const csv=['Categoria;Gênero;Saldo;Unidade;Mínimo;Preço unitário;Valor;Validade'].concat(L.map(i=>
+      [i.cat||'',i.nome||'',q2(i.qtd),i.un||'',+i.min||0,(+i.preco||0).toFixed(2).replace('.',','),
+       ((+i.qtd||0)*(+i.preco||0)).toFixed(2).replace('.',','),i.val?brDate(i.val):'']
+      .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'))).join('\r\n');
+    const bl=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='Estoque_paiol_'+hoje()+'.csv';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+  };
 }
 /* ═══════════════════ BALANÇO DE PAIOL ═══════════════════
    A conferência física do paiol tem duas pontas. Na ida, uma folha em PDF com
@@ -23875,32 +23937,72 @@ function renderPaiol(){
   renderVencePaiol();
   montaFiltroPaiol();
   renderDuplicados();
+  peLigaBarra();
+  /* faixa de metadados: sempre sobre o paiol inteiro */
+  const lim15=addDias(hoje(),15);
+  const vTot=PAI.itens.reduce((a,i)=>a+(+i.qtd||0)*(+i.preco||0),0);
+  const nSemP=PAI.itens.filter(i=>!(+i.preco>0)).length;
+  const nBaixo=PAI.itens.filter(i=>+i.min>0&&+i.qtd<=+i.min).length;
+  const nVence=PAI.itens.filter(i=>i.val&&i.val<=lim15).length;
+  const nCats=new Set(PAI.itens.map(i=>i.cat||'Outros')).size;
+  $('#peMeta').innerHTML=
+    '<div><span>Gêneros</span><b>'+PAI.itens.length+'</b><i>em '+nCats+' categorias</i></div>'+
+    '<div><span>Valor em estoque</span><b>'+brl(vTot)+'</b><i>saldo × preço unitário</i></div>'+
+    '<div class="w"><span>Sem preço</span><b>'+nSemP+'</b><i>não entram no valor</i></div>'+
+    '<div><span>Abaixo do mínimo</span><b>'+nBaixo+'</b><i>'+(PAI.itens.some(i=>+i.min>0)?'saldo no mínimo ou menos':'nenhum mínimo definido ainda')+'</i></div>'+
+    '<div><span>Vencem em 15 dias</span><b>'+nVence+'</b><i>'+(PAI.itens.some(i=>i.val)?'inclui os já vencidos':'sem validade lançada')+'</i></div>';
   const busca=($('#pBusca')?$('#pBusca').value:'').toLowerCase().trim();
   const lst=PAI.itens.filter(i=>{
     if(PAI_CATS&&!PAI_CATS.has(i.cat||'Outros'))return false;
     if(busca&&String(i.nome||'').toLowerCase().indexOf(busca)<0)return false;
+    if(PE_F==='semp'&&+i.preco>0)return false;
+    if(PE_F==='baixo'&&!(+i.min>0&&+i.qtd<=+i.min))return false;
+    if(PE_F==='vence'&&!(i.val&&i.val<=lim15))return false;
     return true;
-  }).sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||''))||String(a.nome||'').localeCompare(String(b.nome||'')));
+  });
+  const valor=i=>(+i.qtd||0)*(+i.preco||0);
+  const chaveO={nome:i=>String(i.nome||''),qtd:i=>+i.qtd||0,min:i=>+i.min||0,preco:i=>+i.preco||0,valor,val:i=>i.val||'9999'};
+  lst.sort((a,b)=>{
+    const f=chaveO[PE_ORD]||chaveO.nome, x=f(a), y=f(b);
+    const r=typeof x==='number'?x-y:String(x).localeCompare(String(y));
+    return PE_DESC?-r:r;});
+  if(PE_AGR)lst.sort((a,b)=>String(a.cat||'').localeCompare(String(b.cat||'')));
   $('#nPaiol').textContent=pad(lst.length);
-  $('#listPaiol').innerHTML=lst.length?('<table><thead><tr>'+(PAI_SEL?'<th style="width:34px"></th>':'')+'<th>Gênero</th><th style="width:110px">Categoria</th>'+
-    '<th class="num" style="width:90px">Saldo</th><th class="num" style="width:80px">Mínimo</th>'+
-    '<th class="num" style="width:100px">Valor</th><th style="width:100px">Validade</th><th style="width:170px">Ajuste</th><th></th></tr></thead><tbody>'+
-    lst.map(i=>{
-      const baixo=+i.min>0&&+i.qtd<=+i.min, vence=i.val&&i.val<=addDias(hoje(),15);
-      return '<tr>'+(PAI_SEL?'<td style="width:34px"><input type="checkbox" class="pchk" data-sel="'+i.id+'"'+
+  const seta=k=>PE_ORD===k?(PE_DESC?' ▼':' ▲'):'';
+  let corpo='',gAtual=null;
+  lst.forEach(i=>{
+    if(PE_AGR&&(i.cat||'')!==gAtual){gAtual=i.cat||'';
+      const sub=lst.filter(x=>(x.cat||'')===gAtual);
+      corpo+='<tr class="peGrp"><td colspan="'+(PAI_SEL?8:7)+'">'+esc(gAtual||'Outros')+' · '+sub.length+
+        ' <span class="r">'+brl(sub.reduce((a,x)=>a+valor(x),0))+'</span></td></tr>';}
+    const vence=i.val&&i.val<=lim15;
+    corpo+='<tr>'+(PAI_SEL?'<td style="width:34px"><input type="checkbox" class="pchk" data-sel="'+i.id+'"'+
         (PAI_MARCADOS.has(i.id)?' checked':'')+' style="width:auto"></td>':'')+
-      '<td>'+esc(i.nome)+(baixo?' <span class="pill red">baixo</span>':'')+'</td>'+
-      '<td class="mono">'+esc(i.cat)+'</td>'+
-      '<td class="num">'+q2(i.qtd).toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+esc(i.un)+'</td>'+
-      '<td class="num">'+(+i.min||0)+'</td>'+
-      '<td class="num">'+brl((+i.qtd)*(+i.preco||0))+'</td>'+
+      '<td class="nome"><i class="peDot '+peEstado(i)+'"></i>'+esc(i.nome)+
+        (PE_AGR?'':' <small style="color:var(--muted)">· '+esc(i.cat||'Outros')+'</small>')+'</td>'+
+      '<td class="num">'+q2(i.qtd).toLocaleString('pt-BR',{maximumFractionDigits:2})+' <small>'+esc(i.un)+'</small></td>'+
+      '<td class="num mono" style="color:var(--muted)">'+(+i.min||'—')+'</td>'+
+      '<td class="num mono">'+(+i.preco>0?brl(+i.preco):'<span style="color:var(--terra);font-size:11.5px">sem preço</span>')+'</td>'+
+      '<td class="num mono"><b>'+(+i.preco>0?brl(valor(i)):'—')+'</b></td>'+
       '<td class="mono"'+(vence?' style="color:var(--alert)"':'')+'>'+(i.val?brDate(i.val):'—')+'</td>'+
       '<td><div class="acts" style="justify-content:flex-start">'+
-        '<button class="mini" data-pedit="'+i.id+'">Editar</button>'+
-        '<button class="mini" data-baixa="'+i.id+'">− baixa</button>'+
-        '<button class="mini" data-entra="'+i.id+'">+ entrada</button></div></td>'+
-      '<td style="text-align:right"><button class="mini del" data-paidel="'+i.id+'">Excluir</button></td></tr>';}).join('')+
-    '</tbody></table>'):'<p class="hint" style="margin:0">Paiol vazio. Inclua o primeiro gênero acima.</p>';
+        '<button class="mini" data-baixa="'+i.id+'" title="Baixa">−</button>'+
+        '<button class="mini" data-entra="'+i.id+'" title="Entrada">+</button>'+
+        '<button class="mini" data-pedit="'+i.id+'" title="Editar">✎</button>'+
+        '<button class="mini del" data-paidel="'+i.id+'" title="Excluir">×</button></div></td></tr>';
+  });
+  $('#listPaiol').innerHTML='<table><thead><tr>'+(PAI_SEL?'<th style="width:34px;cursor:default"></th>':'')+
+    '<th data-peo="nome">Gênero'+seta('nome')+'</th><th class="num" data-peo="qtd">Saldo'+seta('qtd')+'</th>'+
+    '<th class="num" data-peo="min">Mínimo'+seta('min')+'</th><th class="num" data-peo="preco">Preço un.'+seta('preco')+'</th>'+
+    '<th class="num" data-peo="valor">Valor'+seta('valor')+'</th><th data-peo="val">Validade'+seta('val')+'</th>'+
+    '<th style="cursor:default">Ajuste</th></tr></thead><tbody>'+
+    (corpo||'<tr><td colspan="'+(PAI_SEL?8:7)+'" style="color:var(--muted)">'+(PAI.itens.length?'Nada com esses filtros.':'Paiol vazio. Inclua o primeiro gênero acima.')+'</td></tr>')+
+    '</tbody></table>';
+  $('#peConta').textContent=lst.length+' de '+PAI.itens.length+' gêneros';
+  $('#peSoma').textContent='Valor mostrado: '+brl(lst.reduce((a,x)=>a+valor(x),0));
+  $$('#listPaiol [data-peo]').forEach(th=>th.onclick=()=>{
+    if(PE_ORD===th.dataset.peo)PE_DESC=!PE_DESC; else {PE_ORD=th.dataset.peo;PE_DESC=PE_ORD!=='nome'&&PE_ORD!=='val';}
+    renderPaiol();});
   ligaSelecaoPaiol();
   $$('#listPaiol [data-sel]').forEach(c=>c.onchange=()=>{
     if(c.checked)PAI_MARCADOS.add(c.dataset.sel); else PAI_MARCADOS.delete(c.dataset.sel);
