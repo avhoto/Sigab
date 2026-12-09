@@ -229,7 +229,7 @@ th.num{text-align:right}
 .peDot.b{background:var(--alert)}.peDot.s{background:#C9971A}.peDot.z{background:#B9AE93}
 .peRodape{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
 .peLeg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
-@media (max-width:820px){.peMeta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.peMeta{grid-template-columns:repeat(2,minmax(0,1fr))}.peOc{display:none}.peSheet table{min-width:0}.peSheet td.nome{min-width:0}.peSheet td .acts{flex-wrap:nowrap;gap:3px}.peSheet td .acts .mini{padding:5px 8px}}
 .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .gradeserv td.rowlab{box-shadow:1px 0 0 var(--line)}
 .tmftGrid th,.tmftGrid td{white-space:nowrap}
@@ -18759,6 +18759,12 @@ async function imagemReduzida(f,maxLado,alvoMB){
   if(fonte.close)try{fonte.close();}catch(e){}
   return ultimo;
 }
+/* gêneros e apresentações que o paiol já tem: a IA reaproveita o nome exato em vez de inventar outro */
+function generosDoPaiol(){
+  const m={};
+  (PAI&&PAI.itens||[]).forEach(i=>{if(!i.genero)return;(m[i.genero]=m[i.genero]||[]);if(i.apres&&m[i.genero].indexOf(i.apres)<0)m[i.genero].push(i.apres);});
+  return Object.keys(m).sort().map(g=>({g,a:m[g]}));
+}
 async function lerComIA(f){
   const c=leituraCfg();
   if(!c.url)throw new Error('esta nota é imagem e a leitura inteligente ainda não foi configurada (Configurações → Leitura inteligente de notas)');
@@ -18782,7 +18788,7 @@ async function lerComIA(f){
   try{
     r=await fetch(c.url,{method:'POST',signal:ctrl.signal,
       headers:Object.assign({'Content-Type':'application/json'},cabecalhoLeitura(c)),
-      body:JSON.stringify({mime,nome:f.name,dados:b64})});
+      body:JSON.stringify({mime,nome:f.name,dados:b64,generos:generosDoPaiol()})});
   }catch(e){ clearTimeout(corta);
     throw new Error('a leitura não respondeu em 90 segundos — pode ser foto muito grande ou conexão lenta'); }
   clearTimeout(corta);
@@ -18803,7 +18809,8 @@ async function lerComIA(f){
     nf:d.nf||'',total:numBR(d.total),
     itens:d.itens.map(i=>({nome:i.nome||'',qtd:numBR(i.qtd),un:normUnidade(i.un||i.unidade),
       valorUnit:numBR(i.valorUnit),valorTotal:numBR(i.valorTotal)||numBR(i.qtd)*numBR(i.valorUnit),
-      cat:CATS_PAIOL.indexOf(i.cat)>=0?i.cat:classificaItem(i.nome)})).filter(i=>i.nome),
+      cat:CATS_PAIOL.indexOf(i.cat)>=0?i.cat:classificaItem(i.nome),
+      genIA:String(i.genero||'').trim(),aprIA:String(i.apres||'').trim()})).filter(i=>i.nome),
     via:'leitura inteligente'
   };
 }
@@ -23110,6 +23117,16 @@ function apresentacoesDe(gen){return PAI.itens.filter(i=>i.genero===gen).map(i=>
 function sugerePadrao(i){
   const ex=itemDoPaiolPor(i.nome);
   if(ex&&ex.genero)return {gen:ex.genero,apr:ex.apres,estado:'certo'};
+  /* a leitura inteligente já propôs gênero e apresentação (reaproveitando os do paiol): vale mais que a heurística */
+  if(i.genIA){
+    const gx=PAI.itens.find(x=>x.genero&&normMerc(x.genero)===normMerc(i.genIA));
+    const gen=gx?gx.genero:i.genIA;
+    const aps=apresentacoesDe(gen);
+    const apIA=i.aprIA||(i.un==='kg'?'a granel (kg)':'unidade');
+    const sem=t=>normMerc(t).replace(/\s+/g,'');
+    const apr=aps.find(a=>sem(a)===sem(apIA))||apIA;
+    return {gen,apr,estado:gx?'sugestao':'novo'};
+  }
   const pp=primeiraPalavra(i.nome), med=medidaDoNome(i.nome);
   const gens=[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].filter(g=>primeiraPalavra(g)===pp&&pp);
   if(gens.length){
@@ -23981,10 +23998,10 @@ function renderPaiol(){
       '<td class="nome"><i class="peDot '+peEstado(i)+'"></i>'+esc(i.nome)+
         (PE_AGR?'':' <small style="color:var(--muted)">· '+esc(i.cat||'Outros')+'</small>')+'</td>'+
       '<td class="num">'+q2(i.qtd).toLocaleString('pt-BR',{maximumFractionDigits:2})+' <small>'+esc(i.un)+'</small></td>'+
-      '<td class="num mono" style="color:var(--muted)">'+(+i.min||'—')+'</td>'+
-      '<td class="num mono">'+(+i.preco>0?brl(+i.preco):'<span style="color:var(--terra);font-size:11.5px">sem preço</span>')+'</td>'+
-      '<td class="num mono"><b>'+(+i.preco>0?brl(valor(i)):'—')+'</b></td>'+
-      '<td class="mono"'+(vence?' style="color:var(--alert)"':'')+'>'+(i.val?brDate(i.val):'—')+'</td>'+
+      '<td class="num mono peOc" style="color:var(--muted)">'+(+i.min||'—')+'</td>'+
+      '<td class="num mono peOc">'+(+i.preco>0?brl(+i.preco):'<span style="color:var(--terra);font-size:11.5px">sem preço</span>')+'</td>'+
+      '<td class="num mono peOc"><b>'+(+i.preco>0?brl(valor(i)):'—')+'</b></td>'+
+      '<td class="mono peOc"'+(vence?' style="color:var(--alert)"':'')+'>'+(i.val?brDate(i.val):'—')+'</td>'+
       '<td><div class="acts" style="justify-content:flex-start">'+
         '<button class="mini" data-baixa="'+i.id+'" title="Baixa">−</button>'+
         '<button class="mini" data-entra="'+i.id+'" title="Entrada">+</button>'+
@@ -23993,8 +24010,8 @@ function renderPaiol(){
   });
   $('#listPaiol').innerHTML='<table><thead><tr>'+(PAI_SEL?'<th style="width:34px;cursor:default"></th>':'')+
     '<th data-peo="nome">Gênero'+seta('nome')+'</th><th class="num" data-peo="qtd">Saldo'+seta('qtd')+'</th>'+
-    '<th class="num" data-peo="min">Mínimo'+seta('min')+'</th><th class="num" data-peo="preco">Preço un.'+seta('preco')+'</th>'+
-    '<th class="num" data-peo="valor">Valor'+seta('valor')+'</th><th data-peo="val">Validade'+seta('val')+'</th>'+
+    '<th class="num peOc" data-peo="min">Mínimo'+seta('min')+'</th><th class="num peOc" data-peo="preco">Preço un.'+seta('preco')+'</th>'+
+    '<th class="num peOc" data-peo="valor">Valor'+seta('valor')+'</th><th class="peOc" data-peo="val">Validade'+seta('val')+'</th>'+
     '<th style="cursor:default">Ajuste</th></tr></thead><tbody>'+
     (corpo||'<tr><td colspan="'+(PAI_SEL?8:7)+'" style="color:var(--muted)">'+(PAI.itens.length?'Nada com esses filtros.':'Paiol vazio. Inclua o primeiro gênero acima.')+'</td></tr>')+
     '</tbody></table>';
