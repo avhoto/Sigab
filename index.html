@@ -3236,7 +3236,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
   <div id="sub-munconfig" class="hidden">
     <div class="card reveal" style="border-left:3px solid var(--brass)">
       <h2>Comiss&atilde;o em curso</h2>
-      <p class="hint" style="margin:0 0 12px">Todo gasto lan&ccedil;ado em Gastos entra na comiss&atilde;o escolhida aqui. &Eacute; por ela que o Controle Geral separa receita, despesa e custo por militar.</p>
+      <p class="hint" style="margin:0 0 12px">Cada gasto entra sozinho na comiss&atilde;o que estava em curso <b>na data dele</b>. Data fora de qualquer comiss&atilde;o vira <b>gasto fora de comiss&atilde;o</b>: desconta do fundo do navio. A comiss&atilde;o escolhida aqui &eacute; s&oacute; a que o Painel mostra.</p>
       <div class="row" style="align-items:flex-end">
         <div style="flex:1 1 280px"><label>Comiss&atilde;o</label><select id="gComissao"></select></div>
         <div style="flex:0 1 auto"><button class="btn ghost" id="gNovaCom">+ Nova comiss&atilde;o</button></div>
@@ -18809,7 +18809,7 @@ async function importarPlanilhaMunic(){
     /* 1 · gasto */
     const soma={};lista.forEach(i=>{soma[i.cat]=(soma[i.cat]||0)+i.valorTotal;});
     const catPred=Object.keys(soma).sort((a,b)=>soma[b]-soma[a])[0]||'Outros';
-    GAS.lancamentos.push({id:uid(),data,forn:n.forn,cnpj:n.cnpj,nf:n.ref,chaveNf:n.chave||'',
+    GAS.lancamentos.push({id:uid(),data,comissao:comIdNaData(data),forn:n.forn,cnpj:n.cnpj,nf:n.ref,chaveNf:n.chave||'',
       cat:catPred,valor:n.total,obs:'Importado da planilha '+n.ref,
       itens:lista,ts:Date.now()});
     /* 2 · paiol */
@@ -18933,12 +18933,12 @@ async function importaNotasPlanilha(notas,comId){
   let nn=0,ni=0,pulou=0,criados=0,somados=0;
   notas.forEach(n=>{
     const ja=(GAS.lancamentos||[]).some(g=>
-      (n.chave&&g.chaveNf===n.chave)||(g.nf===n.ref&&g.comissao===comId&&g.data===n.data));
+      (n.chave&&g.chaveNf===n.chave)||(g.nf===n.ref&&g.data===n.data));
     if(ja){pulou++;return;}
     const soma={}; n.itens.forEach(i=>{soma[i.cat]=(soma[i.cat]||0)+i.valorTotal;});
     const catPred=Object.keys(soma).sort((a,b)=>soma[b]-soma[a])[0]||'Outros';
     GAS.lancamentos.push({id:uid(),data:n.data||hoje(),forn:n.forn,cnpj:n.cnpj,nf:n.ref,
-      chaveNf:n.chave||'',comissao:comId,cat:catPred,
+      chaveNf:n.chave||'',comissao:comIdNaData(n.data||hoje()),cat:catPred,
       valor:n.total||n.itens.reduce((a,b)=>a+b.valorTotal,0),
       obs:'Importado da planilha',itens:n.itens.map(i=>({nome:i.nome,cat:i.cat,qtd:i.qtd,un:i.un,
         valorUnit:i.valorUnit,valorTotal:i.valorTotal,ean:(i.cod||'').length===13?i.cod:''})),
@@ -19001,7 +19001,7 @@ function ligaDropNota(){
     inp.type='file'; inp.accept='.xlsx,.xls'; inp.style.display='none';
     pl.parentNode.appendChild(inp);
     pl.onclick=()=>{
-      if(!$('#gComissao').value){toast('Escolha ou crie a comissão antes de importar.',true);return;}
+      /* cada nota entra na comissão em curso na data dela (ou fora de comissão) */
       inp.click();
     };
     inp.onchange=async()=>{
@@ -19015,8 +19015,7 @@ function ligaDropNota(){
         const tot=notas.reduce((a,b)=>a+(b.total||0),0);
         const ni=notas.reduce((a,b)=>a+b.itens.length,0);
         confirmar('Importar '+notas.length+' nota(s) da planilha',
-          notas.length+' notas, '+ni+' itens, '+brl(tot)+' — vão para a comissão "'+
-          (comPorId(comId)?comPorId(comId).nome:'')+'". Notas já lançadas são puladas.',
+          notas.length+' notas, '+ni+' itens, '+brl(tot)+' — cada uma entra na comissão em curso na data dela (fora de comissão, vira "Gasto fora de comissão"). Notas já lançadas são puladas.',
           ()=>importaNotasPlanilha(notas,comId));
       }catch(e){toast('Não consegui ler a planilha: '+(e.message||e),true);}
       finally{pl.disabled=false;pl.textContent=rot;}
@@ -19159,7 +19158,7 @@ async function lancarNota(id){
   })();
 
   /* 1 · gasto */
-  GAS.lancamentos.push({id:uid(),data,comissao:($('#gComissao')?$('#gComissao').value:''),forn:d.fornecedor||'',cnpj:d.cnpj||'',nf:d.nf||'',
+  GAS.lancamentos.push({id:uid(),data,comissao:comIdNaData(data),forn:d.fornecedor||'',cnpj:d.cnpj||'',nf:d.nf||'',
     cat:catPredominante,valor:d.total||itens.reduce((a,b)=>a+b.valorTotal,0),
     obs:'Lida de '+(d.arquivo||'nota')+' ('+d.via+')',
     itens:itens.map(i=>({nome:i.nome,cat:i.cat,qtd:i.qtd,un:i.un,valorUnit:i.valorUnit,valorTotal:i.valorTotal})),
@@ -21430,6 +21429,18 @@ function comEmCursoHoje(c){
   const t=hoje();
   return !!(c&&c.ini&&c.ini<=t&&(!c.fim||c.fim>=t));
 }
+/* Todo gasto pertence à comissão que estava em curso NA DATA DELE (não à escolhida na tela).
+   Data fora de qualquer comissão: "Gasto fora de comissão" (comissao:''), que entra no Geral e desconta
+   do fundo do navio — inclusive da sobra que passa de uma comissão para a próxima. */
+function comNaData(d){
+  d=String(d||'').slice(0,10); if(!d)return null;
+  return comissoes().filter(c=>c.ini&&c.ini<=d&&(!c.fim||c.fim>=d)).sort((a,b)=>b.ini.localeCompare(a.ini))[0]||null;
+}
+const comIdNaData=d=>{const c=comNaData(d);return c?c.id:'';};
+/* gastos fora de comissão com data entre a (exclusive) e b (exclusive) */
+function gastosForaEntre(a,b){
+  return (GAS.lancamentos||[]).filter(g=>!g.comissao&&String(g.data)>a&&String(g.data)<b).reduce((s,g)=>s+(+g.valor||0),0);
+}
 function comVigente(){
   const t=hoje(), lst=comissoes().filter(c=>c.ini);
   const emCurso=lst.filter(c=>c.ini<=t&&(!c.fim||c.fim>=t)).sort((a,b)=>b.ini.localeCompare(a.ini))[0];
@@ -21452,13 +21463,14 @@ function sobrasSincroniza(){
     c.recebidos=c.recebidos||[];
     const prox=lst[i+1];
     const entrou=c.recebidos.filter(r=>!r.sobraPara).reduce((a,r)=>a+(+r.valor||0),0);
-    const saldo=q2(entrou-gastosDaCom(c.id).reduce((a,g)=>a+(+g.valor||0),0));
+    const fora=prox&&c.fim?gastosForaEntre(c.fim,prox.ini):0;     /* gasto fora de comissão sai do fundo antes de passar adiante */
+    const saldo=q2(entrou-gastosDaCom(c.id).reduce((a,g)=>a+(+g.valor||0),0)-fora);
     const x=(c.fim&&c.fim<t&&prox&&saldo>0)?saldo:0;
     lst.forEach(o=>{ if(o!==prox||!x)tira(o,r=>r.sobraDe===c.id); });
     if(!x){ tira(c,r=>r.sobraPara); return; }
     let saida=c.recebidos.find(r=>r.sobraPara);
     if(!saida){ saida={}; c.recebidos.push(saida); }
-    const nS={data:c.fim,valor:-x,obs:'Sobra enviada para '+(prox.nome||'a próxima comissão'),sobraPara:prox.id};
+    const nS={data:c.fim,valor:-x,obs:'Sobra enviada para '+(prox.nome||'a próxima comissão')+(fora>0?' (já descontados '+brl(fora)+' de gasto fora de comissão)':''),sobraPara:prox.id};
     acerta(saida,nS);
     prox.recebidos=prox.recebidos||[];
     let ent=prox.recebidos.find(r=>r.sobraDe===c.id);
@@ -21491,13 +21503,15 @@ function renderComissaoGastos(){
   const av=$('#gComAtiva');
   if(!c){
     r.innerHTML='<span style="color:var(--terra)">Cadastre uma comissão antes de lançar gastos — é ela que organiza todo o controle.</span>';
-    if(av)av.innerHTML='<span style="color:var(--terra)">Nenhuma comissão cadastrada: cadastre em <b>Configurações</b> antes de lançar gastos.</span>';
+    if(av)av.innerHTML='Nenhuma comissão cadastrada: todo gasto entra como <b>gasto fora de comissão</b>. Comissões ficam em <b>Configurações</b>.';
     return;}
   const rec=recebidoDe(c), gas=gastosDaCom(c.id).reduce((a,b)=>a+(+b.valor||0),0);
   r.innerHTML='<b>'+esc(c.nome||'Comissão')+'</b> · '+(c.militares||0)+' militares · '+diasCom(c)+' dias'+
     ' · recebido '+brl(rec)+' · gasto '+brl(gas)+
     ' · <span style="color:'+(rec-gas>=0?'var(--bordo)':'var(--alert)')+'">saldo '+brl(rec-gas)+'</span>';
-  if(av)av.innerHTML='Lançando na comissão <b>'+esc(c.nome||'Comissão')+'</b> · saldo <span style="color:'+(rec-gas>=0?'var(--bordo)':'var(--alert)')+'">'+brl(rec-gas)+'</span>. Para trocar de comissão ou criar outra, vá em <b>Configurações</b>.';
+  if(av){const ch=comNaData(hoje());
+    av.innerHTML='Cada gasto entra na comissão em curso <b>na data dele</b>; fora de comissão, vira <b>gasto fora de comissão</b> e desconta do fundo do navio. '+
+      (ch?'Hoje: <b>'+esc(ch.nome||'Comissão')+'</b>.':'Hoje o navio não está em comissão.')+' Comissões ficam em <b>Configurações</b>.';}
 }
 /* ── cadastro / edição ── */
 function abrirComissao(id){
@@ -21860,8 +21874,8 @@ function alertasGestao(ctx){
     txt:'O paiol tem itens no vermelho — vale resolver antes de suspender.',ir:'paiol'});
   if(ctx.vencendo)A.push({t:'grave',tit:ctx.vencendo+' item(ns) vencendo em 15 dias',
     txt:'Consumir primeiro ou dar baixa, para não virar perda.',ir:'paiol'});
-  if(ctx.orfaos)A.push({t:'aviso',tit:ctx.orfaos+' lançamento(s) sem comissão',
-    txt:'Não entram em nenhum controle enquanto não forem atribuídos.',ir:'orfaos'});
+  if(ctx.orfaos)A.push({t:'aviso',tit:ctx.orfaos+' gasto(s) fora de comissão',
+    txt:'A data não cai em nenhuma comissão: descontam do fundo do navio e da sobra que passa adiante.',ir:'orfaos'});
   if(!A.length)A.push({t:'bom',tit:'Nada fora do lugar',
     txt:'Ritmo dentro do previsto, preços sem salto e paiol sem pendência.',ir:''});
   return '<div class="alrt">'+A.map(a=>'<div class="alrtc '+a.t+'"'+(a.ir?' data-alrtir="'+a.ir+'"':'')+'>'+
@@ -21946,21 +21960,17 @@ function renderControleMunic(){
   }
   $('#mcBarraOrc').innerHTML=bh;
 
-  /* gastos lançados antes de existir comissão ficam órfãos e sumiriam do controle */
-  const orfaos=(GAS.lancamentos||[]).filter(g=>!g.comissao);
+  /* gasto com data fora de qualquer comissão: "Gasto fora de comissão". Entra no Geral e desconta do
+     fundo do navio (e da sobra que passa de uma comissão para a próxima) */
+  const fora=(GAS.lancamentos||[]).filter(g=>!g.comissao);
   const av=$('#mcOrfaos');
   if(av){
-    if(orfaos.length&&c){
-      const tot=orfaos.reduce((a,b)=>a+(+b.valor||0),0);
+    if(fora.length){
+      const tot=fora.reduce((a,b)=>a+(+b.valor||0),0);
       av.classList.remove('hidden');
-      av.innerHTML='<p class="hint" style="margin:0 0 10px"><b style="color:var(--terra)">'+orfaos.length+
-        ' lançamento(s) sem comissão</b>, somando '+brl(tot)+'. Eles não entram em nenhum controle até serem atribuídos.</p>'+
-        '<button class="btn ghost" id="mcAdotar">Atribuir a "'+esc(c.nome||'')+'"</button>';
-      $('#mcAdotar').onclick=()=>confirmar('Atribuir lançamentos',
-        orfaos.length+' lançamento(s) somando '+brl(tot)+' passam a pertencer à comissão "'+(c.nome||'')+'".',
-        async()=>{ orfaos.forEach(g=>g.comissao=c.id);
-          const ok=await salvar('gastos',GAS); renderControleMunic();
-          toast(ok?'Lançamentos atribuídos.':'Não foi possível gravar.',!ok); });
+      av.innerHTML='<p class="hint" style="margin:0"><b style="color:var(--terra)">Gasto fora de comissão: '+fora.length+
+        ' lançamento(s)</b>, somando '+brl(tot)+'. A data deles não cai em nenhuma comissão. Entram no Geral e descontam do fundo do navio; '+
+        'o que foi gasto entre o fim de uma comissão e o começo da próxima sai da sobra que passa adiante.</p>';
     }else av.classList.add('hidden');
   }
 
@@ -22132,7 +22142,7 @@ function renderControleMunic(){
   const baixos=(PAI.itens||[]).filter(i=>+i.min>0&&+i.qtd<=+i.min).length;
   const vencem=(PAI.itens||[]).filter(i=>i.val&&i.val<=addDias(hoje(),15)).length;
   $('#mcAtencao').innerHTML=alertasGestao({projFim:projFim,teto:teto,top:top,comp:comp,
-    catFora:catFora.slice(0,2),abaixoMin:baixos,vencendo:vencem,orfaos:orfaos.length});
+    catFora:catFora.slice(0,2),abaixoMin:baixos,vencendo:vencem,orfaos:fora.length});
 
   renderAlertasPaiol();
 }
@@ -23616,8 +23626,9 @@ $('#gAdd').onclick=async()=>{
     if(!valor){toast('Informe o valor do acerto — positivo reduz o saldo, negativo devolve.',true);return;}
     const obs=$('#gObs').value.trim();
     if(!obs){toast('Descreva o motivo do acerto.',true);return;}
-    GAS.lancamentos.push({id:uid(),data:$('#gData').value||hoje(),
-      comissao:($('#gComissao')?$('#gComissao').value:''),tipo:'acerto',
+    const dA=$('#gData').value||hoje();
+    GAS.lancamentos.push({id:uid(),data:dA,
+      comissao:comIdNaData(dA),tipo:'acerto',
       forn:'',cnpj:'',nf:'',cat:'Acerto',valor,obs,itens:[],ts:Date.now()});
     const ok=await salvar('gastos',GAS);
     ['#gValor','#gObs'].forEach(x=>$(x).value='');
@@ -23626,7 +23637,8 @@ $('#gAdd').onclick=async()=>{
     return;
   }
   if(valor<=0){toast('Informe o valor do gasto.',true);return;}
-  GAS.lancamentos.push({id:uid(),data:$('#gData').value||hoje(),comissao:($('#gComissao')?$('#gComissao').value:''),forn:$('#gForn').value.trim(),
+  const dG=$('#gData').value||hoje();
+  GAS.lancamentos.push({id:uid(),data:dG,comissao:comIdNaData(dG),forn:$('#gForn').value.trim(),
     nf:$('#gNf').value.trim(),cat:$('#gCat').value,valor,obs:$('#gObs').value.trim(),ts:Date.now()});
   const ok=await salvar('gastos',GAS);
   ['#gForn','#gNf','#gValor','#gObs'].forEach(s=>$(s).value='');
@@ -23643,6 +23655,7 @@ $('#gMes').onchange=renderGastos;
    movimento de estoque com data própria, e reescrevê-las a partir de uma
    correção de nota bagunçaria a contagem. Para acertar saldo existe o
    balanço de paiol. O aviso está na tela. */
+const rotComDe=d=>{const c=comNaData(d);return c?(c.nome||'Comissão'):'Gasto fora de comissão';};
 function abrirEditarGasto(id){
   const g=(GAS.lancamentos||[]).find(x=>x.id===id);
   if(!g){toast('Lançamento não encontrado.',true);return;}
@@ -23663,7 +23676,7 @@ function abrirEditarGasto(id){
         '<option value="compra"'+(g.tipo!=='acerto'?' selected':'')+'>Compra</option>'+
         '<option value="acerto"'+(g.tipo==='acerto'?' selected':'')+'>Acerto de saldo</option></select></div>'+
       '<div><label>Categoria</label><select id="egCat">'+optCat+'</select></div>'+
-      '<div><label>Comissão</label><select id="egCom"><option value="">— sem comissão —</option>'+optCom+'</select></div>'+
+      '<div><label>Comissão</label><input type="text" id="egComTxt" readonly value="'+esc(rotComDe(g.data))+'" title="Sai da data: a comissão em curso nesse dia"></div>'+
       '<div><label>Valor'+(temItens?' (soma dos itens)':'')+'</label>'+
         '<input type="text" id="egValor" value="'+String(g.valor||0).replace('.',',')+'"'+(temItens?' readonly':'')+'></div>'+
       '<div style="grid-column:1/-1"><label>Observação</label><input type="text" id="egObs" value="'+esc(g.obs||'')+'"></div>'+
@@ -23680,6 +23693,7 @@ function abrirEditarGasto(id){
       '<button class="btn" id="egOk">Salvar alterações</button></div>'+
     '</div></div>';
   ligaCalDia('egData'); setDataDia('egData',g.data||hoje());
+  $('#egData').addEventListener('change',()=>{$('#egComTxt').value=rotComDe($('#egData').value);});
   $('#egNo').onclick=()=>host.innerHTML='';
   host.querySelector('.backdrop').onclick=e=>{if(e.target===host.querySelector('.backdrop'))host.innerHTML='';};
   if(temItens)recalculaTotalEdit();
@@ -23721,7 +23735,7 @@ async function salvarEdicaoGasto(id){
   const antes={valor:g.valor,itens:(g.itens||[]).length};
   Object.assign(g,{data:data,forn:$('#egForn').value.trim(),nf:$('#egNf').value.trim(),
     cnpj:$('#egCnpj').value.trim(),tipo:$('#egTipo').value,cat:$('#egCat').value,
-    comissao:$('#egCom').value,valor:Math.round(valor*100)/100,obs:$('#egObs').value.trim(),
+    comissao:comIdNaData(data),valor:Math.round(valor*100)/100,obs:$('#egObs').value.trim(),
     editado:Date.now()});
   if(temItens)g.itens=itens;
   /* o histórico de preços acompanha a correção, senão a média fica errada */
@@ -23747,6 +23761,7 @@ function renderGastos(){
     h+='<table><thead><tr><th style="width:90px">Data</th><th>Fornecedor</th><th style="width:110px">NF</th>'+
       '<th style="width:110px">Categoria</th><th class="num" style="width:120px">Valor</th><th></th></tr></thead><tbody>'+
       lst.map(g=>'<tr><td class="mono">'+brDate(g.data)+'</td><td>'+esc(g.forn||'—')+
+        (!g.comissao?' <span class="pill out" title="Data fora de qualquer comissão: entra no Geral e desconta do fundo do navio">gasto fora de comissão</span>':'')+
         (g.obs?'<br><span style="color:var(--muted);font-size:12px">'+esc(g.obs)+'</span>':'')+'</td>'+
         '<td class="mono">'+esc(g.nf||'—')+'</td><td class="mono">'+esc(g.cat)+'</td>'+
         '<td class="num">'+brl(g.valor)+'</td>'+
