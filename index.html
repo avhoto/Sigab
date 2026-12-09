@@ -19143,8 +19143,7 @@ function chaveItem(nome){
     .replace(/[^a-z0-9]+/g,' ').trim();
 }
 function itemNovoNoPaiol(nome){
-  const k=chaveItem(nome);
-  return !PAI.itens.some(i=>chaveItem(i.nome)===k);
+  return !itemDoPaiolPor(nome);            /* respeita os apelidos (nome da nota → gênero padronizado) */
 }
 /* grava nos três destinos: gasto lançado, paiol reabastecido, histórico de preços */
 async function lancarNota(id){
@@ -19167,8 +19166,7 @@ async function lancarNota(id){
   /* 2 · paiol */
   let criados=0,somados=0;
   itens.forEach(i=>{
-    const k=chaveItem(i.nome);
-    const ex=PAI.itens.find(v=>chaveItem(v.nome)===k);
+    const ex=itemDoPaiolPor(i.nome);       /* o nome da nota cai no gênero padronizado pelo apelido */
     if(ex){
       if(ex.un===i.un)ex.qtd=q2((+ex.qtd||0)+i.qtd);      /* mesma unidade: soma direto */
       else ex.obsUn='chegou '+i.qtd+' '+i.un+' em '+brDate(data);
@@ -22804,6 +22802,12 @@ function assinaturaItem(nome){
 }
 /* três níveis: certeza junta sozinho, dúvida pergunta, o resto ignora */
 function nivelCasamento(a,b){
+  /* gênero padronizado: só é o mesmo item se for o mesmo gênero E a mesma apresentação
+     ("Café · 250 g" e "Café · sachê 40 g" são itens diferentes do mesmo gênero) */
+  if(a.genero||b.genero){
+    if(a.genero&&b.genero)return a.genero===b.genero&&(a.apres||'')===(b.apres||'')?'certo':'nao';
+    return 'nao';                      /* um padronizado e outro não: quem decide é o ADMIN, pelo "juntar" */
+  }
   if(a.ean&&b.ean&&a.ean===b.ean)return 'certo';
   const sa=assinaturaItem(a.nome), sb=assinaturaItem(b.nome);
   if(sa&&sa===sb&&(a.cat||'')===(b.cat||''))return 'certo';
