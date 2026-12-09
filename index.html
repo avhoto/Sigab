@@ -21225,10 +21225,17 @@ function lqcGeraPdf(){
   const diasA=dias.filter(d=>sel.some(x=>x.folha==='A'&&x.data===d));
   if(tipo==='livro'){pagina();lqcPdfCapa(D,meses);}
   meses.forEach(ym=>{
-    if(tipo!=='B')diasA.filter(d=>lqcYm(d)===ym).forEach(d=>{pagina();lqcPdfFolhaA(D,d,sel.filter(x=>x.folha==='A'&&x.data===d));});
+    if(tipo!=='B'){
+      const dA=diasA.filter(d=>lqcYm(d)===ym);
+      /* cada dia traz a sua Folha A e, logo depois, a sua folha de assinaturas (tudo no mesmo PDF) */
+      dA.forEach(d=>{pagina();
+        const rd=sel.filter(x=>x.folha==='A'&&x.data===d);
+        lqcPdfFolhaA(D,d,rd);
+        lqcPdfAssinaturas(D,'A',d,rd.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).slice(0,7));});
+    }
     if(tipo!=='A'){
       const ocs=sel.filter(x=>x.folha==='B'&&lqcYm(x.data)===ym).sort((a,b)=>(a.data+a.quarto).localeCompare(b.data+b.quarto)||a.id-b.id);
-      if(ocs.length||tipo==='livro'){pagina();lqcPdfFolhaB(D,ym,ocs);}
+      if(ocs.length||tipo==='livro'){pagina();lqcPdfFolhaB(D,ym,ocs);lqcPdfAssinaturas(D,'B',ym,ocs);}
     }
   });
   if(primeira){toast('Nada para exportar nesses dias.',true);return;}
@@ -21328,31 +21335,72 @@ function lqcPdfFolhaA(D,dia,linhas){
   }
   D.txt('Assinaturas eletrônicas (gov.br) na folha seguinte.',14,y+5,{size:8,font:'F3'});
   lqcPdfRodapeImediato(D);
-  lqcPdfFolhaAAssin(D,dia,linhas);
 }
-/* Folha A, página das assinaturas: a mesma tabela Serviço / Assinatura / Nome legível, só com os quartos
-   do dia e cada linha alta o bastante para o carimbo do gov.br (mesmo espaço da Folha B). A coluna
-   Assinatura fica em branco, sem marcação: o militar põe ali o carimbo pelo assinador. */
-function lqcPdfFolhaAAssin(D,dia,linhas){
-  if(!linhas.length)return;
-  D.novaPagina();
-  D.txt('FOLHA A',105,16,{size:15,font:'F2',align:'center'});
-  D.txt('ASSINATURAS',105,23,{size:11,font:'F2',align:'center'});
-  lqcPdfCampo(D,'NAVIO:',14,34,30,100,LQC_NAVIO);
-  D.txt('DATA',104,34,{size:9,font:'F2'});
-  D.linha(114,34.8,196,34.8); D.txt(lqcDataExt(dia),155,33.7,{size:9.5,align:'center'});
-  const H=22, cs=[[14,36,'SERVIÇO'],[50,72,'ASSINATURA'],[122,74,'NOME LEGÍVEL']];
-  let y=44;
-  cs.forEach(([x,w,t])=>{D.caixa(x,y,w,6);D.txt(t,x+w/2,y+4.3,{size:8.5,font:'F2',align:'center'});});
-  y+=6;
-  linhas.forEach(l=>{
+/* Folha de assinaturas. A assinatura gov.br vale para o arquivo inteiro, então cada militar assina UMA vez
+   só: um bloco por militar, com todos os quartos (e dias) dele reunidos e um único espaço para o carimbo.
+   Os blocos seguem a antiguidade do SIGAB (posição na lista da tripulação); quem já saiu do navio vem
+   depois, pelo nome. Cada um assina o arquivo já assinado pelo anterior.
+   · Folha A: uma por DIA (ref = AAAA-MM-DD). Colunas Serviço | Assinatura | Nome legível; o Serviço do
+     militar lista os quartos dele naquele dia.
+   · Folha B: uma por MÊS (ref = AAAA-MM). Colunas Dias e quartos | Assinatura | Nome legível; o
+     militar reúne todos os lançamentos do mês, um dia por linha. */
+function lqcPdfAssinaturas(D,folha,ref,regs){
+  if(!regs.length)return;
+  const ehA=folha==='A';
+  const por={};
+  regs.slice().sort((a,b)=>(a.data+lqcPadQ(a.quarto)).localeCompare(b.data+lqcPadQ(b.quarto))).forEach(r=>{
+    const k=r.resp_id||('nome:'+(r.resp||''));
+    const g=por[k]||(por[k]={id:r.resp_id||'',resp:r.resp||'',dias:{}});
+    if(r.resp)g.resp=r.resp;
+    const ds=g.dias[r.data]||(g.dias[r.data]=[]);
+    if(ds.indexOf(r.quarto)<0)ds.push(r.quarto);
+  });
+  const blocos=Object.values(por).sort((a,b)=>(a.id?ordemAtual(a.id):950)-(b.id?ordemAtual(b.id):950)||a.resp.localeCompare(b.resp));
+  const cs=ehA?[[14,36,'SERVIÇO'],[50,72,'ASSINATURA'],[122,74,'NOME LEGÍVEL']]
+              :[[14,46,'DIAS E QUARTOS'],[60,62,'ASSINATURA'],[122,74,'NOME LEGÍVEL']];
+  const fim=272, lh=4.2, H_MIN=22;
+  let y;
+  const cabecalho=()=>{
+    D.txt('FOLHA '+folha,105,16,{size:15,font:'F2',align:'center'});
+    D.txt('ASSINATURAS',105,23,{size:11,font:'F2',align:'center'});
+    lqcPdfCampo(D,'NAVIO:',14,34,30,100,LQC_NAVIO);
+    if(ehA){D.txt('DATA',104,34,{size:9,font:'F2'});
+      D.linha(114,34.8,196,34.8); D.txt(lqcDataExt(ref),155,33.7,{size:9.5,align:'center'});}
+    else{D.txt('MÊS',104,34,{size:9,font:'F2'});
+      D.linha(114,34.8,196,34.8); D.txt(LQC_MESES[+ref.slice(5,7)-1]+' de '+ref.slice(0,4),155,33.7,{size:9.5,align:'center'});}
+    y=44;
+    cs.forEach(([x,w,t])=>{D.caixa(x,y,w,6);D.txt(t,x+w/2,y+4.3,{size:8.5,font:'F2',align:'center'});});
+    y+=6;
+    lqcPdfRodapeImediato(D);
+  };
+  D.novaPagina(); cabecalho();
+  blocos.forEach(b=>{
+    let lD=[];
+    if(ehA){
+      const qs=Object.values(b.dias)[0].slice().sort(lqcOrdQ).join(', ');
+      lD=quebra(qs,9.5,cs[0][1]-4);
+    }else{
+      Object.keys(b.dias).sort().forEach(d=>{
+        const qs=b.dias[d].slice().sort(lqcOrdQ);
+        quebra(d.slice(8)+'/'+d.slice(5,7)+' — '+qs.join(', '),8.5,cs[0][1]-4).forEach(x=>lD.push(x));
+      });
+    }
+    const H=Math.max(H_MIN,6+lD.length*lh);
+    if(y+H>fim){D.novaPagina();cabecalho();}
     cs.forEach(([x,w])=>D.caixa(x,y,w,H));
-    D.txt(l.quarto,14+18,y+H/2+1.3,{size:9.5,align:'center'});
-    D.txt(l.resp||'',159,y+H/2+1.3,{size:9.5,align:'center'});
+    if(ehA){
+      lD.forEach((t,k)=>D.txt(t,cs[0][0]+cs[0][1]/2,y+H/2+1.3-(lD.length-1)*2.1+k*4.2,{size:9.5,align:'center'}));
+      D.txt(b.resp,cs[2][0]+cs[2][1]/2,y+H/2+1.3,{size:9.5,align:'center'});
+    }else{
+      lD.forEach((t,k)=>D.txt(t,cs[0][0]+cs[0][1]/2,y+H/2+1.3-(lD.length-1)*lh/2+k*lh,{size:8.5,align:'center'}));   /* centralizado, como o Serviço da Folha A */
+      D.txt(b.resp,cs[2][0]+cs[2][1]/2,y+H/2+1.3,{size:9.5,align:'center'});   /* igual à Folha A */
+    }
     y+=H;
   });
-  lqcPdfRodapeImediato(D);
+  D.txt('Cada militar assina uma única vez'+(ehA?', pelos quartos listados ao lado do seu nome.':', pelo conjunto dos quartos e dias listados ao lado do seu nome.'),14,y+5,{size:8,font:'F3'});
 }
+/* ordenação de quartos para a chave de data+quarto (00-04 antes de 04-08…) */
+function lqcPadQ(q){return String(q||'').padStart(5,'0');}
 function lqcPdfFolhaB(D,ym,ocs){
   const [ano,mes]=ym.split('-');
   const xs=[14,26,47,170,196];   /* Dia | Quarto | Ocorrências | Rubrica */
@@ -21376,10 +21424,9 @@ function lqcPdfFolhaB(D,ym,ocs){
   const yIni=topoTab+hCab+5;
   let y=yIni;
   const larg=xs[3]-xs[2]-4;
-  /* Abaixo do nome de cada lançamento fica um espaço em branco, do mesmo tamanho sempre, para o carimbo
-     da assinatura gov.br (o selo do assinador tem uns 15 mm de altura). Não se desenha nada nele.
-     O lançamento vai inteiro para a página: texto + nome + espaço do carimbo nunca se partem. */
-  const CARIMBO=22;
+  /* As assinaturas gov.br vão na folha de assinaturas do mês (lqcPdfAssinaturas), uma por militar;
+     aqui os lançamentos seguem corridos. O lançamento vai inteiro para a página: texto e nome não se partem. */
+  const RESPIRO=9.5;                                       /* uma linha em branco entre o nome de quem lançou e a ocorrência seguinte */
   ocs.forEach(o=>{
     /* texto justificado: toda linha enche a coluna, menos a última de cada parágrafo */
     const linhas=[], ultima=[];
@@ -21387,14 +21434,14 @@ function lqcPdfFolhaB(D,ym,ocs){
       const q=quebra(par,sz,larg); q.forEach((ln,k)=>{linhas.push(ln);ultima.push(k===q.length-1);});
     });
     if(!linhas.length){linhas.push('');ultima.push(true);}
-    const precisa=linhas.length*lh+CARIMBO+4;
+    const precisa=linhas.length*lh+RESPIRO;
     if(y>yIni&&y+precisa>fimTab-2){D.novaPagina();cabecalho();y=yIni;}
     D.txt(String(+o.data.slice(8)),(xs[0]+xs[1])/2,y,{size:sz,align:'center'});
     D.txt(o.quarto,(xs[1]+xs[2])/2,y,{size:sz,align:'center'});
     linhas.forEach((ln,k)=>D.txt(ln,xs[2]+2,y+k*lh,{size:sz,justifica:ultima[k]?0:larg}));
     y+=linhas.length*lh;
     D.txt(o.resp||'',xs[3]-2,y,{size:8.5,font:'F3',align:'right'});
-    y+=CARIMBO+4;                                           /* o espaço do carimbo, e o respiro até o próximo */
+    y+=RESPIRO;                                             /* respiro até o próximo lançamento */
   });
 }
 function lqcPdfCapa(D,meses){
