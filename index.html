@@ -1347,6 +1347,16 @@ select.g-in{appearance:auto}
 .acTopo b{font-family:var(--display);letter-spacing:.06em;font-size:15px}
 .acTopo small{font:11px var(--mono);color:var(--muted)}
 .acTag{font:10px var(--mono);letter-spacing:.1em;padding:2px 6px;border-radius:5px;background:#F1ECDD;color:var(--dest);margin-left:6px}
+.nfAssoc{display:flex;gap:6px;align-items:center;margin-top:4px}
+.nfAssoc input{flex:1 1 140px;min-width:0;padding:4px 7px;font-size:12px}
+.nfAssoc select{flex:0 1 130px;padding:4px 6px;font-size:12px}
+.nfTag{font:600 9.5px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:8px;background:#EFE8D6;color:var(--muted);white-space:nowrap}
+.nfTag.certo{background:#E1ECD9;color:var(--bordo)}.nfTag.sugestao{background:#FBEFC8;color:#8A6408}.nfTag.novo{background:#F6E2D1;color:var(--terra)}
+.valeResp{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px}
+.valeResp small{color:var(--muted)}
+.valeL{display:grid;grid-template-columns:130px 90px minmax(0,1fr) 110px auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:13px}
+.valeL small{display:block;color:var(--muted);font-size:11.5px}
+@media (max-width:760px){.valeL{grid-template-columns:1fr 1fr}}
 .acNovo{display:inline-block;font:600 9.5px var(--display);letter-spacing:.1em;text-transform:uppercase;background:#F6E2D1;color:var(--terra);border-radius:8px;padding:1px 7px;margin-left:4px}
 .acPerms{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;font-size:12.5px}
 .acPerms label{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
@@ -3027,6 +3037,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     <div class="subtabs" id="subPaiol">
       <button data-sub="controle" aria-selected="true">Controle de Paiol</button>
       <button data-sub="balanco" aria-selected="false">Balan&ccedil;o de Paiol</button>
+      <button data-sub="vales" aria-selected="false">Vales</button>
     </div>
 
     <div id="paiol-controle">
@@ -3069,6 +3080,67 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <div style="flex:1 1 auto" id="pSelInfo" class="hint" style="margin:0"></div>
       </div>
       <div class="scroller" id="listPaiol"></div></div>
+    </div>
+
+    <div id="paiol-vales" class="hidden">
+      <div class="card reveal">
+        <h2>Vales <span class="n" id="nVales">00</span></h2>
+        <p class="hint" style="margin:0 0 12px">Sa&iacute;da: o que o fiel de municiamento tira do paiol para as refei&ccedil;&otilde;es do dia (d&aacute; baixa na hora). Retorno: o que sobrou e volta ao paiol. Tudo pelo nome padronizado do g&ecirc;nero e pela apresenta&ccedil;&atilde;o. Quem lan&ccedil;a &eacute; definido em Municiamento &rarr; Configura&ccedil;&otilde;es.</p>
+        <div id="valeAviso"></div>
+        <div class="subtabs" id="valeAbas" style="margin-top:0">
+          <button type="button" data-vaba="saida" aria-selected="true">Vale de sa&iacute;da</button>
+          <button type="button" data-vaba="retorno" aria-selected="false">Vale de retorno</button>
+          <button type="button" data-vaba="exportar" aria-selected="false">Exportar vale</button>
+        </div>
+
+        <div id="vale-saida">
+          <div class="row" style="align-items:flex-end">
+            <div style="flex:0 1 160px"><label>Vale n&ordm;</label><input type="text" id="vsNum" disabled></div>
+            <div style="flex:0 1 170px"><label>Data</label><input type="hidden" id="vsData"><input type="text" id="vsDataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+            <div style="flex:2 1 300px"><label>Refei&ccedil;&otilde;es</label><div class="chips" id="vsRef"></div></div>
+            <div style="flex:1 1 230px"><label>Respons&aacute;vel</label><div class="valeResp" id="valeResp"></div></div>
+          </div>
+          <p class="hint" style="margin:8px 0 0" id="vsCom"></p>
+          <h3 class="lqcSub" style="margin-top:14px">Itens do vale</h3>
+          <datalist id="vsGeneros"></datalist>
+          <div class="scroller"><table><thead><tr><th style="width:34%">G&ecirc;nero</th><th style="width:24%">Apresenta&ccedil;&atilde;o</th><th class="num" style="width:12%">Quantidade</th><th class="num">Saldo no paiol</th><th class="num">Valor</th><th></th></tr></thead><tbody id="vsLinhas"></tbody></table></div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">
+            <div style="flex:0 1 auto"><button type="button" class="btn ghost" id="vsAdd">+ Incluir item</button></div>
+            <div style="flex:0 1 auto">Valor estimado: <b class="mono" id="vsTot">R$ 0,00</b></div>
+            <div style="flex:0 1 auto"><button type="button" class="btn" id="vsLanca">Lan&ccedil;ar vale (baixa no paiol)</button></div>
+          </div>
+          <h3 class="lqcSub" style="margin-top:18px">Vales de sa&iacute;da recentes</h3>
+          <div id="vsLista"></div>
+        </div>
+
+        <div id="vale-retorno" class="hidden">
+          <div class="row" style="align-items:flex-end">
+            <div style="flex:2 1 320px"><label>Vale de sa&iacute;da de origem</label><select id="vrOrigem"></select></div>
+            <div style="flex:0 1 170px"><label>Data do retorno</label><input type="hidden" id="vrData"><input type="text" id="vrDataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>
+            <div style="flex:1 1 230px"><label>Respons&aacute;vel</label><div class="valeResp" id="valeRespR"></div></div>
+          </div>
+          <h3 class="lqcSub" style="margin-top:14px">O que volta ao paiol</h3>
+          <div class="scroller"><table><thead><tr><th>G&ecirc;nero</th><th>Apresenta&ccedil;&atilde;o</th><th class="num">Saiu</th><th class="num">J&aacute; voltou</th><th class="num" style="width:16%">Volta agora</th></tr></thead><tbody id="vrLinhas"></tbody></table></div>
+          <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">
+            <span class="hint" style="margin:0">S&oacute; volta o que saiu naquele vale, no m&aacute;ximo o que ainda n&atilde;o voltou.</span>
+            <button type="button" class="btn" id="vrLanca">Lan&ccedil;ar retorno (volta ao paiol)</button>
+          </div>
+          <h3 class="lqcSub" style="margin-top:18px">Retornos lan&ccedil;ados</h3>
+          <div id="vrLista"></div>
+        </div>
+
+        <div id="vale-exportar" class="hidden">
+          <div class="row" style="align-items:flex-end">
+            <div style="flex:2 1 300px"><label>Vale</label><select id="veVale"></select></div>
+            <div style="flex:0 1 auto"><button type="button" class="btn" id="veGera">Gerar PDF</button></div>
+          </div>
+          <div class="row" style="align-items:flex-end;margin-top:12px">
+            <div style="flex:0 1 200px"><label>M&ecirc;s</label><input type="hidden" id="veMes"><input type="text" id="veMesBr" class="datebr" placeholder="MM/AAAA" readonly></div>
+            <div style="flex:0 1 auto"><button type="button" class="btn ghost" id="veMesGera">PDF do m&ecirc;s (todos os vales de sa&iacute;da)</button></div>
+          </div>
+          <p class="hint" style="margin:10px 0 0">O PDF sai com o retorno de cada vale, se houver, e as assinaturas do Imediato e do fiel de municiamento, com espa&ccedil;o para o carimbo do gov.br.</p>
+        </div>
+      </div>
     </div>
 
     <div id="paiol-balanco" class="hidden">
@@ -3234,6 +3306,15 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
   </div>
 
   <div id="sub-munconfig" class="hidden">
+    <div class="card reveal">
+      <h2>Vales do paiol</h2>
+      <p class="hint" style="margin:0 0 12px">Os dois nomes v&ecirc;m da Tripula&ccedil;&atilde;o (os mesmos j&aacute; usados no card&aacute;pio e nas papeletas). O <b>fiel de municiamento</b> &eacute; o respons&aacute;vel pelos vales: s&oacute; ele (e o ADMIN) lan&ccedil;a. No documento assinam o Imediato e o fiel.</p>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1 1 260px"><label>Fiel de municiamento (respons&aacute;vel pelos vales)</label><select id="mvFiel"></select></div>
+        <div style="flex:1 1 260px"><label>Imediato (assina o vale)</label><select id="mvAut"></select></div>
+        <div style="flex:0 1 auto"><button type="button" class="btn" id="mvSalvar">Salvar</button></div>
+      </div>
+    </div>
     <div class="card reveal" style="border-left:3px solid var(--brass)">
       <h2>Comiss&atilde;o em curso</h2>
       <p class="hint" style="margin:0 0 12px">Cada gasto entra sozinho na comiss&atilde;o que estava em curso <b>na data dele</b>. Data fora de qualquer comiss&atilde;o vira <b>gasto fora de comiss&atilde;o</b>: desconta do fundo do navio. A comiss&atilde;o escolhida aqui &eacute; s&oacute; a que o Painel mostra.</p>
@@ -4979,12 +5060,12 @@ function milOptions(){
   const oficiais=grupo('tripulacao').concat(grupo('destacado')).filter(x=>OFICIAIS_POSTO.indexOf(postoBase(x.posto))>=0);
   const listaOficiais='<option value="">— selecione —</option>'+oficiais.map(opt).join('');
   ['#fMil','#pfMil','#isMil','#blResp','#trSolic','#trMilAnt','#trMilPos','#trDetal',
-    '#cDetalId','#cFielId','#ckFiel'].forEach(s=>{
+    '#cDetalId','#cFielId','#ckFiel','#mvFiel'].forEach(s=>{
     const el=$(s), v=el.value;
     el.innerHTML=lista;
     if(v)el.value=v;
   });
-  ['#pfAut','#trAut','#cAutId','#ckAut'].forEach(s=>{
+  ['#pfAut','#trAut','#cAutId','#ckAut','#mvAut'].forEach(s=>{
     const el=$(s), v=el.value;
     el.innerHTML=listaOficiais;
     if(v)el.value=v;
@@ -4998,6 +5079,8 @@ function milOptions(){
   if(CFG&&CFG.fielId&&$('#cFielId')&&!$('#cFielId').value)$('#cFielId').value=CFG.fielId;
   if(CFG&&CFG.fielId&&$('#ckFiel')&&!$('#ckFiel').value)$('#ckFiel').value=CFG.fielId;
   if(CFG&&CFG.autId&&$('#ckAut')&&!$('#ckAut').value)$('#ckAut').value=CFG.autId;
+  if(CFG&&CFG.fielId&&$('#mvFiel')&&!$('#mvFiel').value)$('#mvFiel').value=CFG.fielId;
+  if(CFG&&CFG.autId&&$('#mvAut')&&!$('#mvAut').value)$('#mvAut').value=CFG.autId;
   /* posto por extenso sempre reflete quem está selecionado — nunca digitado à parte */
   const pfa=milPorId($('#pfAut').value);$('#pfAutPosto').value=pfa?extenso(pfa.posto):'';
 }
@@ -19063,6 +19146,15 @@ async function processaNotas(arqs){
   }
   nfStatus('');
 }
+function nfAssocHtml(d,i,k){
+  if(!i.nome||!i.nome.trim())return '';
+  if(!i.gen){const s=sugerePadrao(i);i.gen=s.gen;i.apr=s.apr;i.estado=s.estado;}
+  const aps=[...new Set(apresentacoesDe(i.gen).concat([i.apr]).filter(Boolean))];
+  const rot={certo:'padronizado',sugestao:'sugestão: confira',novo:'gênero novo'}[i.estado]||'';
+  return '<div class="nfAssoc"><span class="nfTag '+(i.estado||'')+'">'+rot+'</span>'+
+    '<input type="text" list="nfGeneros" data-i="'+d.id+'|'+k+'|gen" value="'+esc(i.gen)+'" aria-label="Gênero padronizado">'+
+    '<select data-i="'+d.id+'|'+k+'|apr" aria-label="Apresentação">'+aps.map(a=>'<option'+(a===i.apr?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></div>';
+}
 function renderNotasLidas(){
   const host=$('#nfResultado');if(!host)return;
   if(!NF_LIDAS.length){host.innerHTML='';return;}
@@ -19076,14 +19168,15 @@ function renderNotasLidas(){
     }
     const linhas=d.itens.map((i,k)=>
       '<tr>'+
-      '<td><input type="text" data-i="'+d.id+'|'+k+'|nome" value="'+esc(i.nome)+'"></td>'+
+      '<td><input type="text" data-i="'+d.id+'|'+k+'|nome" value="'+esc(i.nome)+'">'+nfAssocHtml(d,i,k)+'</td>'+
       '<td><select data-i="'+d.id+'|'+k+'|cat">'+CATS_PAIOL.map(c=>'<option'+(c===i.cat?' selected':'')+'>'+c+'</option>').join('')+'</select></td>'+
       '<td class="num"><input type="text" data-i="'+d.id+'|'+k+'|qtd" value="'+esc(String(i.qtd).replace('.',','))+'" style="text-align:right"></td>'+
       '<td><select data-i="'+d.id+'|'+k+'|un">'+UNS_PAIOL.map(u=>'<option'+(u===i.un?' selected':'')+'>'+u+'</option>').join('')+'</select></td>'+
       '<td class="num"><input type="text" data-i="'+d.id+'|'+k+'|valorUnit" value="'+esc(i.valorUnit.toFixed(2).replace('.',','))+'" style="text-align:right"></td>'+
-      '<td class="num">'+brl(i.valorTotal)+(itemNovoNoPaiol(i.nome)?'<br><span class="nfnovo">novo</span>':'')+'</td>'+
+      '<td class="num">'+brl(i.valorTotal)+'</td>'+
       '<td><button class="mini del" data-nfitemdel="'+d.id+'|'+k+'">✕</button></td></tr>').join('');
-    return '<div class="nfcard" data-nf="'+d.id+'">'+
+    return '<datalist id="nfGeneros">'+[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].sort().map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+      '<div class="nfcard" data-nf="'+d.id+'">'+
       '<div class="nfhead"><span class="nfvia'+(d.via==='leitura inteligente'?' ia':'')+'">'+esc(d.via)+'</span>'+
       '<span class="nffile">'+esc(d.arquivo)+'</span></div>'+
       '<div class="row">'+
@@ -19121,7 +19214,8 @@ function renderNotasLidas(){
     const it=d.itens[+k];if(!it)return;
     if(campo==='qtd'||campo==='valorUnit'){it[campo]=numBR(el.value);it.valorTotal=it.qtd*it.valorUnit;}
     else it[campo]=el.value;
-    if(campo==='nome')it.cat=it.cat||classificaItem(el.value);
+    if(campo==='nome'){it.cat=it.cat||classificaItem(el.value);it.gen=null;}
+    if(campo==='gen'){it.estado=PAI.itens.some(x=>x.genero===el.value)?'sugestao':'novo';const a=apresentacoesDe(el.value);it.apr=a[0]||it.apr;}
     renderNotasLidas();
   });
   $$('#nfResultado [data-nfitemdel]').forEach(b=>b.onclick=()=>{
@@ -19166,7 +19260,7 @@ async function lancarNota(id){
   /* 2 · paiol */
   let criados=0,somados=0;
   itens.forEach(i=>{
-    const ex=itemDoPaiolPor(i.nome);       /* o nome da nota cai no gênero padronizado pelo apelido */
+    const ex=i.gen?itemPadronizado(i):itemDoPaiolPor(i.nome);     /* gênero escolhido na tela, ou o apelido do nome da nota */
     if(ex){
       if(ex.un===i.un)ex.qtd=q2((+ex.qtd||0)+i.qtd);      /* mesma unidade: soma direto */
       else ex.obsUn='chegou '+i.qtd+' '+i.un+' em '+brDate(data);
@@ -22605,7 +22699,7 @@ function renderPlanejamento(){
 
 /* ===== municiamento ===== */
 function renderMunic(){
-  if(SUB==='paiol'){ ligaBalanco(); if(SUB_PAIOL==='balanco')renderBalanco(); else renderPaiol(); }
+  if(SUB==='paiol'){ ligaBalanco(); if(SUB_PAIOL==='balanco')renderBalanco(); else if(SUB_PAIOL==='vales')renderVales(); else renderPaiol(); }
   if(SUB==='cardapio')renderCardapio();
   if(SUB==='planejamento')renderPlanejamento();
   if(SUB==='gastos'){ligaDropNota();renderComissaoGastos();renderNotasLidas();renderGastos();}
@@ -22954,6 +23048,61 @@ function abrirJuntar(g){
     host.innerHTML=''; renderPaiol();
     toast(ok?('Juntado em "'+p.nome+'" · '+outros.length+' apelido(s) guardado(s).'):'Não foi possível gravar.',!ok);
   };
+}
+/* ── NOTA FISCAL → GÊNERO PADRONIZADO ─────────────────────────────────────────────────────────────
+   A leitura transcreve o que está na nota ("CAFE MAR TR SACHE 40G"); aqui cada linha é associada a um
+   gênero do paiol ("Café") e a uma apresentação ("sachê 40 g"). Ordem:
+     1. o nome já é conhecido (apelido ou nome do item): é aquele item (certeza);
+     2. a primeira palavra do nome (sem abreviatura) é a de algum gênero: sugere o gênero e escolhe a
+        apresentação pela medida escrita no nome (sugestão);
+     3. nada parecido: propõe um nome padronizado novo (limpa marca, medida e embalagem) e a apresentação.
+   Quem lança confere e corrige na tela; o nome da nota vira apelido do item escolhido. */
+function medidaDoNome(nome){
+  const t=String(nome||'').toLowerCase().replace(/,/g,'.');
+  const m=t.match(/(\d+(?:\.\d+)?)\s*(kg|k|gr|g|ml|lt|l)\b/);
+  if(!m)return '';
+  let q=m[1], u={k:'kg',gr:'g',lt:'L',l:'L'}[m[2]]||m[2];
+  if(u==='kg'&&parseFloat(q)<1){q=String(Math.round(parseFloat(q)*1000));u='g';}
+  if(q.indexOf('.')>=0)q=q.replace(/0+$/,'').replace(/\.$/,'');
+  return q.replace('.',',')+' '+u;
+}
+const primeiraPalavra=t=>{const w=normMerc(t).split(' ').filter(x=>x&&!/^\d/.test(x))[0]||'';return w.length>3?w.replace(/s$/,''):w;};
+function nomePadraoNovo(nome){
+  const limpo=semMedida(nome).split(' ').filter(t=>t&&!EMBALAGEM.has(t)&&!/^\d+$/.test(t)).slice(0,3).join(' ');
+  return limpo?limpo.charAt(0).toUpperCase()+limpo.slice(1):String(nome||'').trim();
+}
+function apresentacoesDe(gen){return PAI.itens.filter(i=>i.genero===gen).map(i=>i.apres).filter(Boolean);}
+function sugerePadrao(i){
+  const ex=itemDoPaiolPor(i.nome);
+  if(ex&&ex.genero)return {gen:ex.genero,apr:ex.apres,estado:'certo'};
+  const pp=primeiraPalavra(i.nome), med=medidaDoNome(i.nome);
+  const gens=[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].filter(g=>primeiraPalavra(g)===pp&&pp);
+  if(gens.length){
+    const toks=new Set(normMerc(i.nome).split(' '));
+    const cand=gens.map(g=>({g,n:normMerc(g).split(' ').filter(t=>toks.has(t)).length-1})).sort((a,b)=>b.n-a.n)[0];
+    /* vários gêneros com a mesma primeira palavra (Feijão preto, Feijão branco…) e nenhum casa com o resto do nome: é um gênero novo */
+    if(gens.length>1&&cand.n<=0)return {gen:nomePadraoNovo(i.nome),apr:i.un==='kg'?'a granel (kg)':(med||'unidade'),estado:'novo'};
+    const g=cand.g, aps=apresentacoesDe(g);
+    let apr=aps.find(a=>med&&normMerc(a)===normMerc(med));
+    if(!apr&&i.un==='kg'&&aps.includes('a granel (kg)'))apr='a granel (kg)';
+    if(!apr&&/sache/i.test(i.nome))apr=aps.find(a=>/sach/i.test(a));
+    if(!apr&&med)apr=med;            /* medida que o paiol ainda não tem: vira apresentação nova do mesmo gênero */
+    return {gen:g,apr:apr||(aps.includes('unidade')?'unidade':aps[0]||'unidade'),estado:'sugestao'};
+  }
+  return {gen:nomePadraoNovo(i.nome),apr:i.un==='kg'?'a granel (kg)':(med||'unidade'),estado:'novo'};
+}
+/* o item do paiol para (gênero, apresentação): o existente, ou um novo já padronizado */
+function itemPadronizado(i,data){
+  let it=PAI.itens.find(x=>x.genero===i.gen&&x.apres===i.apr);
+  if(!it){
+    const irmao=PAI.itens.find(x=>x.genero===i.gen);
+    it={id:uid(),genero:i.gen,apres:i.apr,grupo:irmao?irmao.grupo:'Mercearia',
+      nome:i.gen+(i.apr==='a granel (kg)'||i.apr==='unidade'?'':' · '+i.apr),cat:(irmao&&irmao.cat)||i.cat||'Outros',
+      un:i.apr==='a granel (kg)'?'kg':(i.un||'un'),qtd:0,min:0,preco:0,val:'',ts:Date.now()};
+    PAI.itens.push(it);
+  }
+  PAI.apelidos=PAI.apelidos||{}; PAI.apelidos[chaveItem(i.nome)]=it.id;
+  return it;
 }
 /* usado na entrada de notas: respeita os apelidos já decididos */
 function itemDoPaiolPor(nome){
@@ -23418,9 +23567,256 @@ document.addEventListener('change',e=>{
 $$('#subPaiol button').forEach(b=>b.onclick=()=>{
   SUB_PAIOL=b.dataset.sub;
   $$('#subPaiol button').forEach(o=>o.setAttribute('aria-selected',o===b));
-  ['controle','balanco'].forEach(x=>$('#paiol-'+x).classList.toggle('hidden',x!==SUB_PAIOL));
-  if(SUB_PAIOL==='balanco')renderBalanco(); else renderPaiol();
+  ['controle','balanco','vales'].forEach(x=>$('#paiol-'+x).classList.toggle('hidden',x!==SUB_PAIOL));
+  if(SUB_PAIOL==='balanco')renderBalanco(); else if(SUB_PAIOL==='vales')renderVales(); else renderPaiol();
 });
+
+/* ═══════════ VALES DO PAIOL ═══════════
+   O fiel de municiamento (Configurações do Municiamento, CFG.fielId) lança:
+     · Vale de saída: o que sai do paiol para as refeições do dia — dá baixa na hora;
+     · Vale de retorno: o que volta ao paiol de um vale de saída (no máximo o que saiu e ainda não voltou).
+   Tudo pelo gênero padronizado e pela apresentação (cada apresentação é um item do paiol).
+   Ficam em PAI.vales (a chave paiol), junto do estoque que eles movem: a baixa e o vale gravam juntos.
+   {id, tipo:'saida'|'retorno', num:'VS-0001/2026', data, ref:[refeições], origem (no retorno),
+    itens:[{item, genero, apres, un, q, preco}], fiel:{id,nome}, por, ts} */
+const VALE_REF=['Café da manhã','Almoço','Jantar','Ceia'];
+let VL={aba:'saida',linhas:[],ref:['Almoço'],data:''};
+const valeUn=it=>it&&it.apres==='a granel (kg)'?'kg':(it&&it.un)||'un';
+const valeGenero=it=>it.genero||it.nome;
+const valeApres=it=>it.genero?it.apres:'(sem padronização)';
+function vales(){PAI.vales=PAI.vales||[];return PAI.vales;}
+/* só o fiel de municiamento (ou o ADMIN), com permissão de gravar o paiol */
+function podeLancarVale(){
+  if(MODO!=='conta'||!PERFIL||PERFIL.status!=='aprovado')return false;
+  if(!podeGravar('paiol'))return false;
+  return !!PERFIL.admin||(!!CFG.fielId&&!!PERFIL.militar&&PERFIL.militar.id===CFG.fielId);
+}
+function valeProxNum(tipo,data){
+  const ano=String(data||hoje()).slice(0,4), pre=(tipo==='retorno'?'VR':'VS');
+  const n=vales().filter(v=>v.tipo===tipo&&String(v.num||'').endsWith('/'+ano)).map(v=>+String(v.num).slice(3,7)||0);
+  return pre+'-'+String((n.length?Math.max.apply(null,n):0)+1).padStart(4,'0')+'/'+ano;
+}
+/* quanto de cada item de um vale de saída já voltou */
+function valeJaVoltou(saida,itemId){
+  return q2(vales().filter(v=>v.tipo==='retorno'&&v.origem===saida.id)
+    .reduce((a,v)=>a+v.itens.filter(x=>x.item===itemId).reduce((s,x)=>s+(+x.q||0),0),0));
+}
+const valeValor=v=>q2(v.itens.reduce((a,x)=>a+(+x.q||0)*(+x.preco||0),0));
+const generosPaiol=()=>[...new Set(PAI.itens.map(valeGenero))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const itensDoGenero=g=>PAI.itens.filter(i=>valeGenero(i)===g).sort((a,b)=>String(a.apres||'').localeCompare(String(b.apres||''),'pt-BR'));
+function nomeMilCurto(m){return m?((m.posto||'')+' '+(m.nome||'')).trim():'';}
+
+function renderVales(){
+  if(!$('#paiol-vales'))return;
+  const fiel=milPorId(CFG.fielId), pode=podeLancarVale();
+  $$('#valeAbas [data-vaba]').forEach(b=>b.setAttribute('aria-selected',b.dataset.vaba===VL.aba?'true':'false'));
+  ['saida','retorno','exportar'].forEach(k=>$('#vale-'+k).classList.toggle('hidden',k!==VL.aba));
+  $('#nVales').textContent=pad(vales().length);
+  $('#valeResp').innerHTML=fiel?'<b>'+esc(nomeMilCurto(fiel))+'</b><small>fiel de municiamento · Configurações</small>'
+    :'<b style="color:var(--terra)">sem fiel definido</b><small>defina em Municiamento → Configurações</small>';
+  $('#valeRespR').innerHTML=$('#valeResp').innerHTML;
+  $('#valeAviso').innerHTML=pode?'':'<p class="hint" style="margin:0 0 10px;color:var(--terra)">Só o fiel de municiamento ('+
+    esc(fiel?nomeMilCurto(fiel):'não definido')+') ou o ADMIN lança vale. Você pode consultar e exportar.</p>';
+  if(VL.aba==='saida')renderValeSaida(pode);
+  else if(VL.aba==='retorno')renderValeRetorno(pode);
+  else renderValeExportar();
+}
+function renderValeSaida(pode){
+  if(!VL.data)VL.data=hoje();
+  if(!$('#vsData').value)setDataDia('vsData',VL.data);
+  $('#vsNum').value=valeProxNum('saida',$('#vsData').value||hoje());
+  const c=comNaData($('#vsData').value||hoje());
+  $('#vsCom').innerHTML=c?'Comissão pela data: <span class="pill in">'+esc(c.nome||'')+'</span>':'Data fora de comissão.';
+  $('#vsRef').innerHTML=VALE_REF.map(r=>'<button type="button" class="chip" data-vref="'+esc(r)+'" aria-pressed="'+(VL.ref.includes(r))+'">'+esc(r)+'</button>').join('');
+  const gens=generosPaiol();
+  $('#vsGeneros').innerHTML=gens.map(g=>'<option value="'+esc(g)+'">').join('');
+  let tot=0;
+  $('#vsLinhas').innerHTML=VL.linhas.length?VL.linhas.map((l,i)=>{
+    const op=itensDoGenero(l.g||''), it=PAI.itens.find(x=>x.id===l.item)||op[0]||null;
+    if(it&&l.item!==it.id)l.item=it.id;
+    const s=it?+it.qtd||0:0, apos=q2(s-(+l.q||0)), v=it?(+l.q||0)*(+it.preco||0):0; tot+=v;
+    return '<tr><td><input type="text" list="vsGeneros" data-vl="'+i+'" data-k="g" value="'+esc(l.g||'')+'" placeholder="gênero" aria-label="Gênero"></td>'+
+      '<td><select data-vl="'+i+'" data-k="item" aria-label="Apresentação">'+(op.length?op.map(x=>'<option value="'+x.id+'"'+(it&&x.id===it.id?' selected':'')+'>'+esc(valeApres(x))+'</option>').join(''):'<option value="">—</option>')+'</select></td>'+
+      '<td class="num"><input type="text" inputmode="decimal" class="mono" style="text-align:right" data-vl="'+i+'" data-k="q" value="'+(l.q?String(l.q).replace('.',','):'')+'" aria-label="Quantidade"></td>'+
+      '<td class="num mono" style="font-size:12px;color:'+(apos<0?'var(--alert)':'var(--muted)')+'">'+(it?q2(s).toLocaleString('pt-BR')+' '+valeUn(it)+' → '+apos.toLocaleString('pt-BR')+(apos<0?' (falta)':''):'—')+'</td>'+
+      '<td class="num mono">'+(it&&it.preco?brl(v):'—')+'</td>'+
+      '<td><button type="button" class="mini del" data-vldel="'+i+'" aria-label="Tirar">×</button></td></tr>';}).join('')
+    :'<tr><td colspan="6" class="hint" style="margin:0">Nenhum item. Toque em "+ Incluir item".</td></tr>';
+  $('#vsTot').textContent=brl(tot);
+  ['#vsAdd','#vsLanca'].forEach(s=>{$(s).disabled=!pode;});
+  const recentes=vales().filter(v=>v.tipo==='saida').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts)).slice(0,15);
+  $('#vsLista').innerHTML=recentes.length?recentes.map(v=>valeLinhaHtml(v,pode)).join(''):'<p class="hint" style="margin:0">Nenhum vale de saída ainda.</p>';
+}
+function valeLinhaHtml(v,pode){
+  const volta=vales().some(r=>r.tipo==='retorno'&&r.origem===v.id);
+  return '<div class="valeL"><span class="mono"><b>'+esc(v.num)+'</b></span><span class="mono">'+brDate(v.data)+'</span>'+
+    '<span>'+esc((v.ref||[]).join(' · ')||(v.tipo==='retorno'?'Retorno':''))+'<small>'+esc(v.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' ('+x.apres+')':'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(' · '))+'</small></span>'+
+    '<span class="mono">'+brl(valeValor(v))+'</span>'+
+    '<span>'+(v.tipo==='retorno'?'<span class="pill out">voltou ao paiol</span>':volta?'<span class="pill out">com retorno</span>':'<span class="pill in">baixado</span>')+
+    (pode&&PERFIL&&PERFIL.admin&&!(v.tipo==='saida'&&volta)?' <button type="button" class="mini del" data-vcancela="'+v.id+'" title="Desfaz o vale e o estoque volta como estava">Cancelar</button>':'')+'</span></div>';
+}
+function renderValeRetorno(pode){
+  const saidas=vales().filter(v=>v.tipo==='saida').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  const sel=$('#vrOrigem'), ant=sel.value;
+  sel.innerHTML=saidas.length?saidas.map(v=>'<option value="'+v.id+'">'+esc(v.num+' · '+brDate(v.data)+' · '+(v.ref||[]).join(' · '))+'</option>').join(''):'<option value="">nenhum vale de saída</option>';
+  if(ant&&saidas.some(v=>v.id===ant))sel.value=ant;
+  if(!$('#vrData').value)setDataDia('vrData',hoje());
+  const v=saidas.find(x=>x.id===sel.value);
+  $('#vrLinhas').innerHTML=v?v.itens.map((x,i)=>{
+    const ja=valeJaVoltou(v,x.item), resta=q2(x.q-ja);
+    return '<tr><td>'+esc(x.genero)+'</td><td>'+esc(x.apres||'')+'</td><td class="num mono">'+q2(x.q).toLocaleString('pt-BR')+' '+esc(x.un)+'</td>'+
+      '<td class="num mono">'+ja.toLocaleString('pt-BR')+'</td>'+
+      '<td class="num"><input type="text" inputmode="decimal" class="mono" style="text-align:right" data-vr="'+i+'" placeholder="0"'+(resta<=0||!pode?' disabled':'')+' aria-label="Volta agora"></td></tr>';}).join('')
+    :'<tr><td colspan="5" class="hint">Sem vale de saída para devolver.</td></tr>';
+  $('#vrLanca').disabled=!pode||!v;
+  const rets=vales().filter(x=>x.tipo==='retorno').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts)).slice(0,15);
+  $('#vrLista').innerHTML=rets.length?rets.map(r=>valeLinhaHtml(r,pode)).join(''):'<p class="hint" style="margin:0">Nenhum retorno ainda.</p>';
+}
+function renderValeExportar(){
+  const saidas=vales().filter(v=>v.tipo==='saida').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  const sel=$('#veVale'), ant=sel.value;
+  sel.innerHTML=saidas.length?saidas.map(v=>'<option value="'+v.id+'">'+esc(v.num+' · '+brDate(v.data))+'</option>').join(''):'<option value="">nenhum vale</option>';
+  if(ant&&saidas.some(v=>v.id===ant))sel.value=ant;
+  if(!$('#veMes').value)setDataMes('veMes',hoje().slice(0,7));
+}
+/* ── lançar ── */
+async function lancarValeSaida(){
+  if(!podeLancarVale()){toast('Só o fiel de municiamento ou o ADMIN lança vale.',true);return;}
+  const data=$('#vsData').value||hoje();
+  const linhas=VL.linhas.filter(l=>l.item&&(+l.q||0)>0);
+  if(!linhas.length){toast('Inclua ao menos um item com quantidade.',true);return;}
+  if(!VL.ref.length){toast('Marque a(s) refeição(ões) do vale.',true);return;}
+  const soma={};
+  for(const l of linhas){soma[l.item]=q2((soma[l.item]||0)+(+l.q));}
+  for(const id in soma){
+    const it=PAI.itens.find(x=>x.id===id);
+    if(!it){toast('Item não encontrado no paiol.',true);return;}
+    if(soma[id]>q2(+it.qtd||0)){toast('Falta no paiol: '+it.nome+' tem '+q2(+it.qtd||0).toLocaleString('pt-BR')+' '+valeUn(it)+'.',true);return;}
+  }
+  const antes=JSON.stringify(PAI), fiel=milPorId(CFG.fielId);
+  const v={id:uid(),tipo:'saida',num:valeProxNum('saida',data),data,ref:VL.ref.slice(),
+    itens:Object.keys(soma).map(id=>{const it=PAI.itens.find(x=>x.id===id);
+      return {item:id,genero:valeGenero(it),apres:it.genero?it.apres:'',un:valeUn(it),q:soma[id],preco:+it.preco||0};}),
+    fiel:fiel?{id:fiel.id,nome:nomeMilCurto(fiel)}:null,por:nomePerfil(),ts:Date.now()};
+  v.itens.forEach(x=>{const it=PAI.itens.find(i=>i.id===x.item);
+    it.qtd=q2((+it.qtd||0)-x.q); it.mov=(it.mov||[]).concat([{ts:v.ts,q:-x.q,motivo:'Vale '+v.num}]);});
+  vales().push(v);
+  if(!(await salvar('paiol',PAI))){PAI=JSON.parse(antes);renderVales();return;}
+  VL.linhas=[]; toast('Vale '+v.num+' lançado: os itens saíram do paiol.'); renderVales();
+}
+async function lancarValeRetorno(){
+  if(!podeLancarVale()){toast('Só o fiel de municiamento ou o ADMIN lança vale.',true);return;}
+  const s=vales().find(x=>x.id===$('#vrOrigem').value); if(!s)return;
+  const data=$('#vrData').value||hoje();
+  const itens=[];
+  for(const inp of $$('#vrLinhas [data-vr]')){
+    const q=q2(numBR(inp.value||'0')); if(!(q>0))continue;
+    const x=s.itens[+inp.dataset.vr], resta=q2(x.q-valeJaVoltou(s,x.item));
+    if(q>resta){toast(x.genero+': só pode voltar até '+resta.toLocaleString('pt-BR')+' '+x.un+'.',true);return;}
+    itens.push({item:x.item,genero:x.genero,apres:x.apres,un:x.un,q,preco:x.preco});
+  }
+  if(!itens.length){toast('Informe o que volta ao paiol.',true);return;}
+  if(data<s.data){toast('O retorno não pode ser antes do vale de saída.',true);return;}
+  const antes=JSON.stringify(PAI), fiel=milPorId(CFG.fielId);
+  const v={id:uid(),tipo:'retorno',num:valeProxNum('retorno',data),data,origem:s.id,ref:[],itens,
+    fiel:fiel?{id:fiel.id,nome:nomeMilCurto(fiel)}:null,por:nomePerfil(),ts:Date.now()};
+  const faltou=[];
+  itens.forEach(x=>{const it=PAI.itens.find(i=>i.id===x.item);
+    if(!it){faltou.push(x.genero);return;}
+    it.qtd=q2((+it.qtd||0)+x.q); it.mov=(it.mov||[]).concat([{ts:v.ts,q:x.q,motivo:'Retorno '+v.num+' (do '+s.num+')'}]);});
+  if(faltou.length){PAI=JSON.parse(antes);toast('Item não está mais no paiol: '+faltou.join(', ')+'.',true);return;}
+  vales().push(v);
+  if(!(await salvar('paiol',PAI))){PAI=JSON.parse(antes);renderVales();return;}
+  toast('Retorno '+v.num+' lançado: voltou ao paiol.'); renderVales();
+}
+/* cancelar (ADMIN): desfaz o movimento no estoque; saída com retorno não se cancela (cancele o retorno antes) */
+function cancelarVale(id){
+  const v=vales().find(x=>x.id===id); if(!v)return;
+  confirmar('Cancelar '+v.num,(v.tipo==='saida'?'Os itens voltam ao paiol':'Os itens saem do paiol de novo')+' e o vale sai da lista.',async()=>{
+    const antes=JSON.stringify(PAI), sinal=v.tipo==='saida'?1:-1;
+    for(const x of v.itens){const it=PAI.itens.find(i=>i.id===x.item);
+      if(it){it.qtd=q2((+it.qtd||0)+sinal*x.q); it.mov=(it.mov||[]).concat([{ts:Date.now(),q:sinal*x.q,motivo:'Cancelado '+v.num}]);}}
+    PAI.vales=vales().filter(x=>x.id!==id);
+    if(!(await salvar('paiol',PAI))){PAI=JSON.parse(antes);}
+    else toast(v.num+' cancelado.');
+    renderVales();
+  });
+}
+/* ── PDF ── */
+function pdfVale(D,v){
+  let y=tituloPdf(D,cabecalhoPdf(D),'VALE DE SAÍDA DE GÊNEROS Nº '+v.num,
+    'Data: '+brDate(v.data)+((v.ref||[]).length?' · Refeições: '+v.ref.join(', '):''));
+  const linhas=v.itens.map(x=>[x.genero,x.apres||'—',q2(x.q).toLocaleString('pt-BR')+' '+x.un,x.preco?brl(x.preco):'—',x.preco?brl(x.q*x.preco):'—']);
+  linhas.push(['','','','TOTAL',brl(valeValor(v))]);
+  y=D.tabela({x:18,y:y+4,larguras:[62,40,22,24,26],cabecalho:['Gênero','Apresentação','Qtd','Valor un.','Valor'],linhas,centralizar:[2],size:9.5,margemBaixo:30});
+  const rets=vales().filter(r=>r.tipo==='retorno'&&r.origem===v.id);
+  if(rets.length){
+    y=D.espaco(y+8,12);
+    const t='Retorno ao paiol: '+rets.map(r=>r.num+' ('+brDate(r.data)+'): '+r.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' '+x.apres:'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(', ')).join('; ')+'.';
+    quebra(t,9.5,174).forEach(ln=>{D.txt(ln,18,y,{size:9.5});y+=4.6;});
+  }
+  y=D.espaco(y+26,34);
+  /* assinaturas no padrão do SIGAB: nome completo (guerra em negrito), posto por extenso, função */
+  const aut=milPorId(CFG.autId), fiel=milPorId((v.fiel&&v.fiel.id)||CFG.fielId);
+  const xE=60.5, xD=149.5;
+  D.linha(18,y,103,y); D.linha(107,y,192,y);
+  y+=5;
+  D.txtNomeMil(aut,xE,y,{size:10,align:'center'});
+  D.txtNomeMil(fiel,xD,y,{size:10,align:'center'});
+  y+=4.6;
+  D.txt(aut?extenso(postoBase(aut.posto)):'',xE,y,{size:9.5,align:'center'});
+  D.txt(fiel?extenso(postoBase(fiel.posto)):'',xD,y,{size:9.5,align:'center'});
+  y+=4.6;
+  D.txt(CFG.autCargo||'Imediato',xE,y,{size:9.5,align:'center'});
+  D.txt('Fiel de Municiamento',xD,y,{size:9.5,align:'center'});
+}
+function gerarPdfVale(){
+  const v=vales().find(x=>x.id===$('#veVale').value); if(!v){toast('Escolha um vale.',true);return;}
+  try{const D=new Pdf(); pdfVale(D,v); entregarPdf(D.bytes(),'Vale_'+v.num.replace('/','-')+'.pdf');}
+  catch(e){toast('Falhou ao montar o PDF: '+(e&&e.message?e.message:'erro'),true);}
+}
+function gerarPdfValesMes(){
+  const ym=$('#veMes').value||hoje().slice(0,7);
+  const lst=vales().filter(v=>v.tipo==='saida'&&String(v.data).slice(0,7)===ym).sort((a,b)=>(a.data+a.num).localeCompare(b.data+b.num));
+  if(!lst.length){toast('Nenhum vale de saída neste mês.',true);return;}
+  try{const D=new Pdf(); lst.forEach((v,i)=>{if(i)D.novaPagina(); pdfVale(D,v);});
+    entregarPdf(D.bytes(),'Vales_'+ym+'.pdf');}
+  catch(e){toast('Falhou ao montar o PDF: '+(e&&e.message?e.message:'erro'),true);}
+}
+/* ── eventos ── */
+(function ligaVales(){
+  if(!$('#paiol-vales'))return;
+  ligaCalDia('vsData'); ligaCalDia('vrData');
+  $('#vsData').addEventListener('change',()=>{VL.data=$('#vsData').value;renderVales();});
+  $('#vrData').addEventListener('change',()=>{});
+  $('#valeAbas').addEventListener('click',e=>{const b=e.target.closest('[data-vaba]');if(!b)return;VL.aba=b.dataset.vaba;renderVales();});
+  $('#vsRef').addEventListener('click',e=>{const b=e.target.closest('[data-vref]');if(!b)return;
+    const r=b.dataset.vref; VL.ref=VL.ref.includes(r)?VL.ref.filter(x=>x!==r):VALE_REF.filter(x=>x===r||VL.ref.includes(x)); renderVales();});
+  $('#vsAdd').onclick=()=>{VL.linhas.push({g:'',item:'',q:0});renderVales();
+    const ins=$$('#vsLinhas [data-k="g"]'); if(ins.length)ins[ins.length-1].focus();};
+  $('#vsLinhas').addEventListener('change',e=>{
+    const el=e.target.closest('[data-vl]'); if(!el)return;
+    const l=VL.linhas[+el.dataset.vl]; if(!l)return;
+    if(el.dataset.k==='g'){l.g=el.value.trim();const op=itensDoGenero(l.g);l.item=op[0]?op[0].id:'';}
+    else if(el.dataset.k==='item')l.item=el.value;
+    else l.q=q2(numBR(el.value||'0'));
+    renderVales();
+  });
+  $('#vsLinhas').addEventListener('click',e=>{const b=e.target.closest('[data-vldel]');if(!b)return;VL.linhas.splice(+b.dataset.vldel,1);renderVales();});
+  $('#vsLanca').onclick=lancarValeSaida;
+  $('#vrOrigem').onchange=renderVales;
+  $('#vrLanca').onclick=lancarValeRetorno;
+  $('#paiol-vales').addEventListener('click',e=>{const b=e.target.closest('[data-vcancela]');if(b)cancelarVale(b.dataset.vcancela);});
+  $('#veGera').onclick=gerarPdfVale;
+  $('#veMesGera').onclick=gerarPdfValesMes;
+  ligaCalMes&&ligaCalMes('veMes');
+  /* Configurações do Municiamento: fiel e Imediato (os mesmos CFG.fielId / CFG.autId do resto do SIGAB) */
+  if($('#mvSalvar'))$('#mvSalvar').onclick=async()=>{
+    CFG.fielId=$('#mvFiel').value; CFG.autId=$('#mvAut').value;
+    if($('#cFielId'))$('#cFielId').value=CFG.fielId; if($('#cAutId'))$('#cAutId').value=CFG.autId;
+    if(await salvar('cfg',CFG)){toast('Fiel de municiamento e Imediato gravados.');milOptions();renderVales();}
+  };
+})();
 
 /* ---------- tela do balanço ---------- */
 function renderBalanco(){
