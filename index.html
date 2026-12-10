@@ -1709,6 +1709,36 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 .lqcFerrBt:hover{background:#F3E9D2}
 /* cartões no celular, tabela no computador */
 .lqcSoCel{display:none}
+.mSoCel{display:none}
+.mcSub{margin:0 0 6px;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
+.mcCons .ckpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.mcCons .ckpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.mcCons .ckpi span{display:block;font:600 10.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mcCons .ckpi b{display:block;font:500 18px var(--mono);margin-top:2px}
+.mcCons .ckpi i{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}
+.mcCons .ckpi .r b{color:var(--alert)}.mcCons .ckpi .g b{color:var(--bordo)}
+.mcCons .graf{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px 2px}
+.mcCons .barra{cursor:pointer}.mcCons .barra:hover rect{opacity:.8}
+.mcCons .leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:8px 2px 0}
+.mcCons .leg i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:5px}
+.mcCons .dia{margin-top:12px;background:#fff;border:1px solid var(--brass);border-radius:10px;padding:12px 14px}
+.mcCons .duas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.mcBarL{display:grid;grid-template-columns:minmax(0,170px) 1fr 100px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.mcBarL .t{height:10px;border-radius:5px;background:#EFE8D6;overflow:hidden}.mcBarL .t i{display:block;height:100%;background:var(--brass)}
+.mcBarL .num{text-align:right;font-family:var(--mono)}
+.mcCC{display:grid;gap:8px}
+.mcCCl{display:grid;grid-template-columns:minmax(0,150px) 1fr 150px;gap:10px;align-items:center;font-size:13px}
+.mcCCl .t{display:grid;gap:3px}.mcCCl .t i{display:block;height:8px;border-radius:4px}
+.mcCCl small{display:block;color:var(--muted);font-size:11.5px;text-align:right}
+.plLtag{display:inline-block;margin-left:6px;font:600 10px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:0 7px;border-radius:9px;border:1px solid var(--line);color:var(--muted)}
+.plCompra{font-weight:700;color:var(--terra)}.plTem{color:var(--bordo)}
+.mCard{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;margin:0 0 8px;font-size:13px}
+.mCard .q{display:flex;justify-content:space-between;gap:8px;color:var(--muted);margin-top:4px;font-size:12.5px}
+.mcSG{display:grid;grid-template-columns:minmax(0,1fr) 60px 110px minmax(0,180px) minmax(0,130px) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mcSG input{min-width:0;padding:6px 8px}
+@media (max-width:700px){.mSoPc{display:none}.mSoCel{display:block}.mcCons .ckpi{grid-template-columns:1fr 1fr}.mcCons .duas{grid-template-columns:1fr}
+  .mcBarL{grid-template-columns:110px 1fr 84px}.mcCCl{grid-template-columns:100px 1fr;}.mcCCl>div:last-child{grid-column:1/-1}
+  .mcSG{grid-template-columns:1fr 1fr}.mcSG>span:first-child{grid-column:1/-1}}
 .lqcCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
 .lqcCardTopo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 6px}
 .lqcCardTopo b{font:600 13px var(--mono);color:var(--ink)}
@@ -3354,11 +3384,19 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
 
     <div class="card reveal">
-      <h2>Por categoria</h2>
+      <h2>Por grupo</h2>
       <p class="hint" style="margin:0 0 12px">Clique numa fatia, na legenda ou numa barra para ver de onde veio a estimativa daquela categoria. O tra&ccedil;o sobre a barra &eacute; a faixa prov&aacute;vel.</p>
       <div id="plRosca"></div>
       <div id="plBarras" style="margin-top:14px"></div>
       <div class="scroller" id="plTabela" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card reveal">
+      <h2>Lista de compras <span class="n" id="nPlLista">0</span></h2>
+      <p class="hint" style="margin:0 0 12px">Quanto cada militar consome de cada g&ecirc;nero por dia (pelos vales das comiss&otilde;es marcadas na base) &times; os dias &times; os militares acima. Do que precisa sai o que o paiol j&aacute; tem; o que falta &eacute; a lista, com o &uacute;ltimo pre&ccedil;o pago. G&ecirc;nero sem vale nessas comiss&otilde;es usa as compras como base e aparece marcado.</p>
+      <div class="kpis" id="plLKpis"></div>
+      <div class="row" style="margin:0 0 10px;gap:8px"><button class="btn ghost" type="button" id="plLCsv">Baixar planilha</button><button class="btn" type="button" id="plLPdf">Gerar PDF da lista</button></div>
+      <div id="plLista"></div>
     </div>
 
     <div class="card reveal hidden" id="plDetalheCard">
@@ -3428,12 +3466,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div id="mcOrfaos" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"></div>
     </div>
 
-    <div class="card reveal">
-      <h2>O que merece aten&ccedil;&atilde;o</h2>
-      <p class="hint" style="margin:0 0 12px">Leitura autom&aacute;tica dos lan&ccedil;amentos, do hist&oacute;rico de pre&ccedil;os e do paiol. Clique no cart&atilde;o para ir ao quadro que o originou.</p>
-      <div id="mcAtencao"></div>
-    </div>
-
     <div class="card reveal" id="cardReceita">
       <h2>Recursos recebidos <span class="n" id="nRec">0</span></h2>
       <p class="hint" style="margin:0 0 12px">O pagamento do municiamento pode vir de uma vez ou fracionado. Lance cada parcela recebida para o painel saber quanto voc&ecirc; tem em caixa.</p>
@@ -3447,17 +3479,16 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
 
     <div class="card reveal">
-      <h2>Onde o dinheiro foi</h2>
-      <p class="hint" style="margin:0 0 12px">O tamanho da fatia &eacute; o quanto ela levou. Clique numa fatia (ou na legenda) para abrir os itens da categoria; clique no item para ver o hist&oacute;rico de pre&ccedil;o por fornecedor.</p>
-      <div class="chips" id="mcTmModo" style="margin-bottom:10px">
-        <button class="chip" data-tm="cat" aria-pressed="true">Por categoria</button>
-        <button class="chip" data-tm="forn" aria-pressed="false">Por fornecedor</button>
-      </div>
-      <div id="mcTmNav" class="tmnav"></div>
-      <div id="mcTreemap"></div>
-      <div class="scroller" id="mcPorCategoria" style="margin-top:16px"></div>
+      <h2>O que merece aten&ccedil;&atilde;o</h2>
+      <p class="hint" style="margin:0 0 12px">Leitura autom&aacute;tica dos lan&ccedil;amentos, do hist&oacute;rico de pre&ccedil;os e do paiol. Clique no cart&atilde;o para ir ao quadro que o originou.</p>
+      <div id="mcAtencao"></div>
     </div>
 
+    <div class="card reveal">
+      <h2>Consumo di&aacute;rio pelos vales</h2>
+      <p class="hint" style="margin:0 0 12px">O que saiu do paiol por dia, em reais: vales de sa&iacute;da menos o que voltou nos vales de retorno, pelo pre&ccedil;o do vale. &Eacute; o consumo de verdade, n&atilde;o as compras. A linha tracejada &eacute; o teto di&aacute;rio da comiss&atilde;o. Toque numa barra para abrir o dia.</p>
+      <div id="mcConsumo"></div>
+    </div>
     <div class="card reveal">
       <h2>Custo por militar/dia, semana a semana</h2>
       <p class="hint" style="margin:0 0 12px">Barra: o que se gastou na semana &divide; militares &divide; dias. Linha: a m&eacute;dia acumulada desde o in&iacute;cio &mdash; &eacute; ela que precisa ficar abaixo do teto di&aacute;rio (tracejado).</p>
@@ -3466,20 +3497,44 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     </div>
 
     <div class="card reveal">
-      <h2>Previsto &times; realizado por categoria</h2>
-      <p class="hint" style="margin:0 0 12px">O previsto &eacute; o que o Planejamento estimaria para esta comiss&atilde;o (mesmos dias e militares), usando as outras comiss&otilde;es encerradas. Clique numa categoria para abrir os itens dela.</p>
+      <h2>Compra &times; consumo</h2>
+      <p class="hint" style="margin:0 0 12px">Por grupo, o que se comprou na comiss&atilde;o e o que saiu do paiol pelos vales. Comprou mais do que consumiu: o paiol encheu. O contr&aacute;rio: o paiol est&aacute; sendo gasto.</p>
+      <div id="mcCompCons"></div>
+    </div>
+    <div class="card reveal">
+      <h2>Onde o dinheiro foi</h2>
+      <p class="hint" style="margin:0 0 12px">O tamanho da fatia &eacute; o quanto ela levou. Os 12 grupos s&atilde;o os mesmos do paiol. Clique numa fatia (ou na legenda) para abrir os g&ecirc;neros do grupo; clique no g&ecirc;nero para ver o hist&oacute;rico de pre&ccedil;o por fornecedor.</p>
+      <div class="chips" id="mcTmModo" style="margin-bottom:10px">
+        <button class="chip" data-tm="cat" aria-pressed="true">Por grupo</button>
+        <button class="chip" data-tm="forn" aria-pressed="false">Por fornecedor</button>
+      </div>
+      <div id="mcTmNav" class="tmnav"></div>
+      <div id="mcTreemap"></div>
+      <div class="scroller" id="mcPorCategoria" style="margin-top:16px"></div>
+    </div>
+
+    <div class="card reveal">
+      <h2>Previsto &times; realizado por grupo</h2>
+      <p class="hint" style="margin:0 0 12px">O previsto &eacute; o que o Planejamento estimaria para esta comiss&atilde;o (mesmos dias e militares), usando as outras comiss&otilde;es encerradas. Por grupo do paiol. Clique num grupo para abrir os g&ecirc;neros dele.</p>
       <div id="mcPrevReal"></div>
     </div>
 
     <div class="card reveal">
-      <h2>Top 10 itens</h2>
-      <p class="hint" style="margin:0 0 12px">Os itens que mais levaram dinheiro. &Eacute; neles que negociar pre&ccedil;o muda o resultado. Clique para ver o hist&oacute;rico de pre&ccedil;o por fornecedor.</p>
-      <div id="mcTop10"></div>
+      <h2>G&ecirc;neros que mais pesam <span class="n" id="nTop">0</span></h2>
+      <p class="hint" style="margin:0 0 12px">Onde vale negociar. Cada g&ecirc;nero junta todas as marcas e nomes de nota dele (o g&ecirc;nero padronizado do paiol). A varia&ccedil;&atilde;o compara o pre&ccedil;o pago nesta comiss&atilde;o com a m&eacute;dia hist&oacute;rica do mesmo g&ecirc;nero e apresenta&ccedil;&atilde;o. Clique na barra para o hist&oacute;rico de pre&ccedil;o.</p>
+      <div id="mcTop10" style="margin-bottom:14px"></div>
+      <div class="scroller" id="mcTop"></div>
+    </div>
+
+    <div class="card reveal">
+      <h2>Pre&ccedil;os entre fornecedores <span class="n" id="nComp">0</span></h2>
+      <p class="hint" style="margin:0 0 12px">O mesmo g&ecirc;nero, na mesma apresenta&ccedil;&atilde;o, comprado em mais de um lugar. Mostra quanto se paga a mais no fornecedor mais caro.</p>
+      <div class="scroller" id="mcCompara"></div>
     </div>
 
     <div class="card reveal">
       <h2>Cesta do navio</h2>
-      <p class="hint" style="margin:0 0 12px">Os itens comprados com mais frequ&ecirc;ncia, em todo o hist&oacute;rico, e quanto o pre&ccedil;o unit&aacute;rio mudou da primeira para a &uacute;ltima compra. &Eacute; a infla&ccedil;&atilde;o do rancho do navio. Clique para o hist&oacute;rico.</p>
+      <p class="hint" style="margin:0 0 12px">Os g&ecirc;neros comprados com mais frequ&ecirc;ncia (mesma apresenta&ccedil;&atilde;o), em todo o hist&oacute;rico, e quanto o pre&ccedil;o unit&aacute;rio mudou da primeira para a &uacute;ltima compra. &Eacute; a infla&ccedil;&atilde;o do rancho do navio. Clique para o hist&oacute;rico.</p>
       <div id="mcCesta"></div>
     </div>
 
@@ -3489,22 +3544,10 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div id="mcComparativo"></div>
     </div>
 
-    <div class="card reveal">
-      <h2>Itens que mais pesam <span class="n" id="nTop">0</span></h2>
-      <p class="hint" style="margin:0 0 12px">Onde vale negociar. A varia&ccedil;&atilde;o compara o pre&ccedil;o pago nesta comiss&atilde;o com a m&eacute;dia hist&oacute;rica do mesmo item.</p>
-      <div class="scroller" id="mcTop"></div>
-    </div>
-
-    <div class="card reveal">
-      <h2>Pre&ccedil;os entre fornecedores <span class="n" id="nComp">0</span></h2>
-      <p class="hint" style="margin:0 0 12px">Itens comprados em mais de um lugar. Mostra quanto se paga a mais no fornecedor mais caro.</p>
-      <div class="scroller" id="mcCompara"></div>
-    </div>
-
-    <div class="card reveal">
-      <h2>Aten&ccedil;&atilde;o no paiol <span class="n" id="nMcAlertas">0</span></h2>
-      <p class="hint" style="margin:0 0 12px">Itens abaixo do m&iacute;nimo ou com validade vencendo nos pr&oacute;ximos 15 dias.</p>
-      <div class="scroller" id="mcAlertas"></div>
+    <div class="card reveal hidden" id="cardSemGenero">
+      <h2>Itens sem g&ecirc;nero <span class="n" id="nSemGen">0</span></h2>
+      <p class="hint" style="margin:0 0 12px">Nomes de nota que ainda n&atilde;o est&atilde;o ligados a um g&ecirc;nero do paiol. Enquanto isso, entram nos quadros pelo nome da nota e no grupo &quot;A revisar&quot;. Associe uma vez e fica resolvido em todo o hist&oacute;rico.</p>
+      <div id="mcSemGenero"></div>
     </div>
     </div>
 
@@ -21834,7 +21877,31 @@ function abrirComissao(id){
 
 /* ─────────── Controle Geral: indicadores e gráficos ─────────── */
 const CORES_CAT={'Secos':'#CCA25A','Proteína':'#B0402D','Hortifrúti':'#557040','Laticínios':'#A2520C',
-  'Bebidas':'#8A6A2B','Acessórios':'#A78BFA','Outros':'#6E6144'};
+  'Bebidas':'#8A6A2B','Acessórios':'#A78BFA','Outros':'#6E6144',
+  'Carnes e aves':'#B0402D','Frios e embutidos':'#C9785A','Ovos e laticínios':'#E0B44C','Hortifrúti':'#557040',
+  'Mercearia':'#CCA25A','Temperos e molhos':'#A2520C','Padaria e lanches':'#D9A066','Bebidas':'#8A6A2B',
+  'Descartáveis':'#7E8C99','Utensílios':'#5B6B5A','Limpeza':'#6C8EA4','A revisar':'#B9AE93'};
+/* ── o padrão do paiol aplicado às compras ──
+   Cada item de nota é traduzido para o gênero + apresentação do paiol (pelo apelido gravado quando a nota
+   foi lançada, ou pelo nome igual). É a mesma régua do paiol, dos vales, do controle e do planejamento:
+   "CAFE PILAO 250G" e "CAFE MELITTA 250G" viram o mesmo Café · 250 g, e o grupo é um dos 12 do paiol.
+   Nome de nota sem ligação fica com o próprio nome e o grupo "A revisar" (card "Itens sem gênero"). */
+const GRUPOS_PAIOL=['Carnes e aves','Frios e embutidos','Ovos e laticínios','Hortifrúti','Mercearia','Temperos e molhos',
+  'Padaria e lanches','Bebidas','Descartáveis','Utensílios','Limpeza','A revisar'];
+const GRUPO_DA_CAT={'Proteína':'Carnes e aves','Laticínios':'Ovos e laticínios','Hortifrúti':'Hortifrúti','Bebidas':'Bebidas',
+  'Secos':'Mercearia','Acessórios':'Descartáveis','Outros':'A revisar'};
+const nomeGenApr=(gen,apr)=>gen+(apr&&apr!=='a granel (kg)'&&apr!=='unidade'?' · '+apr:'');
+function padraoDaCompra(nome,cat){
+  const it=itemDoPaiolPor(nome);
+  if(it&&it.genero){
+    const apr=it.apres||'';
+    return {k:'g:'+it.genero+'|'+apr,nome:nomeGenApr(it.genero,apr),gen:it.genero,apr,
+      grupo:GRUPOS_PAIOL.indexOf(it.grupo)>=0?it.grupo:(GRUPO_DA_CAT[it.cat]||'A revisar'),item:it,ok:true};
+  }
+  return {k:'n:'+chaveItem(nome),nome:String(nome||'').trim(),gen:'',apr:'',grupo:'A revisar',item:null,ok:false};
+}
+/* ordena os grupos na ordem do paiol */
+const ordGrupo=g=>{const i=GRUPOS_PAIOL.indexOf(g);return i<0?99:i;};
 function corDaCat(c,i){ return CORES_CAT[c]||['#CCA25A','#557040','#A2520C','#B0402D','#8A6A2B','#A78BFA'][i%6]; }
 function barras(dados,total,corFn){
   if(!dados.length)return '<p class="hint" style="margin:0">Sem dados no período.</p>';
@@ -21879,11 +21946,12 @@ function grafLinha(pontos,previsto,alt){
    do controle algo que entrou por engano — material que não é municiamento, por
    exemplo. O valor sai também do total da nota, para o saldo continuar coerente. */
 async function excluirItemDoControle(chave){
+  const chaves=[].concat(chave), tem=k=>chaves.indexOf(k)>=0;
   let notas=0, valor=0, precos=0;
   (GAS.lancamentos||[]).forEach(g=>{
     if(!g.itens||!g.itens.length)return;
     const fica=[], sai=[];
-    g.itens.forEach(i=>{ (chaveItem(i.nome)===chave?sai:fica).push(i); });
+    g.itens.forEach(i=>{ (tem(chaveItem(i.nome))?sai:fica).push(i); });
     if(!sai.length)return;
     const v=sai.reduce((a,b)=>a+(+b.valorTotal||0),0);
     g.itens=fica; g.valor=Math.max(0,(+g.valor||0)-v);
@@ -21891,11 +21959,11 @@ async function excluirItemDoControle(chave){
   });
   if(FOR&&FOR.precos){
     const antes=FOR.precos.length;
-    FOR.precos=FOR.precos.filter(p=>p.item!==chave);
+    FOR.precos=FOR.precos.filter(p=>!tem(p.item));
     precos=antes-FOR.precos.length;
   }
-  const noPaiol=PAI.itens.find(i=>chaveItem(i.nome)===chave);
-  if(noPaiol)PAI.itens=PAI.itens.filter(i=>chaveItem(i.nome)!==chave);
+  const noPaiol=PAI.itens.find(i=>tem(chaveItem(i.nome)));
+  if(noPaiol)PAI.itens=PAI.itens.filter(i=>!tem(chaveItem(i.nome)));
   const ok=(await salvar('gastos',GAS))&&(await salvar('fornecedores',FOR))&&
            (noPaiol?await salvar('paiol',PAI):true);
   renderControleMunic(); renderGastos(); renderPaiol();
@@ -22063,13 +22131,13 @@ function grafTopItens(itens){
   const soma=lst.reduce((a,o)=>a+o.valor,0);
   return '<svg viewBox="0 0 '+W+' '+H+'" class="tmsvg">'+lst.map((o,i)=>{
     const y=2+i*lh, nome=o.nome.length>34?o.nome.slice(0,33)+'…':o.nome;
-    return '<g class="pargr" data-paritem="'+esc(o.nome).replace(/"/g,'&quot;')+'">'+
+    return '<g class="pargr" data-paritem="'+esc(o.k).replace(/"/g,'&quot;')+'">'+
       '<rect x="0" y="'+y+'" width="'+W+'" height="'+(lh-2)+'" fill="transparent"/>'+
       '<text x="'+(lx-10)+'" y="'+(y+18)+'" text-anchor="end" font-size="11.5" fill="var(--ink)">'+esc(nome)+'</text>'+
-      '<rect x="'+lx+'" y="'+(y+6)+'" width="'+Math.max(1,X(o.valor)-lx).toFixed(1)+'" height="16" rx="4" fill="'+corDaCat(o.cat,i)+'" fill-opacity=".82"/>'+
+      '<rect x="'+lx+'" y="'+(y+6)+'" width="'+Math.max(1,X(o.valor)-lx).toFixed(1)+'" height="16" rx="4" fill="'+corDaCat(o.grupo,i)+'" fill-opacity=".82"/>'+
       '<text x="'+(rx+10)+'" y="'+(y+18)+'" font-size="11" font-family="monospace" fill="var(--ink)">'+esc(brl(o.valor))+
         ' <tspan fill="var(--muted)">'+(100*o.valor/tot).toFixed(1).replace('.',',')+'%</tspan></text>'+
-      '<title>'+esc(o.nome+' · '+(o.cat||'—')+' · '+brl(o.valor))+'</title></g>';
+      '<title>'+esc(o.nome+' · '+(o.grupo||'—')+' · '+brl(o.valor))+'</title></g>';
   }).join('')+'</svg><p class="hint" style="margin:10px 2px 0">Estes 10 itens somam <b>'+brl(soma)+'</b>, '+
     (100*soma/tot).toFixed(0)+'% de tudo que foi comprado com item detalhado.</p>';
 }
@@ -22079,7 +22147,8 @@ function grafCesta(){
   const por={};
   ((FOR&&FOR.precos)||[]).forEach(p=>{
     if(!p.item||!(+p.valorUnit>0)||!p.data)return;
-    (por[p.item]=por[p.item]||{nome:p.nome||p.item,cat:p.cat,regs:[]}).regs.push({d:p.data,v:+p.valorUnit});
+    const pd=padraoDaCompra(p.nome||p.item,p.cat);
+    (por[pd.k]=por[pd.k]||{k:pd.k,nome:pd.nome,cat:pd.grupo,regs:[]}).regs.push({d:p.data,v:+p.valorUnit});
   });
   const lst=Object.values(por).map(o=>{
     o.regs.sort((a,b)=>a.d.localeCompare(b.d));
@@ -22097,7 +22166,7 @@ function grafCesta(){
   const media=lst.reduce((a,o)=>a+o.var_,0)/lst.length;
   return '<div class="cesta">'+lst.map(o=>{
     const cls=o.var_>0.03?'sobe':(o.var_<-0.03?'desce':'igual');
-    return '<div class="cestarow" data-paritem="'+esc(o.nome).replace(/"/g,'&quot;')+'">'+
+    return '<div class="cestarow" data-paritem="'+esc(o.k).replace(/"/g,'&quot;')+'">'+
       '<div class="cn">'+esc(o.nome)+'<span>'+o.regs.length+' compras · '+esc(o.cat||'—')+'</span></div>'+
       '<div>'+spark(o)+'</div>'+
       '<div class="cp">'+brl(o.p0)+' ('+brDate(o.d0).slice(0,5)+') → '+brl(o.p1)+' ('+brDate(o.d1).slice(0,5)+')</div>'+
@@ -22134,16 +22203,16 @@ function alertasGestao(ctx){
   (ctx.top||[]).filter(o=>o.var_!=null&&o.var_>15).slice(0,3).forEach(o=>
     A.push({t:'aviso',tit:esc(o.nome)+' subiu '+o.var_.toFixed(0)+'%',
       txt:'Pagou '+brl(o.med)+' contra '+brl(o.med/(1+o.var_/100))+' de média histórica. Peso na comissão: '+brl(o.valor)+'.',ir:'top'}));
-  (ctx.comp||[]).filter(x=>x.dif>25).slice(0,2).forEach(x=>
+  (ctx.comp||[]).filter(x=>x.dif>25&&x.dif<=300).slice(0,2).forEach(x=>
     A.push({t:'aviso',tit:'Mesmo item, '+x.dif.toFixed(0)+'% de diferença',
       txt:esc(x.nome)+' sai a '+brl(x.barato.m)+' em '+esc(x.barato.f)+' e a '+brl(x.caro.m)+' em '+esc(x.caro.f)+'.',ir:'comp'}));
   (ctx.catFora||[]).forEach(x=>
     A.push({t:'aviso',tit:x.n+' fora do padrão',
       txt:'Levou '+x.pct.toFixed(0)+'% do gasto desta comissão contra '+x.hist.toFixed(0)+'% de média das anteriores.',ir:'tm'}));
   if(ctx.abaixoMin)A.push({t:'aviso',tit:ctx.abaixoMin+' item(ns) abaixo do mínimo',
-    txt:'O paiol tem itens no vermelho — vale resolver antes de suspender.',ir:'paiol'});
+    txt:'O paiol tem itens no vermelho — vale resolver antes de suspender. Toque para abrir o Paiol já filtrado.',ir:'paiol-baixo'});
   if(ctx.vencendo)A.push({t:'grave',tit:ctx.vencendo+' item(ns) vencendo em 15 dias',
-    txt:'Consumir primeiro ou dar baixa, para não virar perda.',ir:'paiol'});
+    txt:'Consumir primeiro ou dar baixa, para não virar perda. Toque para abrir o Paiol já filtrado.',ir:'paiol-vence'});
   if(ctx.orfaos)A.push({t:'aviso',tit:ctx.orfaos+' gasto(s) fora de comissão',
     txt:'A data não cai em nenhuma comissão: descontam do fundo do navio e da sobra que passa adiante.',ir:'orfaos'});
   if(!A.length)A.push({t:'bom',tit:'Nada fora do lugar',
@@ -22153,10 +22222,12 @@ function alertasGestao(ctx){
 }
 
 /* ---------- histórico de preço de um item ---------- */
-function abrirHistoricoItem(nome){
-  const k=chaveItem(nome);
-  const regs=((FOR&&FOR.precos)||[]).filter(p=>p.item===k&&+p.valorUnit>0)
+function abrirHistoricoItem(chave){
+  /* chave do gênero ("g:Café|250 g") ou de um nome de nota ainda sem gênero ("n:…"); nome solto também serve */
+  const k=/^[gn]:/.test(chave)?chave:padraoDaCompra(chave,'').k;
+  const regs=((FOR&&FOR.precos)||[]).filter(p=>+p.valorUnit>0&&padraoDaCompra(p.nome||p.item,p.cat).k===k)
     .sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
+  const nome=regs.length?padraoDaCompra(regs[0].nome||regs[0].item,regs[0].cat).nome:(k.indexOf('g:')===0?nomeGenApr.apply(null,k.slice(2).split('|')):k.slice(2));
   const host=$('#modalHost');
   if(!regs.length){
     host.innerHTML='<div class="backdrop"><div class="modal"><h3>'+esc(nome)+'</h3>'+
@@ -22267,7 +22338,8 @@ function renderControleMunic(){
   const porCat={}, porForn={};
   lst.filter(g=>g.tipo!=='acerto').forEach(g=>{   /* acerto ajusta saldo, não é compra */
     (g.itens&&g.itens.length?g.itens:[{cat:g.cat||'Outros',valorTotal:+g.valor||0}])
-      .forEach(i=>{porCat[i.cat||'Outros']=(porCat[i.cat||'Outros']||0)+(+i.valorTotal||0);});
+      .forEach(i=>{const k=i.nome?padraoDaCompra(i.nome,i.cat).grupo:(GRUPO_DA_CAT[i.cat]||'A revisar');
+        porCat[k]=(porCat[k]||0)+(+i.valorTotal||0);});
     const f=(g.forn||'—').slice(0,30);
     porForn[f]=(porForn[f]||0)+(+g.valor||0);
   });
@@ -22282,14 +22354,15 @@ function renderControleMunic(){
   }else if(MC_TM_DRILL){
     const dentro={};
     lst.filter(g=>g.tipo!=='acerto').forEach(g=>(g.itens||[]).forEach(i=>{
-      if((i.cat||'Outros')!==MC_TM_DRILL)return;
-      dentro[i.nome]=(dentro[i.nome]||0)+(+i.valorTotal||0);
+      const pd=padraoDaCompra(i.nome,i.cat);
+      if(pd.grupo!==MC_TM_DRILL)return;
+      const o=dentro[pd.k]||(dentro[pd.k]={n:pd.nome,k:pd.k,v:0}); o.v+=(+i.valorTotal||0);
     }));
-    dTm=Object.entries(dentro).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v).slice(0,40);
+    dTm=Object.values(dentro).sort((a,b)=>b.v-a.v).slice(0,40);
     totTm=dTm.reduce((a,b)=>a+b.v,0)||1;
     corTm=()=>corDaCat(MC_TM_DRILL,0);
-    attrTm=d=>'data-tmitem="'+esc(d.n).replace(/"/g,'&quot;')+'"';
-    nav='<button class="tmvolta" data-tmvolta="1">&#8592; todas as categorias</button>'+
+    attrTm=d=>'data-tmitem="'+esc(d.k).replace(/"/g,'&quot;')+'"';
+    nav='<button class="tmvolta" data-tmvolta="1">&#8592; todos os grupos</button>'+
       '<span class="tmatual">'+esc(MC_TM_DRILL)+' &middot; '+brl(totTm)+'</span>';
   }else{
     dTm=dCat; totTm=totCat; corTm=corDaCat;
@@ -22298,7 +22371,7 @@ function renderControleMunic(){
   $('#mcTmNav').innerHTML=nav;
   $('#mcTreemap').innerHTML=mcRoscaHtml(dTm,totTm,corTm,attrTm);
   $$('#mcTmModo .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===MC_TM_MODO));
-  $('#mcPorCategoria').innerHTML=dCat.length?('<table><thead><tr><th>Categoria</th><th class="num" style="width:120px">Valor</th>'+
+  $('#mcPorCategoria').innerHTML=dCat.length?('<table><thead><tr><th>Grupo</th><th class="num" style="width:120px">Valor</th>'+
     '<th class="num" style="width:100px">% do total</th><th class="num" style="width:130px">Por militar</th></tr></thead><tbody>'+
     dCat.map(d=>'<tr><td>'+esc(d.n)+'</td><td class="num">'+brl(d.v)+'</td>'+
       '<td class="num">'+(100*d.v/totCat).toFixed(1)+'%</td>'+
@@ -22322,16 +22395,18 @@ function renderControleMunic(){
   $('#mcPrevReal').innerHTML=grafPrevReal(c);
 
   /* itens que mais pesam, com variação contra a média histórica */
+  /* por gênero + apresentação (todas as marcas e nomes de nota do mesmo gênero juntos) */
   const itens={};
   lst.forEach(g=>(g.itens||[]).forEach(i=>{
-    const k=chaveItem(i.nome);
-    if(!k)return;
-    const o=itens[k]||(itens[k]={nome:i.nome,cat:i.cat,qtd:0,valor:0,un:i.un,precos:[]});
+    if(!chaveItem(i.nome))return;
+    const pd=padraoDaCompra(i.nome,i.cat), k=pd.k;
+    const o=itens[k]||(itens[k]={k,nome:pd.nome,grupo:pd.grupo,cat:pd.grupo,ok:pd.ok,qtd:0,valor:0,un:(pd.item&&pd.item.un)||i.un,precos:[],chaves:[]});
     o.qtd+=(+i.qtd||0); o.valor+=(+i.valorTotal||0);
     if(+i.valorUnit)o.precos.push(+i.valorUnit);
+    const ck=chaveItem(i.nome); if(o.chaves.indexOf(ck)<0)o.chaves.push(ck);
   }));
   const hist={};
-  ((FOR&&FOR.precos)||[]).forEach(pz=>{(hist[pz.item]=hist[pz.item]||[]).push(+pz.valorUnit||0);});
+  ((FOR&&FOR.precos)||[]).forEach(pz=>{const k=padraoDaCompra(pz.nome||pz.item,pz.cat).k;(hist[k]=hist[k]||[]).push(+pz.valorUnit||0);});
   const top=Object.entries(itens).map(([k,o])=>{
     const med=o.precos.length?o.precos.reduce((a,b)=>a+b,0)/o.precos.length:0;
     const h=(hist[k]||[]).filter(v=>v>0);
@@ -22340,26 +22415,27 @@ function renderControleMunic(){
     return {...o,med,var_};
   }).sort((a,b)=>b.valor-a.valor).slice(0,20);
   $('#nTop').textContent=pad(top.length);
-  $('#mcTop').innerHTML=top.length?('<table><thead><tr><th>Item</th><th style="width:110px">Categoria</th>'+
+  $('#mcTop').innerHTML=top.length?('<table><thead><tr><th>Gênero</th><th style="width:130px">Grupo</th>'+
     '<th class="num" style="width:90px">Qtd</th><th class="num" style="width:110px">Preço médio</th>'+
     '<th class="num" style="width:110px">Total</th><th class="num" style="width:110px">Variação</th>'+
     '<th style="width:80px"></th></tr></thead><tbody>'+
     top.map(o=>{
       const cls=o.var_==null?'igual':(o.var_>3?'sobe':(o.var_<-3?'desce':'igual'));
       const txt=o.var_==null?'—':((o.var_>0?'+':'')+o.var_.toFixed(1)+'%');
-      return '<tr><td>'+esc(o.nome)+'</td><td class="mono">'+esc(o.cat||'—')+'</td>'+
+      return '<tr><td>'+esc(o.nome)+(o.ok?'':' <span class="pill out" title="Nome de nota ainda sem gênero do paiol">sem gênero</span>')+'</td><td>'+esc(o.grupo||'—')+'</td>'+
       '<td class="num">'+q2(o.qtd).toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+esc(o.un||'')+'</td>'+
       '<td class="num">'+brl(o.med)+'</td><td class="num">'+brl(o.valor)+'</td>'+
       '<td class="num"><span class="mcvar '+cls+'">'+txt+'</span></td>'+
-      '<td class="acts"><button class="mini del" data-itemdel="'+esc(chaveItem(o.nome))+
-      '" title="Tira este item de todas as notas e do histórico de preços">Excluir</button></td></tr>';
+      '<td class="acts"><button class="mini del" data-itemdel="'+esc(o.chaves.join('||'))+
+      '" title="Tira este gênero de todas as notas e do histórico de preços">Excluir</button></td></tr>';
     }).join('')+'</tbody></table>'):'<p class="hint" style="margin:0">Nenhum item detalhado — lance notas com itens para este quadro funcionar.</p>';
 
   /* mesmo item, fornecedores diferentes */
   const porItemForn={};
   ((FOR&&FOR.precos)||[]).forEach(pz=>{
     if(!pz.item||!pz.valorUnit)return;
-    const o=porItemForn[pz.item]||(porItemForn[pz.item]={nome:pz.nome,forn:{}});
+    const pd=padraoDaCompra(pz.nome||pz.item,pz.cat), u=planUnidade(pz.un)[0], k=pd.k+'|'+u;   /* mesma unidade na nota */
+    const o=porItemForn[k]||(porItemForn[k]={nome:pd.nome+(u&&u!=='un'?' (por '+u+')':''),forn:{}});
     const f=pz.fornNome||pz.forn||'—';
     (o.forn[f]=o.forn[f]||[]).push(+pz.valorUnit);
   });
@@ -22370,19 +22446,20 @@ function renderControleMunic(){
       dif:linhas[0].m?100*(linhas[linhas.length-1].m-linhas[0].m)/linhas[0].m:0};
   }).sort((a,b)=>b.dif-a.dif).slice(0,15);
   $$('#mcTop [data-itemdel]').forEach(b=>b.onclick=()=>{
-    const nome=b.closest('tr').firstElementChild.textContent;
+    const nome=b.closest('tr').firstElementChild.firstChild.textContent;
     confirmar('Excluir do controle','"'+nome+'" sai de todas as notas, do histórico de preços e do paiol. '+
       'O valor dele é abatido do total das notas. Use para tirar do municiamento algo que não pertence a ele.',
-      ()=>excluirItemDoControle(b.dataset.itemdel));
+      ()=>excluirItemDoControle(b.dataset.itemdel.split('||')));
   });
   $('#nComp').textContent=pad(comp.length);
-  $('#mcCompara').innerHTML=comp.length?('<table><thead><tr><th>Item</th><th>Mais barato</th>'+
+  $('#mcCompara').innerHTML=comp.length?('<table><thead><tr><th>Gênero</th><th>Mais barato</th>'+
     '<th class="num" style="width:100px">Preço</th><th>Mais caro</th><th class="num" style="width:100px">Preço</th>'+
     '<th class="num" style="width:100px">Diferença</th></tr></thead><tbody>'+
     comp.map(o=>'<tr><td>'+esc(o.nome)+'</td>'+
       '<td style="color:var(--bordo);font-size:11.5px">'+esc(o.barato.f.slice(0,26))+'</td><td class="num">'+brl(o.barato.m)+'</td>'+
       '<td style="color:var(--alert);font-size:11.5px">'+esc(o.caro.f.slice(0,26))+'</td><td class="num">'+brl(o.caro.m)+'</td>'+
-      '<td class="num"><span class="mcvar sobe">+'+o.dif.toFixed(0)+'%</span></td></tr>').join('')+
+      '<td class="num">'+(o.dif>300?'<span class="pill out" title="Diferença grande demais para ser preço: provavelmente a nota foi lida ou lançada com a unidade errada (caixa por kg, por exemplo). Confira a nota e corrija o item.">conferir a nota</span>'
+        :'<span class="mcvar sobe">+'+o.dif.toFixed(0)+'%</span>')+'</td></tr>').join('')+
     '</tbody></table>'):'<p class="hint" style="margin:0">Ainda não há item comprado em mais de um fornecedor.</p>';
 
   /* ---- quadros novos ---- */
@@ -22398,7 +22475,7 @@ function renderControleMunic(){
       const acc={}, tots={};
       outras.forEach(x=>{
         gastosDaCom(x.id).filter(g=>g.tipo!=='acerto').forEach(g=>(g.itens||[]).forEach(i=>{
-          const k=i.cat||'Outros';
+          const k=padraoDaCompra(i.nome,i.cat).grupo;
           acc[k]=(acc[k]||0)+(+i.valorTotal||0); tots[x.id]=(tots[x.id]||0)+(+i.valorTotal||0);
         }));
       });
@@ -22414,7 +22491,154 @@ function renderControleMunic(){
   $('#mcAtencao').innerHTML=alertasGestao({projFim:projFim,teto:teto,top:top,comp:comp,
     catFora:catFora.slice(0,2),abaixoMin:baixos,vencendo:vencem,orfaos:fora.length});
 
+  $('#mcConsumo').innerHTML=consumoDiarioHtml(c);
+  $('#mcCompCons').innerHTML=compraConsumoHtml(c,dCat);
+  renderSemGenero();
   renderAlertasPaiol();
+}
+
+/* ══════ consumo pelos vales ══════
+   Consumo do dia = vales de saída do dia − o que voltou deles nos vales de retorno, pelo preço gravado no vale. */
+let MC_CONS_DIA='';
+function periodoConsumo(c){
+  if(c&&c.ini){const fim=c.fim&&c.fim<hoje()?c.fim:hoje();return [c.ini,fim<c.ini?c.ini:fim];}
+  return [addDias(hoje(),-29),hoje()];
+}
+function consumoNoPeriodo(ini,fim){
+  const V=vales(), saidas=V.filter(v=>v.tipo==='saida'&&v.data>=ini&&v.data<=fim);
+  const ids=new Set(saidas.map(v=>v.id)), porDia={}, porItem={};
+  saidas.forEach(v=>{
+    const d=porDia[v.data]||(porDia[v.data]={v:0,vales:[]}); d.vales.push(v);
+    v.itens.forEach(x=>{
+      const volta=V.filter(r=>r.tipo==='retorno'&&r.origem===v.id).reduce((a,r)=>a+r.itens.filter(y=>y.item===x.item).reduce((b,y)=>b+(+y.q||0),0),0);
+      const q=Math.max(0,(+x.q||0)-volta), val=q*(+x.preco||0);
+      d.v+=val;
+      const o=porItem[x.item]||(porItem[x.item]={item:x.item,genero:x.genero,apres:x.apres,un:x.un,q:0,v:0});
+      o.q+=q; o.v+=val;
+    });
+  });
+  return {porDia,porItem,ids};
+}
+function consumoDiarioHtml(c){
+  const [ini,fim]=periodoConsumo(c), cons=consumoNoPeriodo(ini,fim);
+  const datas=[]; for(let d=ini;d<=fim&&datas.length<120;d=addDias(d,1))datas.push(d);
+  const comVale=datas.filter(d=>cons.porDia[d]);
+  if(!comVale.length)return '<p class="hint" style="margin:0">Nenhum vale de saída '+(c?'nesta comissão':'nos últimos 30 dias')+
+    '. O gráfico aparece conforme o fiel de municiamento lançar os vales (Paiol → Vales).</p>';
+  const mil=c?(+c.militares||0):(all().length||0), dias=c?diasCom(c):0;
+  const teto=c&&dias?((+c.valorPorMilitar||0)*mil/dias)||(orcadoDe(c)/dias)||0:0;
+  const vals=datas.map(d=>cons.porDia[d]?cons.porDia[d].v:0);
+  const tot=vals.reduce((a,b)=>a+b,0), med=tot/comVale.length;
+  const vv=comVale.map(d=>cons.porDia[d].v), dMax=comVale[vv.indexOf(Math.max(...vv))], dMin=comVale[vv.indexOf(Math.min(...vv))];
+  const acima=teto?comVale.filter(d=>cons.porDia[d].v>teto).length:0;
+  const kp='<div class="ckpi"><div><span>Consumido</span><b>'+brl(tot)+'</b><i>'+comVale.length+' dia'+(comVale.length>1?'s':'')+' com vale</i></div>'+
+    '<div><span>Média por dia</span><b>'+brl(med)+'</b><i>'+(teto?'teto diário '+brl(teto):'sem teto definido')+'</i></div>'+
+    '<div class="g"><span>Por militar/dia (real)</span><b>'+(mil?brl(med/mil):'—')+'</b><i>'+(teto&&mil?'teto '+brl(teto/mil):mil+' militares')+'</i></div>'+
+    '<div class="'+(acima?'r':'')+'"><span>Dias acima do teto</span><b>'+(teto?acima:'—')+'</b><i>pico em '+brDate(dMax).slice(0,5)+'</i></div></div>';
+  const W=1000,H=280,L=58,R=14,T=16,B=34, max=Math.max(...vals,teto||0)*1.12||1;
+  const bw=(W-L-R)/datas.length, Y=v=>H-B-(H-T-B)*v/max;
+  let g='';
+  for(let k=0;k<=4;k++){const v=max*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="#EFE8D6"/><text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="#6E6144">'+Math.round(v)+'</text>';}
+  const passo=Math.ceil(datas.length/31);
+  datas.forEach((d,i)=>{
+    const v=vals[i], xx=L+i*bw+bw*0.15, w=Math.max(2,bw*0.7), cor=teto&&v>teto?'#B0402D':'#CCA25A';
+    g+='<g class="barra" data-mcdia="'+d+'">'+(v?'<rect x="'+xx.toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(H-B-Y(v)).toFixed(1)+'" rx="3" fill="'+cor+'"'+(d===MC_CONS_DIA?' stroke="#3A3324" stroke-width="2"':'')+'/>':
+      '<rect x="'+xx.toFixed(1)+'" y="'+(H-B-3)+'" width="'+w.toFixed(1)+'" height="3" fill="#E3DAC4"/>')+
+      '<rect x="'+(L+i*bw).toFixed(1)+'" y="'+T+'" width="'+bw.toFixed(1)+'" height="'+(H-B-T)+'" fill="transparent"/>'+
+      (i%passo===0?'<text x="'+(xx+w/2).toFixed(1)+'" y="'+(H-B+15)+'" font-size="11" text-anchor="middle" fill="#6E6144">'+(+d.slice(8))+'</text>':'')+
+      (d===dMax&&v?'<text x="'+(xx+w/2).toFixed(1)+'" y="'+(Y(v)-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#B0402D">▲</text>':'')+
+      (d===dMin&&v&&comVale.length>1?'<text x="'+(xx+w/2).toFixed(1)+'" y="'+(Y(v)-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#557040">▼</text>':'')+
+      '<title>'+brDate(d)+' · '+(v?brl(v):'sem vale')+'</title></g>';
+  });
+  if(teto)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(teto).toFixed(1)+'" y2="'+Y(teto).toFixed(1)+'" stroke="#B0402D" stroke-width="1.6" stroke-dasharray="6 5"/>'+
+    '<text x="'+(L+4)+'" y="'+(Math.abs(Y(teto)-Y(med))<16?Math.min(Y(teto),Y(med))-6:Y(teto)-6).toFixed(1)+'" font-size="11" fill="#B0402D">teto '+esc(brl(teto))+'</text>';
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(med).toFixed(1)+'" y2="'+Y(med).toFixed(1)+'" stroke="#557040" stroke-width="2"/>'+
+    '<text x="'+(W-R)+'" y="'+(Y(med)+14).toFixed(1)+'" font-size="11" text-anchor="end" fill="#557040">média '+esc(brl(med))+'</text>';
+  let dia='';
+  if(MC_CONS_DIA&&cons.porDia[MC_CONS_DIA]){
+    const pd=cons.porDia[MC_CONS_DIA], linhas={};
+    pd.vales.forEach(v=>v.itens.forEach(x=>{
+      const volta=vales().filter(r=>r.tipo==='retorno'&&r.origem===v.id).reduce((a,r)=>a+r.itens.filter(y=>y.item===x.item).reduce((b,y)=>b+(+y.q||0),0),0);
+      const o=linhas[x.item]||(linhas[x.item]={g:x.genero,a:x.apres,un:x.un,q:0,v:0}); const q=Math.max(0,(+x.q||0)-volta);
+      o.q+=q; o.v+=q*(+x.preco||0);
+    }));
+    const L2=Object.values(linhas).filter(o=>o.q>0).sort((a,b)=>b.v-a.v);
+    dia='<div class="dia"><b>'+brDate(MC_CONS_DIA)+' · '+brl(pd.v)+' · '+pd.vales.map(v=>esc(v.num)).join(', ')+'</b>'+
+      '<p class="hint" style="margin:4px 0 8px">'+esc([...new Set(pd.vales.flatMap(v=>v.ref||[]))].join(', '))+(teto?(pd.v>teto?' · <b style="color:var(--alert)">acima do teto em '+brl(pd.v-teto)+'</b>':' · dentro do teto'):'')+'</p>'+
+      '<div class="scroller"><table><thead><tr><th>Gênero</th><th>Apresentação</th><th class="num">Qtd</th><th class="num">Valor</th></tr></thead><tbody>'+
+      L2.map(o=>'<tr><td>'+esc(o.g)+'</td><td>'+esc(o.a||'—')+'</td><td class="num">'+q2(o.q).toLocaleString('pt-BR')+' '+esc(o.un||'')+'</td><td class="num">'+brl(o.v)+'</td></tr>').join('')+
+      '</tbody></table></div></div>';
+  }
+  const itens=Object.values(cons.porItem).filter(o=>o.v>0).sort((a,b)=>b.v-a.v), top=itens.slice(0,5), m1=(top[0]&&top[0].v)||1;
+  const porGr={}; itens.forEach(o=>{const it=PAI.itens.find(i=>i.id===o.item), gr=it&&GRUPOS_PAIOL.indexOf(it.grupo)>=0?it.grupo:'A revisar';porGr[gr]=(porGr[gr]||0)+o.v;});
+  const grs=Object.entries(porGr).sort((a,b)=>b[1]-a[1]), m2=(grs[0]&&grs[0][1])||1;
+  const barra=(n,v,m,cor)=>'<div class="mcBarL"><span>'+esc(n)+'</span><div class="t"><i style="width:'+(100*v/m).toFixed(1)+'%'+(cor?';background:'+cor:'')+'"></i></div><span class="num">'+brl(v)+'</span></div>';
+  return '<div class="mcCons">'+kp+'<div class="graf"><svg viewBox="0 0 '+W+' '+H+'" width="100%" class="tmsvg">'+g+'</svg></div>'+
+    '<div class="leg"><span><i style="background:var(--brass)"></i>consumo do dia</span><span><i style="background:var(--bordo)"></i>média</span>'+
+    (teto?'<span><i style="background:none;border-top:2px dashed var(--alert);height:0"></i>teto diário</span>':'')+'<span>▲ pico · ▼ dia mais baixo</span></div>'+
+    dia+'<div class="duas"><div><h3 class="mcSub">Gêneros mais consumidos</h3>'+top.map(o=>barra(nomeGenApr(o.genero,o.apres),o.v,m1)).join('')+'</div>'+
+    '<div><h3 class="mcSub">Consumo por grupo</h3>'+grs.map(([n,v])=>barra(n,v,m2,corDaCat(n,0))).join('')+'</div></div></div>';
+}
+/* compra × consumo por grupo, na comissão */
+function compraConsumoHtml(c,dCat){
+  const [ini,fim]=periodoConsumo(c), cons=consumoNoPeriodo(ini,fim);
+  const porGr={};
+  Object.values(cons.porItem).forEach(o=>{const it=PAI.itens.find(i=>i.id===o.item), gr=it&&GRUPOS_PAIOL.indexOf(it.grupo)>=0?it.grupo:'A revisar';porGr[gr]=(porGr[gr]||0)+o.v;});
+  if(!Object.keys(porGr).length)return '<p class="hint" style="margin:0">Aparece quando houver vales de saída no período. Hoje só há compras.</p>';
+  const comp={}; (dCat||[]).forEach(d=>{comp[d.n]=d.v;});
+  const nomes=[...new Set(Object.keys(comp).concat(Object.keys(porGr)))].sort((a,b)=>ordGrupo(a)-ordGrupo(b));
+  const m=Math.max(1,...nomes.map(n=>Math.max(comp[n]||0,porGr[n]||0)));
+  const tc=nomes.reduce((a,n)=>a+(comp[n]||0),0), tu=nomes.reduce((a,n)=>a+(porGr[n]||0),0);
+  return '<div class="mcCC">'+nomes.map(n=>{
+    const a=comp[n]||0, b=porGr[n]||0, d=a-b;
+    return '<div class="mcCCl"><span>'+esc(n)+'</span><div class="t"><i style="width:'+(100*a/m).toFixed(1)+'%;background:var(--brass)" title="comprado '+esc(brl(a))+'"></i>'+
+      '<i style="width:'+(100*b/m).toFixed(1)+'%;background:var(--bordo)" title="consumido '+esc(brl(b))+'"></i></div>'+
+      '<div class="num" style="font-family:var(--mono);text-align:right">'+brl(a)+' / '+brl(b)+'<small>'+(Math.abs(d)<1?'equilibrado':(d>0?'paiol encheu '+brl(d):'paiol gastou '+brl(-d)))+'</small></div></div>';
+  }).join('')+'</div><div class="leg" style="display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px"><span><i style="display:inline-block;width:14px;height:6px;background:var(--brass);margin-right:5px"></i>comprado</span>'+
+    '<span><i style="display:inline-block;width:14px;height:6px;background:var(--bordo);margin-right:5px"></i>consumido</span></div>'+
+    '<p class="hint" style="margin:8px 2px 0">No total, comprou <b>'+brl(tc)+'</b> e consumiu <b>'+brl(tu)+'</b>: '+(tc>=tu?'o paiol cresceu '+brl(tc-tu):'o paiol diminuiu '+brl(tu-tc))+' no período.</p>';
+}
+/* itens de nota que ainda não estão ligados a um gênero do paiol */
+function renderSemGenero(){
+  const host=$('#mcSemGenero'), card=$('#cardSemGenero'); if(!host||!card)return;
+  const por={};
+  (GAS.lancamentos||[]).forEach(g=>(g.itens||[]).forEach(i=>{
+    const k=chaveItem(i.nome); if(!k)return;
+    if(padraoDaCompra(i.nome,i.cat).ok)return;
+    const o=por[k]||(por[k]={nome:String(i.nome).trim(),un:i.un,cat:i.cat,n:0,v:0}); o.n++; o.v+=(+i.valorTotal||0);
+  }));
+  const L=Object.entries(por).sort((a,b)=>b[1].v-a[1].v);
+  card.classList.toggle('hidden',!L.length);
+  $('#nSemGen').textContent=pad(L.length);
+  if(!L.length){host.innerHTML='';return;}
+  const gens=[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].sort();
+  const aps=[...new Set(PAI.itens.map(x=>x.apres).filter(Boolean))].sort();
+  host.innerHTML='<datalist id="mcSGGen">'+gens.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+    '<datalist id="mcSGApr">'+aps.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+    L.map(([k,o])=>{const s=sugerePadrao({nome:o.nome,un:o.un});
+      return '<div class="mcSG" data-sgk="'+esc(k)+'"><span>'+esc(o.nome)+'</span><span class="hint" style="margin:0">'+o.n+' nota'+(o.n>1?'s':'')+'</span>'+
+      '<span class="num" style="font-family:var(--mono)">'+brl(o.v)+'</span>'+
+      '<input type="text" list="mcSGGen" data-sg="gen" placeholder="Gênero" value="'+esc(s.gen||'')+'">'+
+      '<input type="text" list="mcSGApr" data-sg="apr" placeholder="Apresentação" value="'+esc(s.apr||'')+'">'+
+      '<button class="mini ok" type="button" data-sgok="'+esc(k)+'">Associar</button></div>';}).join('');
+  $$('#mcSemGenero [data-sgok]').forEach(b=>b.onclick=async()=>{
+    const row=b.closest('.mcSG'), o=por[b.dataset.sgok];
+    const gen=row.querySelector('[data-sg="gen"]').value.trim(), apr=row.querySelector('[data-sg="apr"]').value.trim()||'unidade';
+    if(!gen){toast('Informe o gênero.',true);return;}
+    const antes=JSON.stringify(PAI);
+    itemPadronizado({nome:o.nome,gen,apr,un:o.un,cat:o.cat});
+    if(await salvar('paiol',PAI)){toast('"'+o.nome+'" agora é '+nomeGenApr(gen,apr)+' em todo o histórico.');renderControleMunic();}
+    else{PAI=JSON.parse(antes);toast('Não foi possível gravar.',true);}
+  });
+}
+/* "O que merece atenção" leva ao Paiol já filtrado (o card "Atenção no paiol" saiu: o Paiol mostra isso) */
+function irAoPaiolFiltrado(f){
+  PE_F=f||'';
+  const b=document.querySelector('#subMunic [data-sub="paiol"]'); if(b)b.click();
+  const e=document.querySelector('#subPaiol [data-sub="controle"]'); if(e)e.click();
+  $$('[data-pef]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pef===PE_F?'true':'false'));
+  renderPaiol();
+  const alvo=$('#listPaiol'); if(alvo&&alvo.scrollIntoView)alvo.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---- cliques dos instrumentos ---- */
@@ -22434,6 +22658,9 @@ document.addEventListener('click',e=>{
   if(cc){MC_COM=cc.dataset.cmpcom;MC_COM_AUTO=false;MC_TM_DRILL='';renderControleMunic();
     const kp=$('#mcKpis');if(kp&&kp.scrollIntoView)kp.scrollIntoView({behavior:'smooth',block:'center'});return;}
   const ai=e.target.closest('[data-alrtir]');
+  if(ai&&/^paiol-/.test(ai.dataset.alrtir)){irAoPaiolFiltrado(ai.dataset.alrtir.slice(6));return;}
+  const dc=e.target.closest('[data-mcdia]');
+  if(dc){MC_CONS_DIA=MC_CONS_DIA===dc.dataset.mcdia?'':dc.dataset.mcdia;$('#mcConsumo').innerHTML=consumoDiarioHtml(comPorId(MC_COM));return;}
   if(ai){
     const destino={proj:'#mcLinha',top:'#mcTop',comp:'#mcCompara',tm:'#mcTreemap',
       paiol:'#mcAlertas',orfaos:'#mcOrfaos'}[ai.dataset.alrtir];
@@ -22504,17 +22731,17 @@ function planPerfil(c){
   gastosDaCom(c.id).filter(g=>g.tipo!=='acerto').forEach(g=>{
     const its=(g.itens||[]).filter(i=>+i.valorTotal>0);
     const soma=its.reduce((a,i)=>a+(+i.valorTotal),0);
-    if(!soma){ const k=g.cat||'Outros'; cat[k]=(cat[k]||0)+(+g.valor||0); return; }
+    if(!soma){ const k=GRUPO_DA_CAT[g.cat]||'A revisar'; cat[k]=(cat[k]||0)+(+g.valor||0); return; }
     /* a soma das categorias tem de bater com o que saiu do caixa. Diferença
        pequena (desconto, frete) é rateada entre os itens; nota com item
        faltando (itens bem abaixo do total) leva o resto pra categoria dela. */
     const valor=+g.valor||0, f=valor/soma, rateia=(f>0.5&&f<1.5)||valor<soma;
     its.forEach(i=>{
-      const k=i.cat||'Outros', [u,m]=planUnidade(i.un);
+      const k=padraoDaCompra(i.nome,i.cat).grupo, [u,m]=planUnidade(i.un);
       cat[k]=(cat[k]||0)+(+i.valorTotal)*(rateia?f:1);
       const o=qtd[k]||(qtd[k]={}); o[u]=(o[u]||0)+(+i.qtd||0)*m;
     });
-    if(!rateia){ const k=g.cat||'Outros'; cat[k]=(cat[k]||0)+(valor-soma); }
+    if(!rateia){ const k=GRUPO_DA_CAT[g.cat]||(its[0]&&padraoDaCompra(its[0].nome,its[0].cat).grupo)||'A revisar'; cat[k]=(cat[k]||0)+(valor-soma); }
   });
   const total=Object.values(cat).reduce((a,b)=>a+b,0);
   const ref=planEncerrada(c)?c.fim:hoje();
@@ -22832,7 +23059,7 @@ function renderPlanejamento(){
   if(PLAN_CAT&&!e.cats.some(c=>c.n===PLAN_CAT))PLAN_CAT='';
   $('#plRosca').innerHTML=mcRoscaHtml(e.cats.map(c=>({n:c.n,v:c.v})),e.total,corDaCat,d=>planAttr(d.n));
   $('#plBarras').innerHTML=planBarrasHtml(e.cats);
-  $('#plTabela').innerHTML='<table><thead><tr><th>Categoria</th><th class="num">Estimado</th><th class="num">Faixa</th>'+
+  $('#plTabela').innerHTML='<table><thead><tr><th>Grupo</th><th class="num">Estimado</th><th class="num">Faixa</th>'+
     '<th class="num">% do total</th><th>Quantidade estimada</th></tr></thead><tbody>'+
     e.cats.map(c=>'<tr '+planAttr(c.n)+' style="cursor:pointer'+(c.n===PLAN_CAT?';background:rgba(204,162,90,.16)':'')+'">'+
       '<td>'+esc(c.n)+'</td><td class="num">'+brl(c.v)+'</td>'+
@@ -22841,6 +23068,7 @@ function renderPlanejamento(){
     '<tr><td style="font-weight:600">Total</td><td class="num" style="font-weight:600">'+brl(e.total)+'</td>'+
     '<td class="num" style="font-size:11.5px">'+brl(e.min)+' a '+brl(e.max)+'</td><td class="num">100%</td><td></td></tr></tbody></table>';
 
+  renderListaCompras(base);
   $('#plDetalheCard').classList.toggle('hidden',!PLAN_CAT);
   if(PLAN_CAT){
     $('#plDetalheTit').textContent=PLAN_CAT+' — de onde veio a estimativa';
@@ -22874,6 +23102,98 @@ function renderPlanejamento(){
     if(PLAN_CAT&&d&&d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'start'});
   });
 })();
+
+/* ══════ Lista de compras ══════
+   Consumo por militar/dia de cada gênero, medido nos vales das comissões da base (saída − retorno).
+   Gênero sem vale nessas comissões: as compras delas, na mesma unidade do item do paiol ("pelas compras").
+   × dias × militares planejados − o que o paiol tem = comprar. Preço: o último gravado no item do paiol. */
+let PL_LISTA=[];
+function listaCompras(base,dias,mil){
+  const cons={}, compras={}; let mdV=0, mdC=0;
+  base.forEach(p=>{
+    const c=p.c, fim=c.fim||hoje(), r=consumoNoPeriodo(c.ini,fim);
+    mdC+=p.md;
+    if(Object.keys(r.porItem).length){mdV+=p.md; Object.values(r.porItem).forEach(o=>{cons[o.item]=(cons[o.item]||0)+o.q;});}
+    gastosDaCom(c.id).filter(g=>g.tipo!=='acerto').forEach(g=>(g.itens||[]).forEach(i=>{
+      const pd=padraoDaCompra(i.nome,i.cat); if(!pd.item)return;
+      const [u,m]=planUnidade(i.un), [ui]=planUnidade(pd.item.un);
+      if(u!==ui)return;                                         /* unidade diferente da do paiol: não dá para somar */
+      compras[pd.item.id]=(compras[pd.item.id]||0)+(+i.qtd||0)*m/(planUnidade(pd.item.un)[1]||1);
+    }));
+  });
+  const inteiro=un=>!/^(kg|g|l|ml|lt)$/i.test(String(un||'').trim());
+  const L=[];
+  PAI.itens.forEach(it=>{
+    if(!it.genero)return;
+    let taxa=0, fonte='';
+    if(mdV&&cons[it.id]>0){taxa=cons[it.id]/mdV;fonte='vales';}
+    else if(mdC&&compras[it.id]>0){taxa=compras[it.id]/mdC;fonte='compras';}
+    if(!taxa)return;
+    let precisa=taxa*dias*mil; precisa=inteiro(it.un)?Math.ceil(precisa-1e-9):q2(precisa);
+    const tem=Math.max(0,+it.qtd||0);
+    let comprar=Math.max(0,precisa-tem); comprar=inteiro(it.un)?Math.ceil(comprar-1e-9):q2(comprar);
+    const preco=+it.preco||0;
+    L.push({it,nome:it.genero,apr:it.apres||'',grupo:GRUPOS_PAIOL.indexOf(it.grupo)>=0?it.grupo:'A revisar',un:it.un||'un',
+      taxa,precisa,tem,comprar,preco,valor:q2(comprar*preco),fonte});
+  });
+  L.sort((a,b)=>ordGrupo(a.grupo)-ordGrupo(b.grupo)||a.nome.localeCompare(b.nome)||a.apr.localeCompare(b.apr));
+  return {L,mdV,mdC,nV:base.filter(p=>Object.keys(consumoNoPeriodo(p.c.ini,p.c.fim||hoje()).porItem).length).length};
+}
+function renderListaCompras(base){
+  const host=$('#plLista'); if(!host)return;
+  const r=listaCompras(base||[],PLAN_DIAS||0,PLAN_MIL||0); PL_LISTA=r.L;
+  const aComprar=r.L.filter(x=>x.comprar>0), tot=aComprar.reduce((a,x)=>a+x.valor,0), semPreco=aComprar.filter(x=>!x.preco).length;
+  $('#nPlLista').textContent=pad(aComprar.length);
+  if(!r.L.length){$('#plLKpis').innerHTML='';host.innerHTML='<p class="hint" style="margin:0">Sem consumo medido: marque na base comissões com vales ou com notas lançadas com itens.</p>';return;}
+  const sobra=PLAN_VERBA-tot, dm=PLAN_DIAS*PLAN_MIL;
+  $('#plLKpis').innerHTML=[['Gêneros a comprar',aComprar.length+' de '+r.L.length,'o resto o paiol já tem'],
+    ['Valor da lista',brl(tot),semPreco?semPreco+' sem preço no paiol':'pelo último preço pago'],
+    PLAN_VERBA>0?[sobra<0?'Falta na verba':'Sobra da verba',brl(Math.abs(sobra)),'verba '+brl(PLAN_VERBA)]:['Verba','—','informe acima para comparar'],
+    ['Por militar/dia',dm?brl(tot/dm):'—','só o que vai ser comprado']]
+    .map((k,i)=>'<div class="kpi"><span>'+k[0]+'</span><b style="font-size:18px'+(i===2&&PLAN_VERBA>0?';color:'+(sobra<0?'var(--alert)':'var(--bordo)'):'')+'">'+k[1]+'</b><span style="text-transform:none;letter-spacing:0;font-size:11.5px">'+k[2]+'</span></div>').join('');
+  const fmt=(v,un)=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+esc(un);
+  const tag=x=>x.fonte==='compras'?'<span class="plLtag" title="Sem vale desse gênero nas comissões da base: a conta usa as compras">pelas compras</span>':'';
+  let g='', tab='', cards='';
+  r.L.forEach(x=>{
+    if(x.grupo!==g){g=x.grupo;tab+='<tr><td colspan="8" style="background:#EFE6CF;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dest)">'+esc(g)+'</td></tr>';
+      cards+='<h3 class="mcSub" style="margin-top:12px">'+esc(g)+'</h3>';}
+    const c=x.comprar>0;
+    tab+='<tr><td>'+esc(x.nome)+tag(x)+'</td><td>'+esc(x.apr||'—')+'</td><td class="num">'+(+x.taxa).toLocaleString('pt-BR',{maximumFractionDigits:3,minimumFractionDigits:x.taxa<1?3:0})+' '+esc(x.un)+'</td><td class="num">'+fmt(x.precisa,x.un)+'</td>'+
+      '<td class="num">'+fmt(x.tem,x.un)+'</td><td class="num '+(c?'plCompra':'plTem')+'">'+(c?fmt(x.comprar,x.un):'tem')+'</td>'+
+      '<td class="num">'+(x.preco?brl(x.preco):'—')+'</td><td class="num">'+(c&&x.preco?brl(x.valor):'—')+'</td></tr>';
+    cards+='<div class="mCard"><b>'+esc(x.nome)+'</b>'+(x.apr?' · '+esc(x.apr):'')+tag(x)+'<div class="q"><span>precisa '+fmt(x.precisa,x.un)+' · tem '+fmt(x.tem,x.un)+'</span>'+
+      '<span class="'+(c?'plCompra':'plTem')+'">'+(c?'comprar '+fmt(x.comprar,x.un)+(x.preco?' · '+brl(x.valor):''):'já tem')+'</span></div></div>';
+  });
+  host.innerHTML='<div class="scroller mSoPc"><table><thead><tr><th>Gênero</th><th>Apresentação</th><th class="num">Por militar/dia</th><th class="num">Precisa</th><th class="num">Tem no paiol</th><th class="num">Comprar</th><th class="num">Último preço</th><th class="num">Valor</th></tr></thead><tbody>'+tab+
+    '<tr><td colspan="7" style="text-align:right;font-weight:600">Total da lista</td><td class="num" style="font-weight:600">'+brl(tot)+'</td></tr></tbody></table></div>'+
+    '<div class="mSoCel">'+cards+'<p style="text-align:right;font-weight:600;margin:8px 2px 0">Total da lista: '+brl(tot)+'</p></div>'+
+    '<p class="hint" style="margin:10px 2px 0">Base: '+(r.nV?'vales de <b>'+r.nV+' comiss'+(r.nV>1?'ões':'ão')+'</b>':'<b>nenhuma comissão com vale ainda</b>')+
+    ' da base marcada lá embaixo'+(r.L.some(x=>x.fonte==='compras')?'; o que está marcado "pelas compras" usa as notas lançadas':'')+
+    '. Unidade inteira (un, pacote) sobe para a embalagem cheia. A conversão para comissão na sede não entra na lista.</p>';
+}
+function listaComprasLinhas(){
+  return PL_LISTA.filter(x=>x.comprar>0);
+}
+if($('#plLCsv'))$('#plLCsv').onclick=()=>{
+  const L=listaComprasLinhas(); if(!L.length){toast('Nada a comprar com esses números.',true);return;}
+  const rows=[['Grupo','Gênero','Apresentação','Comprar','Un','Tem no paiol','Precisa','Último preço','Valor','Base']];
+  L.forEach(x=>rows.push([x.grupo,x.nome,x.apr,String(x.comprar).replace('.',','),x.un,String(x.tem).replace('.',','),String(x.precisa).replace('.',','),
+    String(x.preco.toFixed(2)).replace('.',','),String(x.valor.toFixed(2)).replace('.',','),x.fonte]));
+  baixarTexto(csv(rows),'Lista_de_compras_'+PLAN_DIAS+'dias_'+PLAN_MIL+'mil.csv');
+};
+if($('#plLPdf'))$('#plLPdf').onclick=()=>{
+  const L=listaComprasLinhas(); if(!L.length){toast('Nada a comprar com esses números.',true);return;}
+  try{
+    const D=new Pdf();
+    let y=tituloPdf(D,cabecalhoPdf(D),'LISTA DE COMPRAS DE GÊNEROS',
+      PLAN_DIAS+' dias · '+PLAN_MIL+' militares · '+(PLAN_TIPO==='sede'?'na sede':'fora da sede')+' · gerada em '+brDate(hoje()));
+    const linhas=L.map(x=>[x.grupo,x.nome,x.apr||'—',(+x.comprar).toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+x.un,x.preco?brl(x.preco):'—',x.preco?brl(x.valor):'—']);
+    const tot=L.reduce((a,x)=>a+x.valor,0);
+    linhas.push(['','','','','TOTAL',brl(tot)]);
+    y=D.tabela({x:14,y:y+4,larguras:[30,52,28,26,23,23],cabecalho:['Grupo','Gênero','Apresentação','Comprar','Preço','Valor'],linhas,centralizar:[3],size:8.6,margemBaixo:5});
+    entregarPdf(D.bytes(),'Lista_de_compras_'+PLAN_DIAS+'dias_'+PLAN_MIL+'mil.pdf');
+  }catch(e){toast('Falhou ao montar o PDF: '+(e&&e.message?e.message:'erro'),true);}
+};
 
 /* ===== municiamento ===== */
 function renderMunic(){
@@ -22961,6 +23281,7 @@ function periodoMunic(){
   return {ini:c.ini,fim:c.fim||'9999-12-31',rotulo:(c.nome||'comissão')};
 }
 function renderAlertasPaiol(){
+  if(!$('#mcAlertas'))return;                 /* o card saiu do Controle Geral; o Paiol mostra isso */
   const baixos=PAI.itens.filter(i=>+i.min>0&&+i.qtd<=+i.min);
   const vencendo=PAI.itens.filter(i=>i.val&&i.val<=addDias(hoje(),15));
   const alertas=baixos.map(i=>['red','Estoque baixo',i.nome+' — saldo '+q2(i.qtd)+' '+i.un+' (mínimo '+q2(i.min)+')'])
