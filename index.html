@@ -1682,7 +1682,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 @media (max-width:640px){#lqcCPend .lqcPendDif{grid-template-columns:minmax(0,1fr)}}
 .lqcGrupo{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden}
 .lqcGrupoTit{background:#F3E9D2;padding:6px 12px;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--dest)}
-.lqcItem{display:grid;grid-template-columns:190px 1fr 64px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
+.lqcItem{display:grid;grid-template-columns:230px 1fr;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
 .lqcItem:first-of-type{border-top:0}
 .lqcNome{font-size:13px;color:var(--ink)}
 .lqcNome b{color:var(--brass)}
@@ -1691,9 +1691,49 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 .lqcParte{display:inline-flex;gap:5px;padding-left:6px;margin-left:2px;border-left:1px dashed var(--line)}
 .lqcCtl .lqcIn{width:150px !important;flex:0 0 auto;padding:5px 8px;font:13px var(--mono);min-height:0}
 .lqcCtl .lqcSel{width:auto !important;flex:0 0 auto;padding:4px 6px;font:13px var(--mono)}
-.lqcVal{font:700 14px var(--mono);text-align:center;color:var(--bordo);background:#FBF6E9;border-radius:6px;padding:4px 2px}
-.lqcVal.vazio{color:var(--line);font-weight:400}
-@media (max-width:700px){.lqcItem{grid-template-columns:1fr 56px}.lqcCtl{grid-column:1/-1;grid-row:2}}
+.lqcVal{display:inline-block;margin-left:6px;font:700 13px var(--mono);color:var(--bordo);background:#E9F0E2;border:1px solid #C9D8BC;border-radius:6px;padding:1px 8px;vertical-align:1px}
+.lqcVal.vazio{display:none}
+@media (max-width:700px){.lqcItem{grid-template-columns:1fr}.lqcCtl{grid-column:1/-1;grid-row:2}}
+/* grupos recolhíveis da Folha A */
+.lqcGrupoTit{display:flex;align-items:center;gap:8px;width:100%;border:0;cursor:pointer;text-align:left}
+.lqcGrupoTit .lqcGrN{margin-left:auto;font:600 11px var(--mono);letter-spacing:0;color:var(--muted);text-transform:none}
+.lqcGrupoTit .lqcGrN.ok{color:var(--bordo)}
+.lqcGrupoTit::before{content:'▾';font-size:12px;color:var(--dest);transition:transform .15s}
+.lqcGrupo.fechado .lqcGrupoTit::before{transform:rotate(-90deg)}
+.lqcGrupo.fechado .lqcItem{display:none}
+/* os três botões de ação: linha própria, cada um com um terço */
+.lqcEstado{margin:2px 0 8px}
+.lqcFerr{display:flex;gap:8px;margin:0 0 10px}
+.lqcFerrBt{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border:1px solid var(--brass);border-radius:10px;background:#FFFBF0;color:var(--ink);font:600 11.5px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-align:center;line-height:1.2}
+.lqcFerrBt svg{flex:0 0 auto;color:var(--dest)}
+.lqcFerrBt:hover{background:#F3E9D2}
+/* cartões no celular, tabela no computador */
+.lqcSoCel{display:none}
+.lqcCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.lqcCardTopo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 6px}
+.lqcCardTopo b{font:600 13px var(--mono);color:var(--ink)}
+.lqcCardTopo span{font-size:12.5px;color:var(--muted)}
+.lqcCardTxt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.lqcCardIts{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.lqcCardIts span{white-space:nowrap}
+.lqcCardIts b{font-family:var(--mono);color:var(--bordo)}
+.lqcCardBts{display:flex;gap:8px;margin-top:8px}
+.lqcCardBts .mini{flex:1 1 0;padding:8px}
+.lqcRotC{display:none}
+@media (max-width:700px){
+  .lqcSoPc{display:none}
+  .lqcSoCel{display:block}
+  .lqcChip{padding:8px 12px !important;min-height:38px;min-width:38px;font-size:13px !important}
+  .lqcCtl{gap:7px}
+  .lqcCtl .lqcIn,.lqcCtl .lqcSel{min-height:38px}
+  .lqcPe{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:10px 16px;background:rgba(251,247,236,.97);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(58,51,36,.08)}
+  .lqcPe .btn{flex:1 1 auto}
+  #subLqc{flex-wrap:nowrap;gap:4px}
+  #subLqc button{padding:7px 9px;flex:1 1 auto;min-width:0;white-space:nowrap}
+  .lqcRotL{display:none}
+  .lqcRotC{display:inline}
+  .lqcFerrBt{flex-direction:column;gap:4px;padding:8px 4px;font-size:10.5px}
+}
 .lqcTabA{border-collapse:collapse;font-size:12px;min-width:520px}
 .lqcTabA th,.lqcTabA td{border:1px solid var(--line);padding:3px 6px}
 .lqcTabA th{font:600 11px var(--mono);background:#F3E9D2}
@@ -2881,12 +2921,12 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 
   <div id="secom-lqc" class="hidden">
     <div class="subtabs" id="subLqc">
-      <button data-sub="simb" aria-selected="true">Simbologia Padrão</button>
-      <button data-sub="A" aria-selected="false">Folha A</button>
-      <button data-sub="B" aria-selected="false">Folha B</button>
+      <button data-sub="simb" aria-selected="true"><span class="lqcRotL">Simbologia Padrão</span><span class="lqcRotC">Simbologia</span></button>
+      <button data-sub="A" aria-selected="false"><span class="lqcRotL">Folha A</span><span class="lqcRotC">A</span></button>
+      <button data-sub="B" aria-selected="false"><span class="lqcRotL">Folha B</span><span class="lqcRotC">B</span></button>
       <button data-sub="hist" aria-selected="false">Histórico</button>
       <button data-sub="exp" aria-selected="false">Exportar</button>
-      <button data-sub="cfg" aria-selected="false">Configuração</button>
+      <button data-sub="cfg" aria-selected="false"><span class="lqcRotL">Configuração</span><span class="lqcRotC">Config.</span></button>
     </div>
 
     <div class="card reveal" id="lqcSimb">
@@ -2901,7 +2941,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div class="lqcLinha">
         <label>Data<input type="hidden" id="lqcAData"><input type="text" id="lqcADataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
         <label>Quarto<select id="lqcAQuarto"></select></label>
-        <label class="hidden" id="lqcAOutroL">Outro quarto<input type="text" id="lqcAOutro" placeholder="ex. 20-24" maxlength="5"></label>
         <label class="lqcResp">Responsável<select id="lqcAResp"></select></label>
       </div>
       <div class="lqcLinha">
@@ -2910,21 +2949,21 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <label>Viagem de<select id="lqcAViagem"></select></label>
         <label>Para<select id="lqcAPara"></select></label>
       </div>
-      <div class="lqcAcoes">
-        <span id="lqcAEstado" class="hint"></span>
-        <button class="mini" id="lqcAClimaBt" type="button" title="Busca vento e vaga do porto (mesma fonte do Painel · Vento/Onda) para o dia e o quarto">Mar e vento do porto</button>
-        <button class="mini" id="lqcACopia" type="button">Copiar do quarto anterior</button>
-        <button class="mini" id="lqcALimpa" type="button">Limpar</button>
+      <p id="lqcAEstado" class="hint lqcEstado"></p>
+      <div class="lqcFerr">
+        <button class="lqcFerrBt" id="lqcAClimaBt" type="button" title="Busca vento e vaga do porto (mesma fonte do Painel · Vento/Onda) para o dia e o quarto"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg><span>Mar e vento do porto</span></button>
+        <button class="lqcFerrBt" id="lqcACopia" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copiar do quarto anterior</span></button>
+        <button class="lqcFerrBt" id="lqcALimpa" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg><span>Limpar</span></button>
       </div>
       <p id="lqcAClima" class="hint lqcClima"></p>
       <div id="lqcAAlerta" class="lqcAlerta hidden" role="alert"></div>
       <div id="lqcAItens"></div>
-      <div class="lqcAcoes">
+      <div class="lqcAcoes lqcPe" id="lqcAPe">
         <button class="mini del hidden" id="lqcAExclui" type="button">Excluir este quarto</button>
         <button class="btn" id="lqcAGrava" type="button">Gravar quarto</button>
       </div>
       <h3 class="lqcSub">Folha A do dia</h3>
-      <div class="scroller" id="lqcADia"></div>
+      <div id="lqcADia"></div>
     </div>
 
     <div class="card reveal hidden" id="lqcB">
@@ -2933,7 +2972,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div class="lqcLinha">
         <label>Data<input type="hidden" id="lqcBData"><input type="text" id="lqcBDataBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
         <label>Quarto<select id="lqcBQuarto"></select></label>
-        <label class="hidden" id="lqcBOutroL">Outro quarto<input type="text" id="lqcBOutro" placeholder="ex. 15-18" maxlength="5"></label>
         <label class="lqcResp">Responsável<select id="lqcBResp"></select></label>
       </div>
       <div class="lqcFrases">
@@ -2969,7 +3007,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         <button class="btn" id="lqcBGrava" type="button">Gravar ocorrência</button>
       </div>
       <h3 class="lqcSub">Ocorrências do mês <span class="n" id="nLqcB">0</span></h3>
-      <div class="scroller" id="lqcBLista"></div>
+      <div id="lqcBLista"></div>
     </div>
 
     <div class="card reveal hidden" id="lqcH">
@@ -20457,7 +20495,9 @@ $('#lqcCQtSalvar').onclick=async()=>{
   if(LQC_LOC&&Array.isArray(LQC_LOC.frases))novo.frases=LQC_LOC.frases;
   if(await salvar('lqc_locais',novo)){
     LQC_LOC=novo; LQC.cfgQt=Q.slice();
-    [['#lqcAQuarto','#lqcAOutro'],['#lqcBQuarto','#lqcBOutro']].forEach(([id,out])=>{const sel=$(id); if(sel){const a=sel.value; lqcOpcoesQuarto(sel,a==='outro'?$(out).value.trim():a);}});
+    /* o quarto escolhido no formulário que saiu da lista dá lugar ao quarto de agora */
+    [['#lqcAQuarto','fa'],['#lqcBQuarto','fb']].forEach(([id,k])=>{const sel=$(id); if(sel){const a=sel.value;
+      lqcOpcoesQuarto(sel,Q.includes(a)?a:lqcQuartoAgora()); LQC[k].quarto=sel.value;}});
     lqcRenderQtCfg(); toast('Quartos gravados.');
   }
 };
@@ -20478,8 +20518,9 @@ function lqcOpcoesResp(sel,atual){
 }
 function lqcOpcoesQuarto(sel,atual){
   const L=lqcQuartos();
-  sel.innerHTML=L.map(q=>'<option>'+q+'</option>').join('')+'<option value="outro">Outro…</option>';
-  sel.value=L.includes(atual)?atual:'outro';
+  const extra=atual&&!L.includes(atual)?[atual]:[];      /* registro antigo com quarto que saiu da lista */
+  sel.innerHTML=L.concat(extra).map(q=>'<option>'+esc(q)+'</option>').join('');
+  sel.value=atual||sel.options[0]&&sel.options[0].value||'';
 }
 function lqcPrepara(){
   LQC.pronto=true;
@@ -20562,7 +20603,7 @@ function lqcMarVento(d,data,quarto){
 }
 async function lqcPreencheClima(forca){
   const f=LQC.fa, st=$('#lqcAClima'); if(!st)return;
-  const porto=$('#lqcAPorto').value.trim(), data=f.data, quarto=lqcQuartoDe('#lqcAQuarto','#lqcAOutro');
+  const porto=$('#lqcAPorto').value.trim(), data=f.data, quarto=lqcQuartoDe('#lqcAQuarto');
   if(!forca&&f.id){st.textContent='';return;}               /* quarto já gravado: não mexe no que está lá */
   if(!porto){st.textContent='Informe o porto para puxar mar e vento do local.';return;}
   const loc=lqcLocal(porto);
@@ -20592,9 +20633,7 @@ async function lqcPreencheClima(forca){
 }
 
 /* ── Folha A: editor dos 30 itens ── */
-function lqcQuartoDe(selId,outroId){
-  const v=$(selId).value; return v==='outro'?$(outroId).value.trim():v;
-}
+function lqcQuartoDe(selId){return $(selId).value;}
 function lqcValPartes(it,v){
   const toks=String(v||'').split('-').filter(Boolean);
   return it.partes.map(p=>{const t=toks.find(x=>p.some(o=>o[0]===x));return t||'';});
@@ -20683,21 +20722,44 @@ function lqcAtualizaAlerta(){
   box.innerHTML='<b>O quarto NÃO foi gravado.</b> Falta preencher '+r.falta.length+' campo'+(r.falta.length>1?'s':'')+' da Folha A. '+
     'Para o que não se aplica, marque "—".<ul>'+r.falta.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
 }
+/* Grupo aberto ou fechado. Sem escolha de quem preenche: com o navio em porto (porto escolhido, sem viagem),
+   "Navio em viagem" começa fechado; navegando (viagem de/para), "Navio porto" começa fechado. Um toque no
+   título abre ou fecha, e a escolha vale até trocar de dia ou de quarto. Grupo com item faltando abre sempre. */
+function lqcGrupoAberto(i,g,faltas){
+  const f=LQC.fa, man=(f.grpMan||{})[i];
+  if(faltas.some(n=>n>=g[0]&&n<=g[1]))return true;
+  if(man!=null)return man;
+  const porto=($('#lqcAPorto')&&$('#lqcAPorto').value.trim())||'', viagem=($('#lqcAViagem')&&$('#lqcAViagem').value.trim())||'';
+  const nome=g[2].toLowerCase();
+  if(nome.indexOf('viagem')>=0&&porto&&!viagem)return false;
+  if(nome.indexOf('porto')>=0&&viagem&&!porto)return false;
+  return true;
+}
 function lqcRenderItens(){
   const f=LQC.fa;
   lqcAtualizaAlerta();
-  $('#lqcAItens').innerHTML=LQC_GRUPOS.map(([a,b,g])=>'<div class="lqcGrupo"><div class="lqcGrupoTit">'+g+'</div>'+
-    LQC_ITENS.slice(a-1,b).map(it=>{
+  const faltas=f.verFaltas?lqcFaltasA().itens:[];
+  $('#lqcAItens').innerHTML=LQC_GRUPOS.map((g,gi)=>{
+    const [a,b,nome]=g, its=LQC_ITENS.slice(a-1,b), feitos=its.filter(it=>String(f.itens[it.n]||'').trim()).length;
+    const aberto=lqcGrupoAberto(gi,g,faltas);
+    return '<div class="lqcGrupo'+(aberto?'':' fechado')+'"><button type="button" class="lqcGrupoTit" data-lqcgrp="'+gi+'" aria-expanded="'+aberto+'">'+
+      esc(nome)+'<span class="lqcGrN'+(feitos===its.length?' ok':'')+'">'+feitos+' de '+its.length+' marcados</span></button>'+
+    its.map(it=>{
       const v=f.itens[it.n]||'';
-      return '<div class="lqcItem'+(f.verFaltas&&lqcFaltasA().itens.includes(it.n)?' lqcFalta':'')+'" title="'+esc(it.simb)+'"><div class="lqcNome"><b>'+it.n+'.</b> '+esc(it.nome)+'</div>'+
-        '<div class="lqcCtl">'+lqcCtlHtml(it,v)+'</div><div class="lqcVal'+(v?'':' vazio')+'">'+esc(v||'·')+(f.auto&&f.auto[it.n]&&v?'<i class="lqcAuto" title="Veio do porto (modelo de vento e ondas). Edite se estiver diferente.">auto</i>':'')+'</div></div>';
-    }).join('')+'</div>').join('');
+      return '<div class="lqcItem'+(faltas.includes(it.n)?' lqcFalta':'')+'" title="'+esc(it.simb)+'"><div class="lqcNome"><b>'+it.n+'.</b> '+esc(it.nome)+
+        '<span class="lqcVal'+(v?'':' vazio')+'">'+esc(v||'·')+(f.auto&&f.auto[it.n]&&v?'<i class="lqcAuto" title="Veio do porto (modelo de vento e ondas). Edite se estiver diferente.">auto</i>':'')+'</span></div>'+
+        '<div class="lqcCtl">'+lqcCtlHtml(it,v)+'</div></div>';
+    }).join('')+'</div>';
+  }).join('');
 }
 function lqcSetItem(n,v){
   if(v)LQC.fa.itens[n]=v; else delete LQC.fa.itens[n];
   if(LQC.fa.auto)delete LQC.fa.auto[n];                     /* editou à mão: deixa de ser "auto" */
 }
 function lqcCliqueItem(e){
+  const gt=e.target.closest('[data-lqcgrp]');
+  if(gt){const i=+gt.dataset.lqcgrp, g=gt.closest('.lqcGrupo');
+    LQC.fa.grpMan=LQC.fa.grpMan||{}; LQC.fa.grpMan[i]=g.classList.contains('fechado'); lqcRenderItens(); return;}
   const b=e.target.closest('.lqcChip'); if(!b)return;
   const n=+b.dataset.n, it=lqcItem(n), v=b.dataset.v, atual=LQC.fa.itens[n]||'';
   if(b.dataset.k==='cj-a'||b.dataset.k==='cj-b'){
@@ -20732,6 +20794,10 @@ function lqcEntradaItem(e){
     else lqcSetItem(+el.dataset.n,el.value.trim());
     const val=el.closest('.lqcItem').querySelector('.lqcVal'); const v=LQC.fa.itens[+el.dataset.n]||'';
     val.textContent=v||'·'; val.classList.toggle('vazio',!v);
+    const gr=el.closest('.lqcGrupo'), gn=gr&&gr.querySelector('.lqcGrN');
+    if(gn){const g=LQC_GRUPOS[+gr.querySelector('[data-lqcgrp]').dataset.lqcgrp], its=LQC_ITENS.slice(g[0]-1,g[1]);
+      const feitos=its.filter(it=>String(LQC.fa.itens[it.n]||'').trim()).length;
+      gn.textContent=feitos+' de '+its.length+' marcados'; gn.classList.toggle('ok',feitos===its.length);}
     el.closest('.lqcCtl').querySelectorAll('.lqcChip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===v?'true':'false'));
     if(LQC.fa.verFaltas){lqcAtualizaAlerta(); el.closest('.lqcItem').classList.toggle('lqcFalta',lqcFaltasA().itens.includes(+el.dataset.n));}
   }
@@ -20748,7 +20814,7 @@ function lqcCarregaFormA(){
   const r=lqcDoMes(lqcYm(f.data)).find(x=>x.folha==='A'&&x.data===f.data&&x.quarto===q);
   const doDia=lqcDoMes(lqcYm(f.data)).filter(x=>x.folha==='A'&&x.data===f.data);
   const cabDia=(doDia.find(x=>x.dados&&x.dados.cab&&(x.dados.cab.porto||x.dados.cab.navio))||{}).dados;
-  f.auto={}; f.verFaltas=false;
+  f.auto={}; f.verFaltas=false; f.grpMan={};
   if(r){f.id=r.id;f.itens=Object.assign({},r.dados.itens||{});f.resp_id=r.resp_id||f.resp_id;f.cab=Object.assign({},f.cab,r.dados.cab||{});}
   else{f.id=0;f.itens={};if(cabDia)f.cab=Object.assign({},f.cab,cabDia.cab);}
   $('#lqcAEstado').innerHTML=r?esc('Quarto já gravado por '+(r.resp||r.por||'—')+' · editando')+(lqcPend(r)?' '+lqcPendTag(r):''):'Quarto novo';
@@ -20758,8 +20824,6 @@ async function lqcRenderA(recarrega){
   const f=LQC.fa;
   setDataDia('lqcAData',f.data);
   lqcOpcoesQuarto($('#lqcAQuarto'),f.quarto);
-  $('#lqcAOutroL').classList.toggle('hidden',$('#lqcAQuarto').value!=='outro');
-  if($('#lqcAQuarto').value==='outro')$('#lqcAOutro').value=f.quarto;
   lqcOpcoesResp($('#lqcAResp'),f.resp_id);
   $('#lqcAEstado').textContent='Carregando…';
   try{await lqcMes(lqcYm(f.data),recarrega);}
@@ -20769,24 +20833,40 @@ async function lqcRenderA(recarrega){
   lqcSelLocal($('#lqcAViagem'),f.cab.viagem_de); lqcSelLocal($('#lqcAPara'),f.cab.para);
   $('#lqcAResp').value=f.resp_id||'';
   lqcRenderItens();
-  $('#lqcADia').innerHTML=lqcTabelaAHtml(f.data,lqcDoMes(lqcYm(f.data)).filter(x=>x.folha==='A'&&x.data===f.data));
+  const doDia=lqcDoMes(lqcYm(f.data)).filter(x=>x.folha==='A'&&x.data===f.data);
+  $('#lqcADia').innerHTML=lqcTabelaAHtml(f.data,doDia,true);
+  $$('#lqcADia [data-lqcaed]').forEach(b=>b.onclick=()=>{const r=doDia.find(x=>x.id===+b.dataset.lqcaed); if(!r)return;
+    LQC.fa.quarto=r.quarto; lqcRenderA(); const t=$('#lqcA'); if(t&&t.scrollIntoView)t.scrollIntoView({block:'start'});});
+  $$('#lqcADia [data-lqcadel]').forEach(b=>b.onclick=()=>{const r=doDia.find(x=>x.id===+b.dataset.lqcadel); if(!r)return;
+    lqcExclui(r.id,'o quarto '+r.quarto+' de '+brDate(r.data),()=>lqcRenderA(true));});
   lqcPreencheClima(false);
 }
 /* a Folha A de um dia, como no livro: itens nas linhas, quartos nas colunas */
-function lqcTabelaAHtml(dia,linhas){
+/* no celular, um cartão por quarto com só os itens preenchidos (sem rolar para o lado) */
+function lqcCartoesAHtml(linhas,acoes){
+  return '<div class="lqcSoCel">'+linhas.map(l=>{
+    const its=LQC_ITENS.map(it=>{const v=String((l.dados.itens||{})[it.n]||'').trim();
+      return v&&v!=='—'?'<span>'+esc(it.nome)+' <b>'+esc(v)+'</b></span>':'';}).filter(Boolean);
+    return '<div class="lqcCard"><div class="lqcCardTopo"><b>'+esc(l.quarto)+'</b><span>'+esc(l.resp||'—')+'</span>'+lqcPendTag(l)+'</div>'+
+      '<div class="lqcCardIts">'+(its.length?its.join(' · '):'<span class="hint">Todos os itens com "—".</span>')+'</div>'+
+      (acoes?'<div class="lqcCardBts"><button class="mini" data-lqcaed="'+l.id+'">Editar</button><button class="mini del" data-lqcadel="'+l.id+'">Excluir</button></div>':'')+'</div>';
+  }).join('')+'</div>';
+}
+function lqcTabelaAHtml(dia,linhas,acoes){
   if(!linhas.length)return '<p class="hint" style="margin:0">Nenhum quarto gravado em '+brDate(dia)+'.</p>';
   linhas=linhas.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto));
   const cab=(linhas.find(x=>x.dados.cab&&(x.dados.cab.porto||x.dados.cab.viagem_de))||linhas[0]).dados.cab||{};
   const ctx=[cab.navio,cab.porto?'Porto: '+cab.porto:'',cab.viagem_de?'Viagem de '+cab.viagem_de+(cab.para?' para '+cab.para:''):''].filter(Boolean).join(' · ');
   return '<p class="hint" style="margin:0 0 6px"><b>'+esc(lqcDataExt(dia))+'</b>'+(ctx?' · '+esc(ctx):'')+'</p>'+
-    '<table class="lqcTabA"><thead><tr><th></th><th>Item</th>'+linhas.map(l=>'<th>'+esc(l.quarto)+'</th>').join('')+'</tr></thead><tbody>'+
+    lqcCartoesAHtml(linhas,acoes)+
+    '<div class="scroller lqcSoPc"><table class="lqcTabA"><thead><tr><th></th><th>Item</th>'+linhas.map(l=>'<th>'+esc(l.quarto)+'</th>').join('')+'</tr></thead><tbody>'+
     LQC_GRUPOS.map(([a,b,g])=>LQC_ITENS.slice(a-1,b).map((it,i)=>'<tr>'+(i===0?'<td class="lqcG" rowspan="'+(b-a+1)+'"><span>'+esc(g)+'</span></td>':'')+
       '<td class="lqcI">'+it.n+'. '+esc(it.nome.toUpperCase())+'</td>'+linhas.map(l=>'<td class="lqcV">'+esc((l.dados.itens||{})[it.n]||'')+'</td>').join('')+'</tr>').join('')).join('')+
-    '</tbody><tfoot><tr><td></td><td class="lqcI">NOME LEGÍVEL</td>'+linhas.map(l=>'<td class="lqcV">'+esc(l.resp||'')+'</td>').join('')+'</tr></tfoot></table>';
+    '</tbody><tfoot><tr><td></td><td class="lqcI">NOME LEGÍVEL</td>'+linhas.map(l=>'<td class="lqcV">'+esc(l.resp||'')+'</td>').join('')+'</tr></tfoot></table></div>';
 }
 async function lqcGravaA(){
   const f=LQC.fa;
-  f.quarto=lqcQuartoDe('#lqcAQuarto','#lqcAOutro');
+  f.quarto=lqcQuartoDe('#lqcAQuarto');
   if(!/^\d{2}-\d{2}$/.test(f.quarto)){toast('Quarto inválido. Use o formato 00-04.',true);return;}
   if(!f.data){toast('Escolha a data.',true);return;}
   const mil=milPorId($('#lqcAResp').value);
@@ -20810,7 +20890,7 @@ async function lqcGravaA(){
   finally{bt.disabled=false;}
 }
 function lqcCopiaAnterior(){
-  const f=LQC.fa, q=lqcQuartoDe('#lqcAQuarto','#lqcAOutro');
+  const f=LQC.fa, q=lqcQuartoDe('#lqcAQuarto');
   const todas=Object.values(LQC.meses).flat().filter(x=>x.folha==='A'&&(x.data<f.data||(x.data===f.data&&lqcOrdQ(x.quarto,q)<0)));
   todas.sort((a,b)=>(a.data+a.quarto).localeCompare(b.data+b.quarto));
   const ant=todas[todas.length-1];
@@ -20827,8 +20907,6 @@ async function lqcRenderB(recarrega){
   lqcFrMonta(); lqcFrPrevia();
   setDataDia('lqcBData',f.data);
   lqcOpcoesQuarto($('#lqcBQuarto'),f.quarto);
-  $('#lqcBOutroL').classList.toggle('hidden',$('#lqcBQuarto').value!=='outro');
-  if($('#lqcBQuarto').value==='outro')$('#lqcBOutro').value=f.quarto;
   lqcOpcoesResp($('#lqcBResp'),f.resp_id);
   $('#lqcBCancela').classList.toggle('hidden',!f.id);
   $('#lqcBEstado').textContent=f.id?'Editando ocorrência':'';
@@ -20855,11 +20933,16 @@ function lqcPendTag(r){
 }
 function lqcTabelaBHtml(l,acoes,marca){
   if(!l.length)return '<p class="hint" style="margin:0">Nenhuma ocorrência.</p>';
-  return '<table class="lqcTabB"><thead><tr><th>Dia</th><th>Quarto</th><th>Ocorrência</th><th>Responsável</th>'+(acoes?'<th></th>':'')+'</tr></thead><tbody>'+
+  const txt=r=>(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''));
+  const cartoes='<div class="lqcSoCel">'+l.map(r=>'<div class="lqcCard"><div class="lqcCardTopo"><b>'+brDate(r.data).slice(0,5)+' · '+esc(r.quarto)+'</b><span>'+esc(r.resp||'')+'</span>'+
+      (r.dados.padrao==='sugestao'?'<span class="lqcPadTag" title="'+esc('Texto padronizado pelo SIGAB e aceito por quem lançou. Original: '+(r.dados.original||''))+'">padronizado</span>':'')+lqcPendTag(r)+'</div>'+
+    '<div class="lqcCardTxt">'+txt(r)+'</div>'+
+    (acoes?'<div class="lqcCardBts"><button class="mini" data-lqced="'+r.id+'">Editar</button><button class="mini del" data-lqcdel="'+r.id+'">Excluir</button></div>':'')+'</div>').join('')+'</div>';
+  return cartoes+'<div class="scroller lqcSoPc"><table class="lqcTabB"><thead><tr><th>Dia</th><th>Quarto</th><th>Ocorrência</th><th>Responsável</th>'+(acoes?'<th></th>':'')+'</tr></thead><tbody>'+
     l.map(r=>'<tr><td class="mono">'+brDate(r.data)+'</td><td class="mono">'+esc(r.quarto)+'</td>'+
       '<td class="lqcTxt">'+(marca?secMarca(r.dados.texto||'',marca):esc(r.dados.texto||''))+(r.dados.padrao==='sugestao'?'<br><span class="lqcPadTag" title="'+esc('Texto padronizado pelo SIGAB e aceito por quem lançou. Original: '+(r.dados.original||''))+'">padronizado</span>':'')+(lqcPend(r)?'<br>'+lqcPendTag(r):'')+'</td><td>'+esc(r.resp||'')+'</td>'+
       (acoes?'<td class="acts"><button class="mini" data-lqced="'+r.id+'">Editar</button><button class="mini del" data-lqcdel="'+r.id+'">Excluir</button></td>':'')+'</tr>').join('')+
-    '</tbody></table>';
+    '</tbody></table></div>';
 }
 /* ═══ Folha B: padronização do texto (só SUGESTÃO) ═══
    Quem lança escreve do jeito dele; ao gravar, o SIGAB propõe o texto no padrão do livro e mostra as duas
@@ -21119,7 +21202,7 @@ function lqcBMostraRev(r){
 }
 async function lqcGravaB(){
   const f=LQC.fb;
-  f.data=$('#lqcBData').value; f.quarto=lqcQuartoDe('#lqcBQuarto','#lqcBOutro');
+  f.data=$('#lqcBData').value; f.quarto=lqcQuartoDe('#lqcBQuarto');
   const texto=$('#lqcBTexto').value.trim(), mil=milPorId($('#lqcBResp').value);
   if(!f.data){toast('Escolha a data.',true);return;}
   if(!/^\d{2}-\d{2}$/.test(f.quarto)){toast('Quarto inválido. Use o formato 00-04.',true);return;}
@@ -21169,13 +21252,13 @@ async function lqcRenderHist(){
         doDia.sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).map(x=>esc(x.quarto)+' ('+esc(x.resp||'—')+')').join(', ')+'</summary>'+
         '<div class="lqcQAcoes">'+doDia.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).map(x=>
           '<span class="lqcQ"><b>'+esc(x.quarto)+'</b>'+lqcPendTag(x)+'<button class="mini" data-histed="'+x.id+'">Editar</button><button class="mini del" data-histdel="'+x.id+'">Excluir</button></span>').join('')+'</div>'+
-        '<div class="scroller">'+lqcTabelaAHtml(d,doDia)+'</div></details>';
+        lqcTabelaAHtml(d,doDia)+'</details>';
     }).join(''):'<p class="hint" style="margin:0">Nenhuma Folha A neste mês.</p>';
   }else{
     const q=$('#lqcHBusca').value.trim(), qs=secSemAcento(q);
     const b=l.filter(x=>x.folha==='B'&&(!qs||secSemAcento([x.quarto,x.resp,x.dados.texto,brDate(x.data)].join(' ')).includes(qs)))
       .sort((a,b)=>(a.data+a.quarto).localeCompare(b.data+b.quarto)||a.id-b.id);
-    corpo.innerHTML='<div class="scroller">'+lqcTabelaBHtml(b,true,q)+'</div>';
+    corpo.innerHTML=lqcTabelaBHtml(b,true,q);
     $$('#lqcHCorpo [data-lqced]').forEach(x=>x.onclick=()=>{const r=b.find(y=>y.id===+x.dataset.lqced); if(r)lqcEditaB(r);});
     $$('#lqcHCorpo [data-lqcdel]').forEach(x=>x.onclick=()=>lqcExclui(+x.dataset.lqcdel,'esta ocorrência',lqcRenderHist));
   }
@@ -21501,23 +21584,17 @@ $('#lqcAItens').addEventListener('click',lqcCliqueItem);
 $('#lqcAItens').addEventListener('input',lqcEntradaItem);
 $('#lqcAItens').addEventListener('change',e=>{if(e.target.classList.contains('lqcSel'))lqcEntradaItem(e);});
 $('#lqcAData').onchange=()=>{LQC.fa.data=$('#lqcAData').value||hoje();lqcRenderA();};
-$('#lqcAQuarto').onchange=()=>{
-  $('#lqcAOutroL').classList.toggle('hidden',$('#lqcAQuarto').value!=='outro');
-  if($('#lqcAQuarto').value!=='outro'){LQC.fa.quarto=$('#lqcAQuarto').value;lqcRenderA();}
-};
-$('#lqcAOutro').onchange=()=>{const q=$('#lqcAOutro').value.trim();if(/^\d{2}-\d{2}$/.test(q)){LQC.fa.quarto=q;lqcRenderA();}};
+$('#lqcAQuarto').onchange=()=>{LQC.fa.quarto=$('#lqcAQuarto').value;lqcRenderA();};
 $('#lqcAResp').onchange=()=>{LQC.fa.resp_id=$('#lqcAResp').value;};
 $('#lqcACopia').onclick=lqcCopiaAnterior;
 $('#lqcAClimaBt').onclick=()=>{LQC.fa.cab.porto=$('#lqcAPorto').value.trim();lqcPreencheClima(true);};
-$('#lqcAPorto').onchange=()=>{LQC.fa.cab.porto=$('#lqcAPorto').value.trim();lqcPreencheClima(false);};
+$('#lqcAPorto').onchange=()=>{LQC.fa.cab.porto=$('#lqcAPorto').value.trim();lqcPreencheClima(false);lqcRenderItens();};
+['#lqcAViagem','#lqcAPara'].forEach(id=>$(id).addEventListener('change',()=>lqcRenderItens()));
 $('#lqcALimpa').onclick=()=>{LQC.fa.itens={};lqcRenderItens();};
 $('#lqcAGrava').onclick=lqcGravaA;
 $('#lqcAExclui').onclick=()=>{const f=LQC.fa;if(f.id)lqcExclui(f.id,'o quarto '+f.quarto+' de '+brDate(f.data),()=>lqcRenderA(true));};
 $('#lqcBData').onchange=()=>{LQC.fb.data=$('#lqcBData').value||hoje();lqcRenderB();};
-$('#lqcBQuarto').onchange=()=>{
-  $('#lqcBOutroL').classList.toggle('hidden',$('#lqcBQuarto').value!=='outro');
-  if($('#lqcBQuarto').value!=='outro')LQC.fb.quarto=$('#lqcBQuarto').value;
-};
+$('#lqcBQuarto').onchange=()=>{LQC.fb.quarto=$('#lqcBQuarto').value;};
 $('#lqcBResp').onchange=()=>{LQC.fb.resp_id=$('#lqcBResp').value;};
 $('#lqcBGrava').onclick=lqcGravaB;
 $('#lqcBCancela').onclick=()=>{LQC.fb.id=0;$('#lqcBTexto').value='';lqcRenderB();};
