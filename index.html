@@ -3490,13 +3490,6 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div id="mcConsumo"></div>
     </div>
     <div class="card reveal">
-      <h2>Custo por militar/dia, semana a semana</h2>
-      <p class="hint" style="margin:0 0 12px">Barra: o que se gastou na semana &divide; militares &divide; dias. Linha: a m&eacute;dia acumulada desde o in&iacute;cio &mdash; &eacute; ela que precisa ficar abaixo do teto di&aacute;rio (tracejado).</p>
-      <div id="mcLinha"></div>
-      <p id="mcProjTxt" style="margin:12px 2px 0;font-size:13px;line-height:1.6"></p>
-    </div>
-
-    <div class="card reveal">
       <h2>Compra &times; consumo</h2>
       <p class="hint" style="margin:0 0 12px">Por grupo, o que se comprou na comiss&atilde;o e o que saiu do paiol pelos vales. Comprou mais do que consumiu: o paiol encheu. O contr&aacute;rio: o paiol est&aacute; sendo gasto.</p>
       <div id="mcCompCons"></div>
@@ -4019,6 +4012,7 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
             <option value="entregue">Material entregue</option>
             <option value="paga">Paga</option>
             <option value="anulada">Anulada</option>
+            <option value="cancelada">Cancelada (zera a nota e cancela a SOLEMP dela)</option>
           </select></div>
         <div style="flex:1 1 200px"><label>Natureza de Despesa</label>
           <input type="text" id="obtNeNd" list="obtNdOpcoes" placeholder="339030" maxlength="6">
@@ -7248,7 +7242,7 @@ $$('#subServicosViagem button').forEach(b=>b.onclick=()=>{
 
 /* a tabela de modalidades vive em OBT_MOD_BASE, junto da busca de processos —
    a antiga daqui estava errada: usava os códigos do PNCP, não os do Compras */
-const OBT_SIT_NE={emitida:'Emitida',entregue:'Entregue',paga:'Paga',anulada:'Anulada'};
+const OBT_SIT_NE={emitida:'Emitida',entregue:'Entregue',paga:'Paga',anulada:'Anulada',cancelada:'Cancelada'};
 const OBT_UASG_NOME={'784515':'AvHoFlu Rio Tocantins','784810':'CeIMBe'};
 
 let OBT_SUB='radar', OBT_PROC_SUB='outras', OBT_CH12_SUB='dispensa', OBT_EDIT_NE=null, OBT_ATA_ABERTA=null, OBT_BUSCANDO=false;
@@ -8383,7 +8377,53 @@ function solSemeia(){
   OBT.solempSemeado=true;
   return true;
 }
-const solTotal=s=>(s.itens||[]).reduce((a,i)=>a+(+i.valor||0),0);
+/* SOLEMP cancelada continua na lista, mas com valor zero: o dinheiro voltou e vai ser usado em outra coisa.
+   s.cancelada = {em, valor}: a data e o que valia antes (para mostrar e para reativar). Os itens ficam como estavam. */
+const solSomaItens=s=>(s.itens||[]).reduce((a,i)=>a+(+i.valor||0),0);
+const solTotal=s=>s.cancelada?0:solSomaItens(s);
+
+/* ── cancelar / reativar: a SOLEMP e a nota de empenho dela andam juntas ──
+   Marcar uma cancela as duas: a SOLEMP fica com R$ 0,00 e a NE também (o valor antigo fica guardado em
+   valorAntes para poder reativar). A ligação é pelo número da NE da SOLEMP (ou pelo número da SOLEMP anotado na NE). */
+function solNeAchaPar(sol,ne){
+  const nes=OBT.nes||[], sols=OBT.solemps||[];
+  if(sol&&!ne){
+    if(sol.ne)ne=nes.find(n=>neNormaliza(n.numero)&&neNormaliza(n.numero)===neNormaliza(sol.ne));
+    if(!ne&&sol.numero)ne=nes.find(n=>String(n.solemp||'').trim()===String(sol.numero).trim());
+  }
+  if(ne&&!sol){
+    sol=solPorNe(ne.numero)||(ne.solemp&&sols.find(x=>String(x.numero||'').trim()===String(ne.solemp).trim()))||null;
+  }
+  return {sol:sol||null,ne:ne||null};
+}
+function solNeCancela(par,cancelar){
+  const {sol,ne}=par;
+  if(cancelar){
+    if(sol&&!sol.cancelada){sol.cancelada={em:hoje(),valor:solSomaItens(sol)};sol.ts=Date.now();}
+    if(ne&&ne.situacao!=='cancelada'){ne.situacaoAntes=ne.situacao||'emitida';ne.valorAntes=Number(ne.valor)||0;ne.valor=0;ne.situacao='cancelada';ne.em=Date.now();}
+  }else{
+    if(sol&&sol.cancelada){delete sol.cancelada;sol.ts=Date.now();}
+    if(ne&&ne.situacao==='cancelada'){ne.situacao=ne.situacaoAntes||'emitida';ne.valor=Number(ne.valorAntes)||0;delete ne.situacaoAntes;delete ne.valorAntes;ne.em=Date.now();}
+  }
+  return par;
+}
+function solNeCancelaTxt(par,cancelar){
+  const a=[par.sol&&'SOLEMP '+par.sol.numero,par.ne&&'NE '+par.ne.numero].filter(Boolean);
+  return a.length?a.join(' e '):'registro';
+}
+async function solNeCancelaPergunta(par,cancelar){
+  const nome=solNeCancelaTxt(par,cancelar);
+  confirmar((cancelar?'Cancelar ':'Reativar ')+nome+'?',
+    cancelar?'A SOLEMP e a nota de empenho ficam no sistema com R$ 0,00 (o dinheiro volta para ser usado em outra coisa). O valor antigo fica guardado e dá para reativar.'
+            :'Volta o valor de antes na SOLEMP e na nota de empenho.',async()=>{
+      solNeCancela(par,cancelar);
+      const ok=await salvar('obtencao',OBT);
+      if($('#obtSolLista'))renderSolemps();
+      if($('#obtListaNe'))renderObtEmpenhos();
+      if($('#obtCeLista'))renderControleEntrega();
+      toast(ok?(nome+(cancelar?' cancelada.':' reativada.')):'Não foi possível gravar.',!ok);
+    });
+}
 function solAno(s){
   const m=String(s.numero||'').match(/(\d{4})\s*$/);
   return m?m[1]:'';
@@ -8410,7 +8450,8 @@ function solLista(){
   const celula=($('#obtSolCelula')||{}).value||'';
   return (OBT.solemps||[]).filter(s=>{
     if(ano&&solAno(s)!==ano)return false;
-    if(et&&s.etapa!==et)return false;
+    if(et==='cancelada'){if(!s.cancelada)return false;}
+    else if(et&&(s.etapa!==et||s.cancelada))return false;
     if(nd&&s.finNd!==nd)return false;
     if(ptres&&s.finPtres!==ptres)return false;
     if(plano&&s.finPlano!==plano)return false;
@@ -8733,9 +8774,11 @@ function solLinhaHtml(s){
       (s.cnpj?'<div class="obtmeta">'+esc(obtCnpjFmt(s.cnpj))+'</div>':'')+'</td>'+
     '<td>'+esc(primeiro.length>44?primeiro.slice(0,44)+'…':primeiro)+
       (n>1?'<div class="obtmeta">e mais '+(n-1)+' '+(n-1>1?'itens':'item')+'</div>':'')+'</td>'+
-    '<td class="num">'+brl(tot)+'</td>'+
-    '<td>'+solPasso(s)+'<div class="obtmeta">'+esc(solEtapaRot(s.etapa))+'</div></td>'+
-    '<td><button class="mini del" data-soldelrow="'+esc(s.id)+'">excluir</button></td></tr>';
+    '<td class="num">'+brl(tot)+(s.cancelada?'<div class="obtmeta">era '+brl(s.cancelada.valor||0)+'</div>':'')+'</td>'+
+    '<td>'+(s.cancelada?'<span class="pill red">Cancelada</span><div class="obtmeta">em '+brDate(s.cancelada.em)+'</div>'
+      :solPasso(s)+'<div class="obtmeta">'+esc(solEtapaRot(s.etapa))+'</div>')+'</td>'+
+    '<td style="white-space:nowrap"><button class="mini'+(s.cancelada?' ok':'')+'" data-solcanc="'+esc(s.id)+'">'+(s.cancelada?'reativar':'cancelar')+'</button> '+
+      '<button class="mini del" data-soldelrow="'+esc(s.id)+'">excluir</button></td></tr>';
 }
 function solEloHtml(rot,valor,falta){
   return '<div class="solelo'+(valor?'':' vazio')+'"><span>'+esc(rot)+'</span><b>'+
@@ -8753,7 +8796,7 @@ function solDetalheHtml(s){
     '<span class="solseta">&rarr;</span>'+
     solEloHtml('Nota de empenho',s.ne,'não emitida')+
     '<span class="solseta">&rarr;</span>'+
-    solEloHtml('Etapa',solEtapaRot(s.etapa))+
+    solEloHtml('Etapa',s.cancelada?'Cancelada em '+brDate(s.cancelada.em):solEtapaRot(s.etapa))+
     (s.ata?'<span class="solseta">&nbsp;</span>'+solEloHtml('Ata',s.ata+(s.ataItem?' · item '+s.ataItem:'')):'')+
     '</div>';
   const itens=(s.itens||[]).length?
@@ -8788,6 +8831,7 @@ function solDetalheHtml(s){
     '<p class="hint" style="margin:10px 2px 0">O que você escrever aqui grava sozinho ao sair do campo.</p>'+
     '<div class="row" style="margin-top:12px">'+
       '<div style="flex:0 1 auto"><button class="mini" data-soledit="'+esc(s.id)+'">Editar tudo</button></div>'+
+      '<div style="flex:0 1 auto"><button class="mini'+(s.cancelada?' ok':'')+'" data-solcanc="'+esc(s.id)+'">'+(s.cancelada?'Reativar SOLEMP e NE':'Cancelar SOLEMP e NE')+'</button></div>'+
       '<div style="flex:0 1 auto"><button class="mini del" data-soldel="'+esc(s.id)+'">Excluir</button></div>'+
     '</div></div></td></tr>';
 }
@@ -8804,7 +8848,7 @@ function renderSolemps(){
   const selE=$('#obtSolEtapa');
   if(selE&&!selE.dataset.pronto){
     selE.innerHTML='<option value="">Todas</option>'+
-      SOL_ETAPAS.map(e=>'<option value="'+e.v+'">'+esc(e.l)+'</option>').join('');
+      SOL_ETAPAS.map(e=>'<option value="'+e.v+'">'+esc(e.l)+'</option>').join('')+'<option value="cancelada">Cancelada</option>';
     selE.dataset.pronto='1';
   }
   solPopulaFiltroFin('obtSolNd','finNd');
@@ -8816,8 +8860,8 @@ function renderSolemps(){
   const anoSel=($('#obtSolAno')||{}).value||'';
   const doAno=anoSel?todas.filter(s=>solAno(s)===anoSel):todas;
   const valor=doAno.reduce((a,s)=>a+solTotal(s),0);
-  const semNe=doAno.filter(s=>!String(s.ne||'').trim()).length;
-  const semCert=doAno.filter(s=>s.etapa!=='certificada').length;
+  const semNe=doAno.filter(s=>!s.cancelada&&!String(s.ne||'').trim()).length;
+  const semCert=doAno.filter(s=>!s.cancelada&&s.etapa!=='certificada').length;
   $('#obtSolKpis').innerHTML=
     '<div class="kpi"><span>SOLEMPs</span><b>'+doAno.length+'</b>'+
       '<i class="kpisub">'+(anoSel?'no ano de '+esc(anoSel):'todos os anos')+'</i></div>'+
@@ -8832,11 +8876,14 @@ function renderSolemps(){
      painel mudaria de forma a cada letra digitada */
   const cont={},soma={};
   SOL_ETAPAS.forEach(e=>{cont[e.v]=0;soma[e.v]=0;});
-  doAno.forEach(s=>{const v=cont[s.etapa]!==undefined?s.etapa:'encaminhada';cont[v]++;soma[v]+=solTotal(s);});
+  let nCanc=0;
+  doAno.forEach(s=>{if(s.cancelada){nCanc++;return;}const v=cont[s.etapa]!==undefined?s.etapa:'encaminhada';cont[v]++;soma[v]+=solTotal(s);});
   $('#obtSolFluxo').innerHTML=SOL_ETAPAS.map(e=>
     '<button type="button" class="soletapa" data-solfil="'+e.v+'" aria-pressed="'+
     (SOL_FILTRO_ETAPA===e.v)+'"><span>'+esc(e.l)+'</span><b>'+cont[e.v]+'</b>'+
-    '<i>'+brl(soma[e.v])+'</i></button>').join('');
+    '<i>'+brl(soma[e.v])+'</i></button>').join('')+
+    '<button type="button" class="soletapa" data-solfil="cancelada" aria-pressed="'+(SOL_FILTRO_ETAPA==='cancelada')+
+    '" style="border-color:var(--alert)"><span style="color:var(--alert)">Cancelada</span><b>'+nCanc+'</b><i>R$ 0,00</i></button>';
 
   const lista=solLista();
   $('#nObtSol').textContent=lista.length;
@@ -8862,6 +8909,7 @@ function solLigaLista(){
   $$('button[data-soletapa]').forEach(b=>b.onclick=async e=>{
     e.stopPropagation();
     const s=(OBT.solemps||[]).find(x=>x.id===b.dataset.soletapa); if(!s)return;
+    if(s.cancelada){toast('SOLEMP cancelada: reative antes de mudar a etapa.',true);return;}
     const ant=s.etapa; s.etapa=b.dataset.v; s.ts=Date.now();
     solSincEntrega(s,ant);
     renderSolemps();
@@ -8883,6 +8931,11 @@ function solLigaLista(){
     if(await salvar('obtencao',OBT))toast('anotação gravada');
   });
   $$('button[data-soledit]').forEach(b=>b.onclick=e=>{e.stopPropagation();solAbrirForm(b.dataset.soledit);});
+  $$('button[data-solcanc]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const s=(OBT.solemps||[]).find(x=>x.id===b.dataset.solcanc); if(!s)return;
+    solNeCancelaPergunta(solNeAchaPar(s,null),!s.cancelada);
+  });
   $$('button[data-soldel],button[data-soldelrow]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const id=b.dataset.soldel||b.dataset.soldelrow;
@@ -8991,7 +9044,7 @@ const CE_SIT={
     {v:'cancPedido',l:'Cancelado a pedido do prestador',c:'c-canc'}]
 };
 const CE_MEIOS=['WhatsApp','E-mail','Telefone','Presencial'];
-const ceCancelada=v=>v==='cancFalta'||v==='cancPedido';
+const ceCancelada=v=>v==='cancFalta'||v==='cancPedido'||v==='cancSol';
 let CE_FILTRO='', CE_ABA='pend';
 
 /* serviço é o que a natureza de despesa diz que é: 339036/37/39/40. Vale a ND da própria Nota de
@@ -9004,9 +9057,10 @@ function ceNdDe(s){
 const ceTipo=s=>/^\s*3390(36|37|39|40)/.test(ceNdDe(s))?'servico':'material';
 const ceSitDe=(s,v)=>CE_SIT[ceTipo(s)].find(x=>x.v===v)||null;
 function ceEnt(s){
-  if(s.ent)return s.ent;
-  return {sit:s.etapa==='entregue'||s.etapa==='certificada'?'fim':'',prev:'',entregue:'',obs:'',contatos:[],
+  const base=s.ent||{sit:s.etapa==='entregue'||s.etapa==='certificada'?'fim':'',prev:'',entregue:'',obs:'',contatos:[],
     hist:s.entrega?[{d:'',txt:'Anotação anterior: '+s.entrega}]:[]};
+  /* SOLEMP cancelada no Controle SOLEMP: aqui é só leitura ("cancSol"), sem mexer na ficha gravada */
+  return s.cancelada?Object.assign({},base,{sit:'cancSol'}):base;
 }
 /* entra no controle: tem empenho e está empenhada, ou já foi acompanhada aqui */
 const ceEntra=s=>!!String(s.ne||'').trim()&&(s.etapa==='empenhada'||s.etapa==='entregue'||s.etapa==='certificada'||!!s.ent);
@@ -9014,7 +9068,7 @@ const ceEntra=s=>!!String(s.ne||'').trim()&&(s.etapa==='empenhada'||s.etapa==='e
    Passou para "Material entregue" ou "NF certificada": a entrega fica como feita (data de hoje, se não houver).
    Voltou para antes de entregue: a ficha deixa de dizer entregue. Cada mudança fica no histórico. */
 function solSincEntrega(s,antes){
-  if(!s||!String(s.ne||'').trim()||antes===s.etapa)return false;
+  if(!s||s.cancelada||!String(s.ne||'').trim()||antes===s.etapa)return false;
   const ent=solEtapaIdx(s.etapa)>=solEtapaIdx('entregue'), era=solEtapaIdx(antes)>=solEtapaIdx('entregue');
   if(ent===era)return false;
   /* sem ficha ainda: parte do que ela era ANTES da mudança (senão a etapa nova já a faria "entregue") */
@@ -9187,7 +9241,7 @@ function ceUltimo(en){
   return 'nenhum contato registrado';
 }
 function ceLinhaHtml(s){
-  const en=ceEnt(s), sit=ceSitDe(s,en.sit), tipo=ceTipo(s), g=ceGrupo(s);
+  const en=ceEnt(s), sit=en.sit==='cancSol'?{c:'c-canc',l:'SOLEMP e NE canceladas (R$ 0,00)'}:ceSitDe(s,en.sit), tipo=ceTipo(s), g=ceGrupo(s);
   const n=(s.itens||[]).length, primeiro=n?String(s.itens[0].desc||''):'—';
   return '<div class="ce '+CE_LINHA[g]+'" data-g="'+g+'">'+
     '<div class="ceid"><div class="cenum">'+esc(s.numero||'—')+(s.ne?' · '+esc(s.ne):'')+'</div>'+
@@ -9214,6 +9268,7 @@ async function ceGrava(s,en,msg){
 const CE_VALIDADES=[30,35,60,90];
 function ceAbrirFicha(id){
   const s=(OBT.solemps||[]).find(x=>x.id===id); if(!s)return;
+  if(s.cancelada){toast('SOLEMP cancelada: para voltar a acompanhar, reative no Controle SOLEMP.',true);return;}
   const en=JSON.parse(JSON.stringify(ceEnt(s)));
   const tipo=ceTipo(s), host=$('#modalHost');
   const rotPrev=tipo==='servico'?'Data prevista de prontificação':'Data prevista de entrega';
@@ -11843,7 +11898,7 @@ async function obtArquivosNaCaixa(a,div){
 function renderObtEmpenhos(){
   renderObtNeLote();
   const nes=OBT.nes;
-  const total=nes.filter(n=>n.situacao!=='anulada').reduce((s,n)=>s+(Number(n.valor)||0),0);
+  const total=nes.filter(n=>n.situacao!=='anulada'&&n.situacao!=='cancelada').reduce((s,n)=>s+(Number(n.valor)||0),0);
   $('#obtKpisNe').innerHTML=
     '<div class="kpi"><span>Notas lançadas</span><b>'+nes.length+'</b></div>'+
     '<div class="kpi"><span>Valor empenhado</span><b style="font-size:17px">'+brl(total)+'</b></div>';
@@ -11867,12 +11922,13 @@ function renderObtEmpenhos(){
          (n.solemp?'<div class="obtmeta">SOLEMP '+esc(n.solemp)+'</div>':'')+
          (n.processo?'<div class="obtmeta mono">'+esc(obtNup(n.processo))+
          (dispensaPorNup(n.processo)?' — '+esc(dispensaPorNup(n.processo).objeto||'').slice(0,40):'')+'</div>':'')+'</td>'+
-       '<td class="num mono">'+esc(obtMoeda(n.valor))+'</td>'+
-       '<td><span class="pill '+(n.situacao==='anulada'?'red':(n.situacao==='emitida'?'out':'in'))+'">'+
+       '<td class="num mono">'+esc(obtMoeda(n.valor))+(n.situacao==='cancelada'&&n.valorAntes?'<div class="obtmeta">era '+esc(obtMoeda(n.valorAntes))+'</div>':'')+'</td>'+
+       '<td><span class="pill '+(n.situacao==='anulada'||n.situacao==='cancelada'?'red':(n.situacao==='emitida'?'out':'in'))+'">'+
          esc(OBT_SIT_NE[n.situacao]||n.situacao)+'</span>'+
          (n.obs?'<div class="obtmeta">'+esc(n.obs)+'</div>':'')+'</td>'+
        '<td style="white-space:nowrap">'+
          '<button class="mini" data-needit="'+esc(n.id)+'">editar</button> '+
+         '<button class="mini'+(n.situacao==='cancelada'?' ok':'')+'" data-necanc="'+esc(n.id)+'">'+(n.situacao==='cancelada'?'reativar':'cancelar')+'</button> '+
          '<button class="mini del" data-nedel="'+esc(n.id)+'">excluir</button></td>'+
      '</tr>'+(OBT_NE_ABERTA===n.id?'<tr><td colspan="7">'+neDetalheHtml(n)+'</td></tr>':'')).join('')+'</tbody></table>')
     :'<p class="hint" style="margin:0">Nenhuma nota lançada ainda.</p>';
@@ -11883,6 +11939,10 @@ function renderObtEmpenhos(){
     renderObtEmpenhos();
   });
   $$('[data-needit]').forEach(b=>b.onclick=()=>obtEditaNe(b.dataset.needit));
+  $$('[data-necanc]').forEach(b=>b.onclick=()=>{
+    const n=OBT.nes.find(x=>x.id===b.dataset.necanc); if(!n)return;
+    solNeCancelaPergunta(solNeAchaPar(null,n),n.situacao!=='cancelada');
+  });
   $$('[data-nedel]').forEach(b=>b.onclick=()=>obtExcluiNe(b.dataset.nedel));
 }
 let OBT_PDM_ANO='2026', OBT_PDM_ABERTO='', OBT_PDM_ND_FILTRO='';
@@ -12225,6 +12285,14 @@ async function obtGravaNe(){
     processo:$('#obtNeProcesso').value,situacao:$('#obtNeSit').value,obs:$('#obtNeObs').value,
     nd:$('#obtNeNd').value
   },OBT_EDIT_NE);
+  /* "Cancelada" na situação cancela também a SOLEMP dela; tirar de "Cancelada" reativa as duas.
+     A nota é gravada com a situação de antes e, depois, solNeCancela troca (guarda o valor antigo e zera). */
+  const antesNe=OBT_EDIT_NE?OBT.nes.find(x=>x.id===OBT_EDIT_NE):null;
+  const sitNova=reg.situacao, jaCanc=!!(antesNe&&antesNe.situacao==='cancelada');
+  const vaiCancelar=sitNova==='cancelada'&&!jaCanc, vaiReativar=sitNova!=='cancelada'&&jaCanc;
+  if(vaiCancelar)reg.situacao=(antesNe&&antesNe.situacao)||'emitida';
+  if(vaiReativar){reg.situacao='cancelada';reg.valor=0;}
+  if(sitNova==='cancelada'&&jaCanc)reg.valor=0;           /* cancelada continua com R$ 0,00 */
   if(OBT_EDIT_NE){
     const i=OBT.nes.findIndex(x=>x.id===OBT_EDIT_NE);
     if(i>=0)OBT.nes[i]=Object.assign({},OBT.nes[i],reg);
@@ -12235,7 +12303,17 @@ async function obtGravaNe(){
     OBT.nes.push(reg);
   }
   const sol=obtLigaSolemp(reg);
-  if(await salvar('obtencao',OBT))toast((OBT_EDIT_NE?'nota atualizada':'nota gravada')+(sol?' — SOLEMP '+sol.numero+' atualizada com o nº da NE':''));
+  let cancTxt='';
+  if(vaiCancelar||vaiReativar){
+    const guardada=OBT.nes.find(x=>x.id===reg.id)||reg;
+    const par=solNeAchaPar(null,guardada);
+    if(vaiCancelar)solNeCancela(par,true);
+    else{solNeCancela(par,false);guardada.situacao=sitNova;}
+    cancTxt=' — '+solNeCancelaTxt(par)+(vaiCancelar?' canceladas, com R$ 0,00':' reativadas');
+    if($('#obtSolLista'))renderSolemps();
+    if($('#obtCeLista'))renderControleEntrega();
+  }
+  if(await salvar('obtencao',OBT))toast((OBT_EDIT_NE?'nota atualizada':'nota gravada')+(sol?' — SOLEMP '+sol.numero+' atualizada com o nº da NE':'')+cancTxt);
   obtLimpaFormNe();
   renderObtEmpenhos();
 }
@@ -21914,34 +21992,6 @@ function barras(dados,total,corFn){
   }).join('');
 }
 /* linha do acumulado contra o ritmo previsto */
-function grafLinha(pontos,previsto,alt){
-  const W=760,H=alt||190,mx=44,my=16;
-  if(!pontos.length)return '<p class="hint" style="margin:0">Sem gastos lançados.</p>';
-  const maxV=Math.max(previsto||0,...pontos.map(p=>p.acum))||1;
-  const x=i=>mx+(W-mx-12)*(pontos.length<2?1:i/(pontos.length-1));
-  const y=v=>H-my-(H-2*my)*(v/maxV);
-  const linha=pontos.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.acum).toFixed(1)).join(' ');
-  const area=linha+' L'+x(pontos.length-1).toFixed(1)+','+(H-my)+' L'+x(0).toFixed(1)+','+(H-my)+' Z';
-  let ref='';
-  if(previsto>0)ref='<line x1="'+mx+'" y1="'+y(0)+'" x2="'+(W-12)+'" y2="'+y(previsto)+
-    '" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4" opacity=".75"/>';
-  const grades=[0,.5,1].map(f=>'<line x1="'+mx+'" y1="'+y(maxV*f)+'" x2="'+(W-12)+'" y2="'+y(maxV*f)+
-    '" stroke="var(--line)" stroke-width="1" opacity=".5"/><text x="'+(mx-6)+'" y="'+(y(maxV*f)+3)+
-    '" text-anchor="end" font-size="9" fill="var(--muted)" font-family="monospace">'+
-    (maxV*f>=1000?(maxV*f/1000).toFixed(1)+'k':Math.round(maxV*f))+'</text>').join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+
-    '<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">'+
-    '<stop offset="0" stop-color="#CCA25A" stop-opacity=".35"/><stop offset="1" stop-color="#CCA25A" stop-opacity="0"/></linearGradient></defs>'+
-    grades+ref+
-    '<path d="'+area+'" fill="url(#gArea)"/>'+
-    '<path d="'+linha+'" fill="none" stroke="#CCA25A" stroke-width="2.4" stroke-linejoin="round"/>'+
-    pontos.map((p,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.acum).toFixed(1)+'" r="3" fill="#CCA25A"><title>'+
-      esc(brDate(p.data)+' · '+brl(p.acum))+'</title></circle>').join('')+
-    '<text x="'+mx+'" y="'+(H-3)+'" font-size="9" fill="var(--muted)" font-family="monospace">'+esc(brDate(pontos[0].data).slice(0,5))+'</text>'+
-    '<text x="'+(W-12)+'" y="'+(H-3)+'" text-anchor="end" font-size="9" fill="var(--muted)" font-family="monospace">'+
-      esc(brDate(pontos[pontos.length-1].data).slice(0,5))+'</text>'+
-    '</svg>';
-}
 /* Remove um item de todas as notas e do histórico de preços. Usado para tirar
    do controle algo que entrou por engano — material que não é municiamento, por
    exemplo. O valor sai também do total da nota, para o saldo continuar coerente. */
@@ -22012,78 +22062,7 @@ function mcRoscaHtml(dados,total,corFn,attr){
     '</svg><div class="pizza-leg">'+leg+'</div></div>';
 }
 
-/* ---------- custo por militar/dia, semana a semana ----------
-   Barra = gasto da semana ÷ militares ÷ dias da semana. Linha = média
-   acumulada do dia 1 até o fim da semana — é ela que tem de ficar abaixo
-   do teto diário. Compra feita antes de suspender cai na 1ª semana; o que
-   foi lançado depois do fim cai na última (e o aviso conta quanto foi). */
-function grafSemanal(lst,c,rec,projFim,teto){
-  const mil=+c.militares||0, dias=diasCom(c), corridos=diasCorridos(c);
-  if(!c.ini||!c.fim||!mil)return {svg:'<p class="hint" style="margin:0">Defina o período e o efetivo da comissão para ver o ritmo semanal.</p>',aviso:''};
-  const nSem=Math.ceil(dias/7);
-  const sem=Array.from({length:nSem},(_,k)=>({k,v:0,dias:Math.min(7,dias-7*k)}));
-  const idx=iso=>Math.round((new Date(iso+'T12:00:00')-new Date(c.ini+'T12:00:00'))/864e5);
-  let antes=0, depois=0;
-  lst.filter(g=>g.tipo!=='acerto'&&g.data).forEach(g=>{
-    const d=idx(g.data), v=+g.valor||0;
-    if(d<0){sem[0].v+=v;antes+=v;}
-    else if(d>=dias){sem[nSem-1].v+=v;depois+=v;}
-    else sem[Math.floor(d/7)].v+=v;
-  });
-  let acum=0;
-  sem.forEach(s=>{
-    acum+=s.v; s.md=s.v/mil/s.dias;
-    s.fimDia=7*s.k+s.dias; s.acum=acum/mil/s.fimDia;
-    s.futura=7*s.k>=corridos;
-  });
-  const tetoDia=(+c.valorPorMilitar||0)>0?(+c.valorPorMilitar)/dias:(rec>0?rec/mil/dias:0);
-  const feitas=sem.filter(s=>!s.futura);
-  const W=760,H=262,mx=50,my=22,base=H-44;
-  const maxV=Math.max(tetoDia,...sem.map(s=>Math.max(s.md,s.acum)))*1.15||1;
-  const bw=(W-mx-14)/nSem;
-  const Y=v=>base-(base-my)*(v/maxV), CX=k=>mx+bw*k+bw/2;
-  const iso=n=>{const d=new Date(c.ini+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d);};
-  const grades=[0,.5,1].map(f=>'<line x1="'+mx+'" y1="'+Y(maxV*f/1.15).toFixed(1)+'" x2="'+(W-14)+'" y2="'+Y(maxV*f/1.15).toFixed(1)+
-    '" stroke="var(--line)" opacity=".6"/><text x="'+(mx-6)+'" y="'+(Y(maxV*f/1.15)+3).toFixed(1)+
-    '" text-anchor="end" font-size="9" fill="var(--muted)" font-family="monospace">'+brl(maxV*f/1.15).replace('R$','').trim()+'</text>').join('');
-  let svg='<svg viewBox="0 0 '+W+' '+H+'" class="tmsvg">'+grades+
-    sem.map(s=>{
-      const x=mx+bw*s.k+bw*0.18, w=bw*0.64, acima=tetoDia>0&&s.md>tetoDia;
-      const rot='S'+(s.k+1)+' · '+brDate(iso(7*s.k)).slice(0,5);
-      return '<g><rect x="'+x.toFixed(1)+'" y="'+(s.futura?my:Y(s.md)).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+
-        (s.futura?base-my:base-Y(s.md)).toFixed(1)+'" rx="5" '+
-        (s.futura?'fill="none" stroke="var(--line)" stroke-dasharray="4 4"':'fill="'+(acima?'#B0402D':'#CCA25A')+'" fill-opacity=".8"')+'/>'+
-        '<text x="'+CX(s.k).toFixed(1)+'" y="'+(H-24)+'" text-anchor="middle" font-size="9.5" font-family="monospace" fill="var(--muted)">'+esc(rot)+'</text>'+
-        (!s.futura?'<text x="'+CX(s.k).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="'+(acima?'var(--alert)':'var(--ink)')+'">'+brl(s.md)+'</text>':'')+
-        '<title>'+esc('Semana '+(s.k+1)+(s.futura?' (ainda não chegou)':' · '+brl(s.v)+' · '+brl(s.md)+' por militar/dia · média acumulada '+brl(s.acum)))+'</title></g>';
-    }).join('');
-  if(tetoDia>0)svg+='<line x1="'+mx+'" y1="'+Y(tetoDia).toFixed(1)+'" x2="'+(W-14)+'" y2="'+Y(tetoDia).toFixed(1)+
-    '" stroke="var(--bordo)" stroke-width="1.6" stroke-dasharray="7 5"/>'+
-    '<text x="'+(W-16)+'" y="'+(Y(tetoDia)-6).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="var(--bordo)" font-family="monospace">teto '+brl(tetoDia)+'/dia</text>';
-  if(feitas.length)svg+='<path d="'+feitas.map((s,i)=>(i?'L':'M')+CX(s.k).toFixed(1)+','+Y(s.acum).toFixed(1)).join(' ')+
-    '" fill="none" stroke="var(--terra)" stroke-width="2.4" stroke-linejoin="round"/>'+
-    feitas.map(s=>'<circle cx="'+CX(s.k).toFixed(1)+'" cy="'+Y(s.acum).toFixed(1)+'" r="3.5" fill="var(--terra)"/>').join('');
-  svg+='</svg>';
-
-  const ult=feitas[feitas.length-1];
-  let aviso='';
-  if(ult){
-    const md=ult.acum;
-    aviso=tetoDia>0?
-      (md>tetoDia?'<b style="color:var(--alert)">Média de '+brl(md)+' por militar/dia, '+((md/tetoDia-1)*100).toFixed(0)+'% acima do teto de '+brl(tetoDia)+'.</b>'
-                 :'<b style="color:var(--bordo)">Média de '+brl(md)+' por militar/dia, dentro do teto de '+brl(tetoDia)+' ('+((1-md/tetoDia)*100).toFixed(0)+'% de folga).</b>')
-      :'Média de <b>'+brl(md)+'</b> por militar/dia. Lance o recebido ou o valor por militar para o painel comparar com o teto.';
-    if(corridos<dias&&projFim)aviso+=' No ritmo atual, a comissão fecha em <b>'+brl(projFim)+'</b>'+(teto>0?(projFim>teto?', '+brl(projFim-teto)+' além da verba.':', com '+brl(teto-projFim)+' de folga.'):'.');
-  }
-  if(antes)aviso+='<br><span class="hint">A semana 1 inclui '+brl(antes)+' comprados antes do início da comissão (rancho de partida).</span>';
-  if(depois)aviso+='<br><span style="color:var(--terra);font-size:12.5px">A última semana inclui '+brl(depois)+' lançados depois do fim da comissão — confira as datas dessas notas.</span>';
-  return {svg,aviso};
-}
-
-/* ---------- previsto × realizado, por categoria ----------
-   O previsto sai do mesmo motor do Planejamento, alimentado só pelas
-   OUTRAS comissões encerradas (senão a comissão preveria a si mesma),
-   convertidas para o tipo desta — sede, fora curta ou fora normal. */
+/* ---------- previsto × realizado por grupo ---------- */
 function grafPrevReal(c){
   if(!c)return '<p class="hint" style="margin:0">Escolha uma comissão no seletor lá em cima para comparar com o previsto.</p>';
   const p=planPerfil(c);
@@ -22380,18 +22359,9 @@ function renderControleMunic(){
     '</td><td class="num">100%</td><td class="num">'+(mil?brl(totCat/mil):'—')+'</td></tr>'+
     '</tbody></table>'):'';
 
-  /* ritmo semanal — na visão geral mostra a comissão mais recente */
+  /* teto e projeção de fechamento: seguem alimentando o alerta "Projeção acima da verba" */
   const teto=c?(rec||orc):0;
   const projFim=(c&&corridos)?(gasto/corridos)*(dias||corridos):0;
-  const cSem=c||comissoes().filter(x=>x.ini).sort((a,b)=>b.ini.localeCompare(a.ini))[0];
-  if(cSem){
-    const pj=grafSemanal(c?lst:gastosDaCom(cSem.id),cSem,recebidoDe(cSem),c?projFim:0,teto);
-    $('#mcLinha').innerHTML=pj.svg;
-    $('#mcProjTxt').innerHTML=(c?'':'<span class="hint">Mostrando <b>'+esc(cSem.nome||'')+'</b>, a comissão mais recente — escolha outra no seletor lá em cima.</span><br>')+pj.aviso;
-  }else{
-    $('#mcLinha').innerHTML='<p class="hint" style="margin:0">Nenhuma comissão cadastrada.</p>';
-    $('#mcProjTxt').innerHTML='';
-  }
   $('#mcPrevReal').innerHTML=grafPrevReal(c);
 
   /* itens que mais pesam, com variação contra a média histórica */
@@ -22662,7 +22632,7 @@ document.addEventListener('click',e=>{
   const dc=e.target.closest('[data-mcdia]');
   if(dc){MC_CONS_DIA=MC_CONS_DIA===dc.dataset.mcdia?'':dc.dataset.mcdia;$('#mcConsumo').innerHTML=consumoDiarioHtml(comPorId(MC_COM));return;}
   if(ai){
-    const destino={proj:'#mcLinha',top:'#mcTop',comp:'#mcCompara',tm:'#mcTreemap',
+    const destino={proj:'#mcBarraOrc',top:'#mcTop',comp:'#mcCompara',tm:'#mcTreemap',
       paiol:'#mcAlertas',orfaos:'#mcOrfaos'}[ai.dataset.alrtir];
     const el=destino&&$(destino);
     if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
