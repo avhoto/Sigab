@@ -6499,7 +6499,10 @@ const SUB_CHAVES={
 /* Submódulos que existiam quando a regra entrou: o módulo inteiro cobre só estes. NÃO mexa nesta lista
    ao criar um submódulo novo — é justamente ele que fica de fora até o ADMIN liberar. */
 const SUB_BASE=new Set(["painel/visao", "painel/diasmar", "painel/isvencer", "painel/vento", "painel/mare", "efetivo/tripulacao", "efetivo/movimentacao", "efetivo/saude", "efetivo/plano", "efetivo/tmft", "efetivo/tmi", "efetivo/controlegeral", "efetivo/funcoes", "efetivo/diasmar", "ferias/cumpridas", "ferias/programadas", "ferias/papeletas", "ferias/controle", "servico/detalhes", "servico/dhistorico", "servico/dservicos", "servico/dtrocas", "servico/dcontrole", "secom/msg", "secom/expediente", "secom/lqc", "munic/gastos", "munic/paiol", "munic/cardapio", "munic/planejamento", "munic/mcontrole", "munic/munconfig", "agenda/radar", "agenda/acervo", "agenda/backup", "agenda/conf", "agenda/check", "agenda/geral", "obtencao/radar", "obtencao/processos", "obtencao/config", "obtencao/dispensa", "obtencao/solemp", "obtencao/entrega", "obtencao/empenhos", "obtencao/materiais", "obtencao/financeiro"]);
-const subRotulo=b=>(b.textContent||'').replace(/\s*\d+\s*de\s*\d+\s*$/,'').replace(/\s+/g,' ').trim();
+/* rótulo longo do botão: alguns têm um rótulo curto só para o celular (.lqcRotC) ao lado do longo (.lqcRotL);
+   fora da tela (árvore do computador, tela de Acessos) vale só o longo */
+const rotLongo=b=>{const c=b.cloneNode(true);c.querySelectorAll('.lqcRotC').forEach(x=>x.remove());return (c.textContent||'').trim();};
+const subRotulo=b=>rotLongo(b).replace(/\s*\d+\s*de\s*\d+\s*$/,'').replace(/\s+/g,' ').trim();
 /* [[id, rótulo, chaves, base]] de um módulo, lido dos botões que estão na tela agora */
 function subCatalogo(tab){
   const out=[], vistos=new Set();
@@ -25374,7 +25377,7 @@ load(true);
     return '<ul>'+bts.map((b,i)=>{
       const on=b.getAttribute('aria-selected')==='true';
       const filhos=on?nivel(sec,proxima(sec,box)):'';
-      return '<li><span class="no'+(on?' on':'')+'">'+b.textContent.trim()+'</span>'+filhos+'</li>';
+      return '<li><span class="no'+(on?' on':'')+'">'+rotLongo(b)+'</span>'+filhos+'</li>';
     }).join('')+'</ul>';
   }
   let pend=0;
