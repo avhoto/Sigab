@@ -3057,11 +3057,11 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <h2>Exportar</h2>
       <p class="hint" style="margin:0 0 12px">PDF no formato do livro (EM-60-04), em fundo branco.</p>
       <div class="lqcTipos" id="lqcETipo">
-        <button type="button" data-tipo="A" aria-pressed="true"><b>Folha A</b><small>Uma folha por dia escolhido</small></button>
-        <button type="button" data-tipo="B" aria-pressed="false"><b>Folha B</b><small>Ocorrências dos dias escolhidos</small></button>
+        <button type="button" data-tipo="A" aria-pressed="true"><b>Folha A</b><small>Um PDF por dia escolhido</small></button>
+        <button type="button" data-tipo="B" aria-pressed="false"><b>Folha B</b><small>Um PDF do mês escolhido</small></button>
       </div>
       <div class="lqcLinha">
-        <label>Período<select id="lqcEModo"><option value="dias" selected>Dias escolhidos</option><option value="mes">Mês inteiro</option></select></label>
+        <label id="lqcEModoL">Período<select id="lqcEModo"><option value="dias" selected>Dias escolhidos</option><option value="mes">Mês inteiro</option></select></label>
         <label id="lqcEMesL">Mês<input type="hidden" id="lqcEMes"><input type="text" id="lqcEMesBr" class="datebr" inputmode="numeric" placeholder="MM/AAAA" maxlength="7" readonly></label>
         <label id="lqcEDeL" class="hidden">De<input type="hidden" id="lqcEDe"><input type="text" id="lqcEDeBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
         <label id="lqcEAteL" class="hidden">Até<input type="hidden" id="lqcEAte"><input type="text" id="lqcEAteBr" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></label>
@@ -20376,7 +20376,7 @@ function lqcRender(){
   if(LQC.sub==='A')lqcRenderA();
   if(LQC.sub==='B')lqcRenderB();
   if(LQC.sub==='hist')lqcRenderHist();
-  if(LQC.sub==='exp'&&LQC.subVista!=='exp')$('#lqcEModo').value='dias';      /* ao abrir o Exportar: "Dias escolhidos" */
+  if(LQC.sub==='exp'&&LQC.subVista!=='exp')$('#lqcEModo').value=LQC.exp.tipo==='B'?'mes':'dias';      /* ao abrir o Exportar: "Dias escolhidos" */
   LQC.subVista=LQC.sub;
   if(LQC.sub==='exp')lqcRenderExp();
   if(LQC.sub==='cfg')lqcRenderCfg();
@@ -21399,6 +21399,8 @@ async function lqcRenderHist(){
 /* ── Exportar ── */
 async function lqcRenderExp(){
   $$('#lqcETipo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tipo===LQC.exp.tipo?'true':'false'));
+  if(LQC.exp.tipo==='B')$('#lqcEModo').value='mes';      /* Folha B: só o mês inteiro, num PDF */
+  $('#lqcEModoL').classList.toggle('hidden',LQC.exp.tipo==='B');
   const dias=$('#lqcEModo').value==='dias';
   $('#lqcEMesL').classList.toggle('hidden',dias); $('#lqcEDeL').classList.toggle('hidden',!dias); $('#lqcEAteL').classList.toggle('hidden',!dias);
   const [de,ate]=lqcEPeriodo();
@@ -21410,7 +21412,7 @@ async function lqcRenderExp(){
   const l=LQC.exp.linhas, folha=LQC.exp.tipo==='B'?['B']:LQC.exp.tipo==='A'?['A']:['A','B'];
   const ds=[...new Set(l.filter(x=>folha.includes(x.folha)).map(x=>x.data))].sort();
   if(!ds.length){box.innerHTML='<p class="hint">Nenhum registro '+(LQC.exp.tipo==='B'?'na Folha B':LQC.exp.tipo==='A'?'na Folha A':'no livro')+' neste período.</p>';return;}
-  box.innerHTML='<div class="lqcDiasTopo"><span class="hint">'+ds.length+' dia'+(ds.length>1?'s':'')+' com registro'+(dias?' — desmarque os que não quer no PDF':'')+'</span>'+
+  box.innerHTML='<div class="lqcDiasTopo"><span class="hint">'+ds.length+' dia'+(ds.length>1?'s':'')+' com registro'+(dias?' — um PDF para cada dia marcado':' — todas no mesmo PDF do mês')+'</span>'+
     (dias?'<button class="mini" type="button" id="lqcETodos">Marcar todos</button><button class="mini" type="button" id="lqcENenhum">Nenhum</button>':'')+'</div>'+
     '<div class="lqcDiasLista">'+ds.map(d=>
       '<label class="lqcDiaCk"><input type="checkbox" value="'+d+'" checked'+(dias?'':' disabled')+'> '+brDate(d).slice(0,5)+'</label>'
@@ -21426,32 +21428,44 @@ function lqcGeraPdf(){
   const dias=$$('#lqcEDias input:checked').map(c=>c.value).sort();
   if(!dias.length){toast('Nenhum dia escolhido.',true);return;}
   const sel=l.filter(x=>dias.includes(x.data));
-  const tipo=LQC.exp.tipo, D=new Pdf();
-  let primeira=true; const pagina=()=>{if(!primeira)D.novaPagina();primeira=false;};
-  const meses=[...new Set(dias.map(lqcYm))].sort();
-  const diasA=dias.filter(d=>sel.some(x=>x.folha==='A'&&x.data===d));
-  if(tipo==='livro'){pagina();lqcPdfCapa(D,meses);}
-  meses.forEach(ym=>{
-    if(tipo!=='B'){
-      const dA=diasA.filter(d=>lqcYm(d)===ym);
-      /* cada dia traz a sua Folha A e, logo depois, a sua folha de assinaturas (tudo no mesmo PDF) */
-      dA.forEach(d=>{pagina();
-        const rd=sel.filter(x=>x.folha==='A'&&x.data===d);
-        lqcPdfFolhaA(D,d,rd);
-        lqcPdfAssinaturas(D,'A',d,rd.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).slice(0,7));});
-    }
-    if(tipo!=='A'){
-      const ocs=sel.filter(x=>x.folha==='B'&&lqcYm(x.data)===ym).sort((a,b)=>(a.data+a.quarto).localeCompare(b.data+b.quarto)||a.id-b.id);
-      if(ocs.length||tipo==='livro'){pagina();lqcPdfFolhaB(D,ym,ocs);lqcPdfAssinaturas(D,'B',ym,ocs);}
-    }
-  });
-  if(primeira){toast('Nada para exportar nesses dias.',true);return;}
+  const tipo=LQC.exp.tipo, arqs=[];
   const dt=d=>ddmmmCurto(d)+d.slice(0,4);
-  const per=$('#lqcEModo').value==='mes'&&meses.length===1?MESES_ABREV[+meses[0].slice(5)-1]+meses[0].slice(0,4):
-    (dias.length===1?dt(dias[0]):dt(dias[0])+'_a_'+dt(dias[dias.length-1]));
-  const nome={livro:'Livro_de_Quartos_do_Conves',A:'Folha_A',B:'Folha_B'}[tipo]+'_'+per+'.pdf';
-  entregarPdf(D.bytes(),nome);
-  $('#lqcEEstado').textContent='Gerado: '+nome;
+  if(tipo==='A'){
+    /* um PDF para cada dia: a Folha A e, logo depois, a folha de assinaturas */
+    dias.filter(d=>sel.some(x=>x.folha==='A'&&x.data===d)).forEach(d=>{
+      const D=new Pdf(), rd=sel.filter(x=>x.folha==='A'&&x.data===d);
+      lqcPdfFolhaA(D,d,rd);
+      lqcPdfAssinaturas(D,'A',d,rd.slice().sort((a,b)=>lqcOrdQ(a.quarto,b.quarto)).slice(0,7));
+      arqs.push({nome:'Folha_A_'+dt(d)+'.pdf',bytes:D.bytes()});
+    });
+  }else{
+    /* Folha B: um PDF por mês (a tela só deixa escolher um mês) */
+    [...new Set(dias.map(lqcYm))].sort().forEach(ym=>{
+      const ocs=sel.filter(x=>x.folha==='B'&&lqcYm(x.data)===ym).sort((a,b)=>(a.data+a.quarto).localeCompare(b.data+b.quarto)||a.id-b.id);
+      if(!ocs.length)return;
+      const D=new Pdf(); lqcPdfFolhaB(D,ym,ocs); lqcPdfAssinaturas(D,'B',ym,ocs);
+      arqs.push({nome:'Folha_B_'+MESES_ABREV[+ym.slice(5)-1]+ym.slice(0,4)+'.pdf',bytes:D.bytes()});
+    });
+  }
+  if(!arqs.length){toast('Nada para exportar nesses dias.',true);return;}
+  entregarPdfs(arqs);
+  $('#lqcEEstado').textContent=arqs.length===1?'Gerado: '+arqs[0].nome:'Gerados '+arqs.length+' PDFs';
+}
+/* vários PDFs de uma vez: um download por arquivo (com pausa, para o navegador não barrar) e uma lista para quem precisar abrir à mão */
+function entregarPdfs(arqs){
+  if(arqs.length===1){entregarPdf(arqs[0].bytes,arqs[0].nome);return;}
+  const urls=arqs.map(a=>{try{return URL.createObjectURL(new Blob([a.bytes],{type:'application/pdf'}));}catch(e){return '';}});
+  arqs.forEach((a,i)=>setTimeout(()=>{if(!urls[i])return;
+    const e=document.createElement('a');e.href=urls[i];e.download=a.nome;e.rel='noopener';
+    document.body.appendChild(e);e.click();e.remove();},i*600));
+  const host=$('#modalHost');
+  host.innerHTML='<div class="backdrop"><div class="modal"><h3>'+arqs.length+' PDFs prontos</h3>'+
+    '<p style="font-size:13.5px;line-height:1.6;color:var(--muted);margin:0 0 10px">Os downloads começam um atrás do outro. Se algum não começou, abra pelo nome.</p>'+
+    '<div style="display:flex;flex-direction:column;gap:6px;margin:0 0 16px;max-height:260px;overflow:auto">'+
+    arqs.map((a,i)=>'<a class="btn ghost" style="text-align:left;text-decoration:none;padding:8px 12px" href="'+urls[i]+'" download="'+esc(a.nome)+'" target="_blank" rel="noopener">'+esc(a.nome)+'</a>').join('')+
+    '</div><div class="actions"><button class="btn ghost" id="pClose">Fechar</button></div></div></div>';
+  $('#pClose').onclick=()=>host.innerHTML='';
+  host.querySelector('.backdrop').onclick=e=>{if(e.target===host.querySelector('.backdrop'))host.innerHTML='';};
 }
 
 /* ── PDF no formato do livro (fundo branco) ── */
@@ -21724,7 +21738,7 @@ $('#lqcBGrava').onclick=lqcGravaB;
 $('#lqcBCancela').onclick=()=>{LQC.fb.id=0;$('#lqcBTexto').value='';lqcRenderB();};
 $('#lqcHMes').onchange=lqcRenderHist;
 $('#lqcHBusca').addEventListener('input',lqcRenderHist);
-$$('#lqcETipo button').forEach(b=>b.onclick=()=>{LQC.exp.tipo=b.dataset.tipo;$('#lqcEModo').value='dias';lqcRenderExp();});   /* Folha A e B abrem sempre em "Dias escolhidos" */
+$$('#lqcETipo button').forEach(b=>b.onclick=()=>{LQC.exp.tipo=b.dataset.tipo;$('#lqcEModo').value=LQC.exp.tipo==='B'?'mes':'dias';lqcRenderExp();});   /* Folha A abre em "Dias escolhidos"; Folha B, só mês */
 ['#lqcEModo','#lqcEMes','#lqcEDe','#lqcEAte'].forEach(s=>$(s).onchange=lqcRenderExp);
 $('#lqcEGera').onclick=lqcGeraPdf;
 ['lqcAData','lqcBData','lqcEDe','lqcEAte'].forEach(ligaCalDia); ['lqcHMes','lqcEMes'].forEach(ligaCalMes);
