@@ -3557,19 +3557,9 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
 
 <!-- ============ PAGAMENTO ============ -->
 <!-- ============ AGENDA ADM ============ -->
-<section id="tab-agenda" class="hidden">
-  <div class="subtabs" id="subAgenda">
-    <button data-sub="radar" aria-selected="true">Radar</button>
-    <button data-sub="acervo" aria-selected="false">Acervo</button>
-    <button data-sub="backup" aria-selected="false">Backup</button>
-    <button data-sub="conf" aria-selected="false">Conferência PAD / NNN</button>
-    <button data-sub="check" aria-selected="false">Checklists</button>
-    <button data-sub="geral" aria-selected="false">Controle Geral</button>
-  </div>
-
   <div class="agmodal hidden" id="agMsgModal">
     <div class="agmbox">
-      <h3>Qual MSG respondeu esta faina?</h3>
+      <h3 id="agMsgTit">Qual MSG respondeu esta faina?</h3>
       <p class="hint" id="agMsgFaina" style="margin:0 0 10px"></p>
       <div class="row" style="align-items:flex-end">
         <div style="flex:3 1 260px"><label>Buscar por assunto, data-hora, origem ou destino</label>
@@ -3580,6 +3570,16 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
       <div class="row" style="margin-top:12px"><button class="mini" id="agMsgFecha">Fechar</button></div>
     </div>
   </div>
+<section id="tab-agenda" class="hidden">
+  <div class="subtabs" id="subAgenda">
+    <button data-sub="radar" aria-selected="true">Radar</button>
+    <button data-sub="acervo" aria-selected="false">Acervo</button>
+    <button data-sub="backup" aria-selected="false">Backup</button>
+    <button data-sub="conf" aria-selected="false">Conferência PAD / NNN</button>
+    <button data-sub="check" aria-selected="false">Checklists</button>
+    <button data-sub="geral" aria-selected="false">Controle Geral</button>
+  </div>
+
 
   <div class="agbarra hidden" id="agBarra">
     <b><span id="agSelN">0</span> selecionada(s)</b>
@@ -5528,9 +5528,18 @@ function agMsgIso(m){
   return (m.ano&&mm&&/^\d\d$/.test(d))?m.ano+'-'+String(mm).padStart(2,'0')+'-'+d:hoje();
 }
 async function agMsgAbre(ref){
-  const p=ref.split('|'); AG_MSG_ALVO={id:p[0],a:Number(p[1]),m:Number(p[2])};
-  const it=agItens().find(v=>v.id===p[0]);
-  $('#agMsgFaina').textContent=it?it.tit:'';
+  const p=ref.split('|'); let it=null;
+  if(p[0].startsWith('pz:')){   /* vindo do Controle de Prazos: qual MSG respondeu esta RX */
+    const rx=(SEC.msgs||[]).find(x=>String(x.id)===p[0].slice(3)); AG_MSG_ALVO={pz:p[0].slice(3)};
+    $('#agMsgTit').textContent='Qual MSG respondeu esta RX?';
+    $('#agMsgFaina').textContent=rx?(rx.letra||'')+rx.dtg+' — '+(rx.assunto||''):'';
+    $('#agMsgSoTx').checked=true;
+  }else{
+    AG_MSG_ALVO={id:p[0],a:Number(p[1]),m:Number(p[2])};
+    it=agItens().find(v=>v.id===p[0]);
+    $('#agMsgTit').textContent='Qual MSG respondeu esta faina?';
+    $('#agMsgFaina').textContent=it?it.tit:'';
+  }
   $('#agMsgBusca').value='';
   $('#agMsgModal').classList.remove('hidden');
   if(!podeVerSecom('msg')){
@@ -5559,6 +5568,16 @@ function agMsgLista(){
 /* Escolher a MSG não grava: mostra o que vai ficar registrado e pede a ratificação. */
 function agMsgEscolhe(id){
   const m=(SEC.msgs||[]).find(x=>String(x.id)===String(id)); if(!m||!AG_MSG_ALVO)return;
+  if(AG_MSG_ALVO.pz){
+    const rx=(SEC.msgs||[]).find(x=>String(x.id)===String(AG_MSG_ALVO.pz)), lin2=(r,v)=>'<span>'+r+'</span><b>'+esc(v||'—')+'</b>';
+    $('#agMsgLista').innerHTML='<div class="agmrat"><p class="agmrat-t">Confira antes de gravar</p>'+
+      '<div class="agmrat-g">'+lin2('RX respondida',rx?(rx.letra||'')+rx.dtg+' — '+(rx.assunto||''):'')+
+      lin2('Resposta',(m.letra||'')+m.dtg+' ('+m.lado+')')+lin2('De',m.de)+lin2('Para',m.para)+lin2('Assunto',m.assunto)+
+      lin2('Vai gravar','respondida em '+brDate(agMsgIso(m))+', por esta MSG')+'</div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn" type="button" data-agmsgok="'+esc(m.id)+'">Ratificar e gravar</button>'+
+      '<button class="mini" type="button" id="agMsgVolta" style="margin-left:8px">Voltar à lista</button></div></div>';
+    return;
+  }
   const it=agItens().find(v=>v.id===AG_MSG_ALVO.id);
   const k=agCh(AG_MSG_ALVO.id,AG_MSG_ALVO.a,AG_MSG_ALVO.m), ant=(AGD.cumpr||{})[k]||{};
   const lin=(r,v)=>'<span>'+r+'</span><b>'+esc(v||'—')+'</b>';
@@ -5570,8 +5589,17 @@ function agMsgEscolhe(id){
     '<div class="row" style="margin-top:12px"><button class="btn" type="button" data-agmsgok="'+esc(m.id)+'">Ratificar e gravar</button>'+
     '<button class="mini" type="button" id="agMsgVolta" style="margin-left:8px">Voltar à lista</button></div></div>';
 }
-function agMsgGrava(id){
+async function agMsgGrava(id){
   const m=(SEC.msgs||[]).find(x=>String(x.id)===String(id)); if(!m||!AG_MSG_ALVO)return;
+  if(AG_MSG_ALVO.pz){   /* Controle de Prazos: a RX sai da lista como respondida por esta MSG */
+    const rx=(SEC.msgs||[]).find(x=>String(x.id)===String(AG_MSG_ALVO.pz)); if(!rx)return;
+    try{
+      await secGravaControle(rx,Object.assign({},rx.controle,{respondida:{por:'MSG',tx_id:m.id,tx_dtg:(m.letra||'')+m.dtg,
+        texto:m.lado+' '+(m.letra||'')+m.dtg,em:secPzIso(new Date()),quem:(PERFIL&&PERFIL.email)||''}}));
+    }catch(err){toast(err.message,true);return;}
+    $('#agMsgModal').classList.add('hidden');AG_MSG_ALVO=null;
+    toast('Resposta vinculada: '+(m.letra||'')+m.dtg+'.');secRenderPrazos();return;
+  }
   const k=agCh(AG_MSG_ALVO.id,AG_MSG_ALVO.a,AG_MSG_ALVO.m);
   const txt=((m.letra||'')+m.dtg+' — '+(m.assunto||'')).slice(0,160);
   AGD.cumpr=AGD.cumpr||{};
@@ -20119,10 +20147,14 @@ function secPzAbreForm(id,qual){
   const m=(SEC.msgs||[]).find(x=>String(x.id)===String(id)); if(!m)return;
   const box=$('#secPzForm-'+id); if(!box)return;
   const c=m.controle||{};
-  if(qual==='resp')box.innerHTML='<div class="row" style="align-items:flex-end;gap:8px;margin-top:8px">'+
+  if(qual==='resp'){box.innerHTML='<div class="row" style="align-items:flex-end;gap:8px;margin-top:8px">'+
     '<div style="flex:0 1 150px"><label>Respondi por</label><select id="pzMeio-'+id+'">'+['MSG','E-mail','Ofício','Outro'].map(o=>'<option'+(o===(c.meio||'MSG')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'+
-    '<div style="flex:1 1 300px"><label>O que foi enviado (DTG, nº do ofício, assunto do e-mail…)</label><input type="text" id="pzTxt-'+id+'"></div>'+
-    '<button type="button" class="btn" data-pzrespok="'+id+'">Gravar resposta</button></div>';
+    '<div style="flex:1 1 300px" id="pzTxtW-'+id+'"><label>O que foi enviado (DTG, nº do ofício, assunto do e-mail…)</label><input type="text" id="pzTxt-'+id+'"></div>'+
+    '<button type="button" class="btn" id="pzGrava-'+id+'" data-pzrespok="'+id+'">Gravar resposta</button>'+
+    '<button type="button" class="btn" id="pzBusca-'+id+'" data-pzbusca="'+id+'" style="flex:1 1 300px">Buscar a MSG que respondeu</button></div>';
+    const sel=$('#pzMeio-'+id), troca=()=>{const msg=sel.value==='MSG';
+      $('#pzTxtW-'+id).classList.toggle('hidden',msg);$('#pzGrava-'+id).classList.toggle('hidden',msg);$('#pzBusca-'+id).classList.toggle('hidden',!msg);};
+    sel.onchange=troca; troca();}
   if(qual==='prazo'){const [dd,hh]=(c.prazo||'').split('T');box.innerHTML='<div class="row" style="align-items:flex-end;gap:8px;margin-top:8px">'+
     '<div style="flex:0 1 170px"><label>Data</label><input type="hidden" id="pzData-'+id+'"><input type="text" id="pzData-'+id+'Br" class="datebr" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" readonly></div>'+
     '<div style="flex:0 1 120px"><label>Hora (local)</label><input type="text" class="horabr" id="pzHora-'+id+'" inputmode="numeric" placeholder="HH:MM" maxlength="5" value="'+esc(hh||'')+'"></div>'+
@@ -20133,11 +20165,12 @@ function secPzAbreForm(id,qual){
     '<button type="button" class="btn" data-pzdispok="'+id+'">Confirmar</button></div>';
 }
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-pzver],[data-pzresp],[data-pzprazo],[data-pzdisp],[data-pzrespok],[data-pzprazook],[data-pzdispok],[data-pzreabre],#secPzAnt,#secPzProx');
+  const t=e.target.closest('[data-pzbusca],[data-pzver],[data-pzresp],[data-pzprazo],[data-pzdisp],[data-pzrespok],[data-pzprazook],[data-pzdispok],[data-pzreabre],#secPzAnt,#secPzProx');
   if(!t)return;
   if(t.id==='secPzAnt'||t.id==='secPzProx'){const [a,m]=(SEC.pzMes||hoje().slice(0,7)).split('-').map(Number);
     const d=new Date(a,m-1+(t.id==='secPzAnt'?-1:1),1);SEC.pzMes=d.getFullYear()+'-'+secPz2(d.getMonth()+1);secRenderPrazos();return;}
   if(t.dataset.pzver){const el=$('#secPz-'+t.dataset.pzver);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('pisca');setTimeout(()=>el.classList.remove('pisca'),1600);}return;}
+  if(t.dataset.pzbusca){agMsgAbre('pz:'+t.dataset.pzbusca);return;}
   if(t.dataset.pzresp){secPzAbreForm(t.dataset.pzresp,'resp');return;}
   if(t.dataset.pzprazo){secPzAbreForm(t.dataset.pzprazo,'prazo');return;}
   if(t.dataset.pzdisp){secPzAbreForm(t.dataset.pzdisp,'disp');return;}
