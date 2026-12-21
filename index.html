@@ -187,8 +187,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass);outline-o
   border-radius:4px;padding:14px;overflow:hidden}
 .pizzas .pcard h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:12px;
   font-weight:600;color:var(--muted);margin:0 0 12px}
-.pizza-wrap{display:flex;align-items:center;gap:12px}
-.pizza-circle{border-radius:50%;flex:0 0 auto;border:1px solid var(--glass-border)}
 .pizza-leg{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-width:0}
 .pizza-leg .li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);flex-wrap:wrap;line-height:1.3}
 .pizza-leg .li>span:last-child{flex:1 1 auto;min-width:0}
@@ -363,13 +361,7 @@ select.obtfase{min-width:210px;font-size:12px}
 .cekpi[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cekpi.k-atraso{border-left-color:var(--alert);background:#F7E3DE} .cekpi.k-atraso b{color:var(--alert)}
 .cekpi.k-perto{border-left-color:#C9971A;background:#FBF1D2}
-.cekpi.k-ok{border-left-color:var(--bordo)} .cekpi.k-sem{border-left-color:var(--muted)} .cekpi.k-mudo{border-left-color:var(--terra)}
-.cekpi.k-trans{border-left-color:#2F5D7A} .cekpi.k-fim{border-left-color:var(--bordo)}
 .ceabas{display:flex;gap:6px;flex-wrap:wrap}
-.cetab{min-width:900px}
-.cetab td{vertical-align:top}
-.cetab tr.ce-atraso td{background:#F7E3DE} .cetab tr.ce-atraso td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
-.cetab tr.ce-perto td{background:#FBF1D2} .cetab tr.ce-perto td:first-child{box-shadow:inset 4px 0 0 #C9971A}
 .cechip{display:inline-block;font-size:11.5px;line-height:1.3;padding:4px 9px;border-radius:12px;border:1px solid;max-width:240px}
 .cechip.c-nada{color:var(--muted);border-color:var(--line);background:#FFF;border-style:dashed}
 .cechip.c-sem{color:var(--muted);border-color:#CFC3A5;background:#F6F1E3}
@@ -379,19 +371,6 @@ select.obtfase{min-width:210px;font-size:12px}
 .cechip.c-trans{color:#2F5D7A;border-color:#A9C3D4;background:#E9F1F6}
 .cechip.c-fim{color:#FFF;border-color:var(--bordo);background:var(--bordo)}
 .cechip.c-canc{color:#FFF;border-color:#8C5A4D;background:#8C5A4D}
-.cekpi.k-canc{border-left-color:#8C5A4D}
-.cetag.canc{background:#8C5A4D;color:#FFF;border-color:#8C5A4D}
-.cedata b{font-family:var(--mono);font-weight:500;font-size:13px}
-.cetag{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:3px}
-.cetag.atraso{background:var(--alert);color:#FFF} .cetag.perto{background:#C9971A;color:#2A2415} .cetag.ok{color:var(--bordo);padding-left:0}
-.cetent{font-family:var(--mono);font-size:13px;letter-spacing:2px;white-space:nowrap}
-.cetent .on{color:var(--terra)} .cetent .off{color:#D6CBB0}
-.cetent small{display:block;letter-spacing:0;font-size:11px;color:var(--muted);font-family:var(--body);white-space:normal}
-.ceops{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
-.ceop{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:#FFF;
-  cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0;font-family:var(--body);color:var(--ink);margin:0}
-.ceop input{width:auto;margin-top:2px}
-.ceop:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .cebloco{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 .cehist{list-style:none;padding:0;margin:8px 0 0;font-size:13px;max-height:300px;overflow:auto}
 .cehist li{padding:0;border-bottom:1px dashed var(--line)}
@@ -404,7 +383,6 @@ select.obtfase{min-width:210px;font-size:12px}
 .cehdet dt{color:var(--muted);font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;padding-top:2px}
 .cehdet dd{margin:0;word-break:break-word}
 .cehdet .velho{grid-column:1/-1;color:var(--muted);font-style:italic}
-@media (max-width:760px){.ceops{grid-template-columns:1fr}}
 .cekpi.k-nesr{border-left-color:var(--terra)} .cekpi.k-nesr b{color:var(--terra)}
 .cekpi.k-and{border-left-color:var(--bordo)} .cekpi.k-and b{color:var(--bordo)}
 .cekpi.k-enc{border-left-color:#B9AE93} .cekpi.k-enc b{color:var(--muted)}
@@ -613,12 +591,6 @@ details.cebloco summary{cursor:pointer;font-family:var(--display);font-size:12px
 .diarioSlots{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .diarioSlots select{min-width:150px;background:#FFFFFF;border:1px solid var(--line);color:var(--ink);
   border-radius:3px;padding:5px 7px;font-size:11.5px}
-.explic{border-collapse:collapse;font-size:11.5px;width:100%}
-.explic th,.explic td{border:1px solid #E3DAC4;padding:6px 8px;vertical-align:top}
-.explic th{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;
-  color:var(--muted);background:#FBF6E9}
-.legbox{font-size:11.5px;color:var(--muted);line-height:1.7}
-.ausbox{font-size:11.5px;color:var(--muted);line-height:1.7}
 
 .glegenda{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;
   color:var(--muted);margin:0 0 10px;align-items:center}
@@ -946,12 +918,6 @@ tbody tr:hover{background:rgba(204,162,90,.06)}
 .tafmk:hover{border-color:var(--brass)}
 .tafmk.ok{background:#E4EEDC;color:var(--bordo);border-color:#C4D7B4}
 .tafmk.disp{background:#F6E8D2;color:var(--terra);border-color:#E6CFA8}
-.tafbar{margin-bottom:10px}
-.tafbar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
-.tafbar-top b{font-family:var(--mono);font-weight:500}
-.tafbar-top b span{color:var(--muted)}
-.taftrilho{height:9px;border-radius:20px;background:#F1EADC;overflow:hidden}
-.taftrilho i{display:block;height:100%;border-radius:20px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
 
 /* ══════════ v6 · instrumentos do municiamento ══════════ */
 .tmsvg{width:100%;height:auto;display:block}
@@ -1090,10 +1056,6 @@ tbody tr:hover{background:rgba(204,162,90,.06)}
 .agcklist li label:hover{background:rgba(204,162,90,.06);color:var(--ink)}
 .agcklist input{margin-top:2px;flex:0 0 auto}
 .agdone{text-decoration:line-through;opacity:.5}
-.agtrigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
-.agtrig{display:flex;gap:9px;align-items:baseline;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:11.5px}
-.agtrig b{font-family:var(--mono);color:var(--brass);flex:0 0 auto}
-.agtrig span{color:var(--muted);line-height:1.4}
 @media(max-width:760px){
   .agtab{font-size:11.5px}
   .agtab th:nth-child(5),.agtab td:nth-child(5),.agtab th:nth-child(6),.agtab td:nth-child(6){display:none}
@@ -1116,8 +1078,6 @@ tbody tr:hover{background:rgba(204,162,90,.06)}
 .pcard.anel .li-n{font-family:var(--mono);font-size:10.5px;color:var(--muted);flex:0 0 auto;min-width:26px}
 
 /* ══════════ v4 · controle do municiamento ══════════ */
-.mcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.mcrot{font-family:var(--display);text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;color:var(--muted);margin-bottom:10px}
 .barra{display:grid;grid-template-columns:120px 1fr 84px;gap:8px;align-items:center;margin-bottom:7px;font-size:12px}
 .barra .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .barra .tr{height:16px;border-radius:999px;background:rgba(243,235,218,.75);overflow:hidden}
@@ -1191,7 +1151,6 @@ tbody tr:hover{background:rgba(204,162,90,.06)}
 .nfvia.ia{color:var(--brass);border-color:var(--cyan-line)}
 .nfitens input,.nfitens select{padding:5px 6px;font-size:11.5px;min-width:0}
 .nfitens td{padding:5px 4px}
-.nfnovo{color:var(--bordo);font-family:var(--mono);font-size:10px}
 
 /* ══════════ v2 · acompanhando ══════════ */
 .chips-acomp .chip[aria-pressed="true"]{border-color:var(--terra);color:#FFE7BF;background:#33260E}
@@ -1280,23 +1239,9 @@ body.semvideo .sp-foto{display:block}
 .sp-skip{position:absolute;bottom:16px;left:0;right:0;z-index:6;text-align:center;pointer-events:none;
   font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;
   text-transform:uppercase;color:#9A8C6B}
-@keyframes spBob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.6deg)}}
-@keyframes spBeam{0%,100%{opacity:.10}50%{opacity:.92}}
-@keyframes spPing{0%{r:16;opacity:.5;stroke-width:3}100%{r:520;opacity:0;stroke-width:.5}}
-@keyframes spSwath{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes spDrift{from{transform:translateX(0)}to{transform:translateX(-160px)}}
-@keyframes spRadar{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
-@keyframes spWake{0%{opacity:0;transform:translateX(0)}30%{opacity:.75}100%{opacity:0;transform:translateX(-42px)}}
-.sp-ship{animation:spBob 4.4s ease-in-out infinite;transform-origin:600px 300px}
-.sp-beam{animation:spBeam 1.9s ease-in-out infinite}
-.sp-ping{animation:spPing 2.8s ease-out infinite}
-.sp-swathclip{animation:spSwath 8.2s cubic-bezier(.25,.8,.35,1) forwards;transform-origin:600px 760px}
-.sp-water{animation:spDrift 3.4s linear infinite}
-.sp-radar{animation:spRadar 2.6s linear infinite;transform-origin:10px -98px}
-.sp-wake{animation:spWake 1.9s ease-out infinite}
 @media (prefers-reduced-motion:reduce){
-  .sp-ship,.sp-beam,.sp-ping,.sp-water,.sp-radar,.sp-wake{animation:none}
-  .sp-swathclip{animation:none;transform:none}
+  
+  
 }
 
 
@@ -4507,8 +4452,6 @@ const TIPO_DEST=[{v:'destaque_entrada',l:'Entrada destaque'},{v:'destaque_saida'
   {v:'efetivacao',l:'Efetivação'}];
 const TIPO_FER={ferias:'Férias',lts:'LTS',dispensa:'Dispensa',transito:'Trânsito',paternidade:'Paternidade'};
 const TIPO_PAP={ferias:'Férias',licenca:'Licença',transito:'Trânsito'};   /* tipos da papeleta */
-const CAT_PAG={soldo:'Soldo',vantagem:'Vantagem',desconto:'Desconto',diaria:'Diária',
-  ajuda:'Ajuda de custo',indenizacao:'Indenização',rancho:'Etiqueta de rancho'};
 const REFEICOES=['Café da manhã','Almoço','Jantar','Ceia'];
 const DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 
@@ -4538,7 +4481,7 @@ let PES_RES={dados:{}}, PES_OK=false;   /* resumo público (aniversário, sangue
 let CREW=null,CFG=null,EFE=null,FER=null,PAG=null,PAI=null,GAS=null,RAN=null,CAR=null,DOCS=null,PAP=null,SRV=null,DET=null,TRC=null,SAU=null,MED=null,FOR=null,PES=null,COM=null,DM=null,TMFT=null;
 let TAB='painel', SUB_PAINEL='visao', SUB='gastos', SUB_EFE='tripulacao', SUB_TRI='efetivo', SUB_DM='controle', SUB_FER='programadas', SUB_SRV='detalhes', SUB_DET='porto', SUB_SVCAT='sporto',
   SUB_VIAGEM_GRADE='condicao3', SUB_VIAGEM_SRV='scondicao3', SUB_SAUDE='inspecoes', SUB_TMFT='metadados', SUB_TMFTMETA='planilha', TMFT_MIL='',
-  SUB_TMI='consulta', TMI_MIL='', lastSync=null;
+  SUB_TMI='consulta', TMI_MIL='';
 const DIAS_SEMANA=['SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO','DOMINGO'];
 const MESES_ABREV=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 const SEED_SERVICOS_PORTO=['Supervisor de Serviço','Contramestre (CM-1) 08-12 / 16-20 / 00-04',
@@ -4656,7 +4599,7 @@ function setDataMes(idIso,iso){
 }
 const MESES_EXT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DOWS=['S','T','Q','Q','S','S','D'];
-let calMesAtual=0, calAnoAtual=0, calIdAlvo=null, calTipoAlvo=null;
+let calMesAtual=0, calAnoAtual=0, calIdAlvo=null;
 function fechaCal(){$('#calHost').innerHTML='';}
 /* Sendo fixo, o popup não acompanha a rolagem sozinho. Fechar ao rolar, como
    tentei antes, o fazia sumir a cada toque no celular — a rolagem por inércia
@@ -4717,7 +4660,7 @@ function posicionaCal(pop,input){
   pop.style.left=Math.round(Math.max(8,left))+'px';
 }
 function abrirCalDia(idIso){
-  calIdAlvo=idIso;calTipoAlvo='dia';
+  calIdAlvo=idIso;
   const el=$('#'+idIso);
   calAniversario=el.dataset.aniv==='1';
   calPermiteHifen=el.dataset.hifen==='1';
@@ -4808,7 +4751,7 @@ function desenhaCalDia(){
 }
 
 function abrirCalMes(idIso){
-  calIdAlvo=idIso;calTipoAlvo='mes';
+  calIdAlvo=idIso;
   const atual=$('#'+idIso).value;
   const p=atual?atual.split('-'):[String(new Date().getFullYear()),pad(new Date().getMonth()+1)];
   calAnoAtual=+p[0];calMesAtual=+p[1]-1;
@@ -4855,8 +4798,6 @@ async function sb(caminho,opt){
   const t=await r.text();
   return t?JSON.parse(t):null;
 }
-const TAB_DE={crew:'bordo_dados',cfg:'bordo_dados'};
-const tabelaDe=chave=>TAB_DE[chave]||'imediato_dados';
 /* Passo 5: nada grava direto no banco. A função `acesso` confere quem é, se pode editar o
    módulo dono da chave (ou se é uma ação liberada que só acrescenta) e deixa o rastro. */
 async function gravarChave(chave,valor,acao){
@@ -4876,7 +4817,7 @@ async function salvar(chave,valor,acao){
   }
   if((!podeGravar(chave)||subAtivoBloqueia(chave))&&!(acao&&podeAcao(acao))){avisaSoLeitura();return false;}
   if(chave==='pessoal'&&valor===PES&&!PES_OK){toast('O Plano de Busca ainda não carregou. Abra-o de novo e tente outra vez.',true);return false;}
-  try{await gravarChave(chave,valor,acao);lastSync=new Date();return true;}
+  try{await gravarChave(chave,valor,acao);return true;}
   catch(e){toast('Não foi possível gravar: '+e.message,true);return false;}
 }
 /* Os modelos .docx da Dispensa pesam 660 KB numa linha só. Ficam de fora da
@@ -4907,7 +4848,7 @@ async function recargaInteligente(){
   if(await bancoMudou())load(false);
 }
 function toast(msg,err){const h=$('#toastHost');h.innerHTML='<div class="toast'+(err?' err':'')+'">'+esc(msg)+'</div>';
-  setTimeout(()=>h.innerHTML='',3400);}
+  clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',3400);}   /* cancela o relógio do aviso anterior: ele apagava o aviso novo antes da hora */
 function tick(){const d=new Date();$('#clkTime').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
   {const t=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'short'});$('#clkDate').textContent=t.charAt(0).toUpperCase()+t.slice(1);}}
 setInterval(tick,10000);tick();
@@ -5113,7 +5054,6 @@ async function load(first){
   if(!CFG.autId){const sanrlley=CREW.militares.find(x=>x.nip==='17.0054.18');if(sanrlley){CFG.autId=sanrlley.id;cfgMudou=true;}}
   if(!CFG.detalhistaId){const candido=CREW.militares.find(x=>x.nip==='19.0075.07');if(candido){CFG.detalhistaId=candido.id;cfgMudou=true;}}
   if(cfgMudou)salvar('cfg',CFG);
-  lastSync=new Date();
   $('#plateName').firstChild.textContent=CFG.curto||'NAVIO';
   if(first)fillForms(); else milOptions();
   /* aberto pelo link #ficha: mostra só o formulário do militar, esconde o painel */
@@ -5330,7 +5270,6 @@ const SEED_AGENDA=[
 ];
 const AG_REF_NNN=[{"m":1,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":1,"p":"Dia 05","t":"Relação de militares com mais de 06 anos na OM","om":"Todas","ap":true},{"m":1,"p":"Dia 05","t":"Mapa de dados para o ANEMAR","om":"Todas","ap":true},{"m":1,"p":"Dia 07","t":"Planilha de gestão de Força de Trabalho","om":"Todas","ap":true},{"m":1,"p":"Dia 10","t":"Resposta da R071805Z/JUL/2020 do QRTDIS sobre LSAM (SDP)","om":"Todas","ap":true,"eq":"Licenciamento do Serviço Ativo da Marinha"},{"m":1,"p":"Dia 20","t":"MSG INF prontificação da atualização de AC e AMC no SISPES/SISGEP/Quantum RH","om":"Todas","ap":true,"eq":"prontificação da atualização"},{"m":1,"p":"Dia 20","t":"MSG INF a relação de Suboficiais com o C-ASEMSO","om":"Todas","ap":true},{"m":2,"p":"Dia 01","t":"Mapa de dados para o ANEMAR da DensM","om":"CIABA","ap":false},{"m":2,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":2,"p":"Dia 10","t":"MSG INF militares movimentados por Motivo Social / Interesse Particular","om":"Todas","ap":true},{"m":3,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":3,"p":"Dia 10","t":"FPCP para o cumprimento das cláusulas de embarque","om":"Todas","ap":true},{"m":3,"p":"Dia 10","t":"Relatório de controle de restrições de militares do SDP","om":"HNBe","ap":false},{"m":3,"p":"Dia 20","t":"Relação de militares com previsão de TRRm","om":"Todas","ap":true},{"m":4,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":4,"p":"Dia 05","t":"Relatório de dias de mar para Oficiais de Superfície (CA/QC-CA)","om":"Todas","ap":true,"eq":"Dias de mar de oficiais"},{"m":4,"p":"Dia 10","t":"Relatório de licenças e afastamentos com a situação em andamento","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório de lotação x efetivo de Oficiais e Praças","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório de previsão de desembarque de Oficiais e Praças até SET do ano A","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório listagem de Oficiais e Praças","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório de vencimento de compromisso de militares não estabilizados","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório de Inspeção de Saúde Gerencial","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatório de controle de restrições válidas","om":"Todas","ap":true},{"m":4,"p":"Dia 10","t":"Relatórios de Oficiais com os cursos (AP, C-APA, C-EMOI, C-EMOS, C-PEM)","om":"Todas","ap":true},{"m":4,"p":"Dia 25","t":"FPCP Retorno à Sede","om":"Todas","ap":true},{"m":5,"p":"Dia 01","t":"MSG com quantidade de militares com proposta de LESM","om":"Todas","ap":true},{"m":5,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":6,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":6,"p":"Dia 10","t":"Resposta da R071805Z/JUL/2020 do QRTDIS sobre LSAM (SDP)","om":"Todas","ap":true,"eq":"Licenciamento do Serviço Ativo da Marinha"},{"m":6,"p":"Dia 10","t":"FPCP para o cumprimento das cláusulas de embarque","om":"Todas","ap":true},{"m":7,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":7,"p":"Dia 05","t":"Relatório de dias de mar para Oficiais de Superfície (CA/QC-CA)","om":"Todas","ap":true,"eq":"Dias de mar de oficiais"},{"m":7,"p":"Dia 07","t":"Planilha de Gestão da Força de Trabalho","om":"Todas","ap":true},{"m":8,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":8,"p":"Dia 20","t":"MSG INF prontificação da atualização de AC e AMC no SISPES/SISGEP/Quantum RH","om":"Todas","ap":true,"eq":"prontificação da atualização"},{"m":8,"p":"Dia 20","t":"Relatório de controle de restrições de militares do SDP","om":"HNBe","ap":false},{"m":9,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":9,"p":"Dia 10","t":"Relatório de licenças e afastamentos com a situação em andamento","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório de lotação x efetivo de Oficiais e Praças","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório de previsão de desembarque de Oficiais e Praças até JAN do ano A+1","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório listagem de Oficiais e Praças","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório de vencimento de compromisso de militares não estabilizados","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório de Inspeção de Saúde Gerencial","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatório de controle de restrições válidas","om":"Todas","ap":true},{"m":9,"p":"Dia 10","t":"Relatórios de Oficiais com os cursos (AP, C-APA, C-EMOI, C-EMOS, C-PEM)","om":"Todas","ap":true},{"m":9,"p":"Dia 15","t":"Relação de CB/MN com previsão de Retorno à Sede virtude curso no ano A+1","om":"Todas","ap":true},{"m":9,"p":"Dia 15","t":"Necessidade de Embarque de militares","om":"Diretamente subordinadas","ap":true},{"m":10,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":10,"p":"Dia 05","t":"Relatório de dias de mar para Oficiais de Superfície (CA/QC-CA)","om":"Todas","ap":true,"eq":"Dias de mar de oficiais"},{"m":10,"p":"Dia 15","t":"Programação de férias do ano subsequente dos oficiais MD e CD","om":"OM com MD e CD","ap":false},{"m":10,"p":"Dia 20","t":"MSG INF a relação de Suboficiais com o C-ASEMSO","om":"Todas","ap":true},{"m":11,"p":"Dia 01","t":"MSG com quantidade de militares com proposta de LESM","om":"Todas","ap":true},{"m":11,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":11,"p":"Dia 10","t":"MSG INF militares movimentados por Motivo Social / Interesse Particular","om":"Todas","ap":true},{"m":12,"p":"Dia 02","t":"Mapa com as movimentações de Oficiais do CFN","om":"OM com Of CFN","ap":false},{"m":0,"p":"30 dias após a Assunção do Comando","t":"Relatório de assunção de comando das OM subordinadas","om":"Todas","ap":false},{"m":0,"p":"06 meses antes da Passagem do Cargo","t":"INF por MSG Oficiais (Comandante e Imediato) com previsão de DBQ que desejam permanecer no SDP","om":"Todas","ap":true,"eq":"previsão de DBQ"}];
 const AG_REF_PAD=[{"f":"MENSAL","n":"01","t":"Programa de Movimentações Previstas e Exercícios (PMPE) para o mês M+1","p":"Até o último dia do mês","fl":"CHN-4 → Navios","ap":false},{"f":"MENSAL","n":"02","t":"Situação da implantação do PQS","p":"Até o dia 30","fl":"Navios → CHN-4","ap":true,"eq":"Situação implantação do PQS"},{"f":"MENSAL","n":"03","t":"Situação de estoque e movimentação de CLG no mês","p":"Até o último dia do mês","fl":"Navios → CHN-4","ap":true,"eq":"Situação de estoque e movimentação de CLG"},{"f":"MENSAL","n":"04","t":"Solicitação de CLG administrativo e operativo","p":"Até o último dia do mês / PMPE","fl":"Navios → CHN-4","ap":true,"eq":"Pedido de suplementação de CLG"},{"f":"MENSAL","n":"05","t":"Dados Estatísticos","p":"Até o último dia do mês","fl":"Navios → CHN-4","ap":true,"eq":"Dados estatísticos do mês anterior"},{"f":"MENSAL","n":"06","t":"Mapa demonstrativo de oficiais e praças","p":"Até o último dia do mês","fl":"Navios → CHN-4","ap":true,"eq":"Mapas demonstrativos do existente"},{"f":"MENSAL","n":"07","t":"Controle de horas de funcionamento de motores (MCP/MCA)","p":"Até o dia 10","fl":"Navios → CHN-4","ap":true,"eq":"controle das horas de funcionamento"},{"f":"MENSAL","n":"08","t":"Necessidades de Manutenção Corrente","p":"Até o dia 20","fl":"Navios → CHN-4","ap":true,"eq":"Necessidades de Manutenção Corrente"},{"f":"MENSAL","n":"09","t":"Exercício de Avarias Operacionais — redução de carga elétrica em emergência","p":"Até o último dia do mês","fl":"Navios → CHN-4","ap":true,"eq":"Avarias Operacionais"},{"f":"MENSAL","n":"10","t":"Controle mensal de PPSS","p":"Até o último dia do mês","fl":"Navios → CHN-4","ap":true,"eq":"Controle mensal de PPSS"},{"f":"BIMESTRAL","n":"01","t":"Exercício Atraquex","p":"Até o último dia de cada bimestre","fl":"Navios → CHN-4","ap":true,"eq":"ATRAQUEX"},{"f":"BIMESTRAL","n":"02","t":"Banco de dados de Curso Expedito Básico de Busca e Salvamento","p":"Até o dia 05 de JAN, MAR, MAI, JUL, SET e NOV","fl":"Navios → CHN-4","ap":true,"eq":"Curso Expedito Básico de Busca e Salvamento"},{"f":"TRIMESTRAL","n":"01","t":"Dias de Mar de Oficiais","p":"Até o dia 1º de ABR, JUL e OUT","fl":"Navios → CHN-4","ap":true,"eq":"Dias de mar de oficiais"},{"f":"SEMESTRAL","n":"01","t":"Controle Projeto de Abastecimento","p":"Até 01JUN e 01DEZ","fl":"Navios → CHN-4","ap":true},{"f":"SEMESTRAL","n":"02","t":"Relatório Semestral de Adestramento (RESA)","p":"Até 08JUL2026 e 11JAN2027","fl":"Navios → CHN-4","ap":true,"eq":"Relatório Semestral de Adestramento"},{"f":"SEMESTRAL","n":"03","t":"Inventário físico do material SJ A/D e J","p":"Até 23JUN e 15DEZ","fl":"Navios → DSAM (cc COMACO/COMARE)","ap":true,"eq":"inventário físico de todo material SJ"},{"f":"SEMESTRAL","n":"04","t":"Previsão de abertura de balsas salva-vidas no ano A e A+1","p":"Até 15JAN e 16JUL","fl":"Navios → CHN-4","ap":true,"eq":"Previsão de abertura de BSV"},{"f":"ANUAL","n":"01","t":"Lançar no SISBORDO as necessidades de munição de adestramento para A+1","p":"Até 08FEV","fl":"Navios → CHN-4/COMACO","ap":true,"eq":"Inserir RMC da cota de adestramento"},{"f":"ANUAL","n":"02","t":"Proposta de PAD para 2026","p":"Até 25MAR","fl":"Navios → CHN-4","ap":true,"eq":"Enviar PAD2026 do navio"},{"f":"ANUAL","n":"03","t":"Necessidade de Cursos Expeditos para 2027","p":"Até 1ºABR","fl":"Navios → CHN-4","ap":true,"eq":"Necessidade de cursos expeditos"},{"f":"ANUAL","n":"04","t":"Relatório de Realimentação de Aplicação do PQS","p":"Até 11JAN2027","fl":"Navios → CHN-4","ap":true,"eq":"Relatório de Realimentação do PQS"},{"f":"ANUAL","n":"05","t":"Mapa de necessidades de CLG para o ano A+2","p":"Até 10AGO","fl":"Navios → CHN-4","ap":true,"eq":"Mapa de necessidades de CLG"},{"f":"ANUAL","n":"06","t":"Mapa de disponibilidade de quotas de munição ao COMACO (SISBORDO)","p":"Até 15SET","fl":"Navios → CHN-4","ap":true,"eq":"mapa de disponibilidade de quotas"},{"f":"ANUAL","n":"07","t":"Dados Estatísticos de Planejamento","p":"Até 24NOV","fl":"Navios → CHN-4","ap":true,"eq":"Dados estatísticos de planejamento"},{"f":"EVENTUAL","n":"01","t":"Relatório de Fim de Comissão","p":"Até 10 dias após o término","fl":"Navios → CHN-4","ap":true,"eq":"Relatório de Fim de Comissão"},{"f":"EVENTUAL","n":"02","t":"Mensagem de dias de mar (DM) e milhas navegadas (MN) da comissão","p":"Até 3 dias úteis após a comissão","fl":"Navios → CHN-4","ap":true,"eq":"dias de mar (DM) e milhas navegadas"},{"f":"EVENTUAL","n":"03","t":"Atualização do Banco de Dados de Conhecimentos Operacionais (COp)","p":"Até 10 dias após o término","fl":"Navios → CHN-4","ap":true,"eq":"Conhecimentos Operacionais"},{"f":"EVENTUAL","n":"04","t":"Planilha de custos com CLG, Pagamento de Pessoal, Municiamento e Manobras","p":"Até 5 dias após o término","fl":"Navios → Com4ºDN e CHN-4","ap":true,"eq":"custos com CLG"},{"f":"EVENTUAL","n":"05","t":"Quantidade de pessoal cursado a bordo nos diversos C-EXP/ADE","p":"Quando houver alteração","fl":"Navios → CHN-4","ap":true,"eq":"MAPA de cursados"},{"f":"EVENTUAL","n":"06","t":"Inspeção nas obras vivas dos meios navais após o retorno de comissão","p":"Quando do regresso das comissões","fl":"Navios → CHN-4","ap":true}];
-const AG_TRIGRAMAS={"ACD":"Acordo","ACI":"Acidente, Acidentado Agente de Controle Interno","ACO":"Acompanhar, Acompanhando, Autoridade de Controle Operacional","ACS":"Acusar, Acuso Acessório","ACU":"Acumular, Acumulado, Acumulando Acúmulo, Acumulador","ADE":"Adestrar, Adestramento","AFI":"Afirmar, Afirmativo, Afirmação","AGU":"Aguardar, Aguardando, Aguarde, Água","ALI":"Apoio Logístico Integrado","ALT":"Alterar, Alterado, Alteração Altitude","AQS":"Aquisição, Adquirir, Adquirido","AND":"Andamento","ANU":"Anular, Anulado, Anulação","ANV":"Aeronave, Aeronaves","APS":"Apresenta, Apresentar, Apresentação Apossar-se","APV":"Aprovação, Aprovado, Aprovo","ARQ":"Arquivar, Arquivo, Arquivado","ASD":"A ser determinado","ASP":"Aspas Aspirante","AUS":"Ausentar, Ausente, Ausentou-se Ausentar, Ausente, Ausentou-se","ATD":"Atender, Atendido, Atendimento Atendente, Atender, Atendido","ATU":"Atualizar, Atualizado, Atualização","AUT":"Autorizar, Autorizo, Autorizado, Autonomia, Autônomo","AVR":"Avaria, Avariado, Avariou","BOL":"Boletim Boletim, Barca de Óleo","CAN":"Cancelar, Cancelado, Cancelamento Canhão, Correio Aéreo Nacional","CAT":"Catalogar, catalogado, catalogação","CFM":"Confirmar, Confirmado, Confirmação, Confirmação, Confirmado, Confirmar","CFR":"Cifrar, Cifrado, Cifração Cifra","CMP":"Comprovar, Comprovado, Comprovação Campanha, Campo, Comando Militar do Planalto","CPR":"Cumprir, Cumprido Compressor","CNS":"Consultar, Consulta, Consulto","COM":"Comunicar, Comunicado, Comunicação Circulação Operacional Militar","CON":"Confidencial Concentração","COR":"Corrigir, Corrigido, Correção Correção, Corrigir, Coletor","DBQ":"Desembarcar, Desembarque, Desembarcar, Desembarque","DEC":"Decretar, Decreto Desaparecido em Combate","DES":"Desertar, Deserção Classificação atribuída ao Alvo para","DET":"Determinar, Determino, Determinado","DLG":"Desligar, Desliguei, Desligado(a)","DOC":"Documento Documento, Documentação","DOT":"Dotar, Dotado, Dotação Dotar, Dotação, Dotado","DSG":"Designar, Designado, Designação","DSP":"Despachar, Despachado, Despacho Desempenho","DST":"Destacar, Destacado, Destaque","DVG":"Divulgar, Divulgado, Divulgação Divergente, Divergência","EMB":"Embarcar, Embarcado, Embarque, Esquadrão de Material Bélico","EMI":"Emitir, Emitido, Emissor, Emissão","ENC":"Encaminhar, Encaminhei, Encaminhado","ENG":"Engenharia, Engenheiro(a) Engenharia, Engenheiro (E)","ENT":"Entender, Entendido, Entendimento Entrar, Entrada","ENV":"Enviar, Envio Envolvimento","ESC":"Esclarecer, Esclarecido, Esclarecimento","ESP":"Especialização, Especialidade, Especial","EVO":"Evoluir, evoluído, Evolução","EVT":"Evento, Eventos","EXC":"Excluir, Excluído, Exclusão","EXE":"Exercício(s)","IDT":"(*)","INC":"Incluir, incluído, incluso, Inclusive Incursão","IND":"Indicar, Indico, Indicado(a), Indicação","INF":"Informar, Informado(a), Informação Infantaria, Infante","INS":"Instruir, Instruído, Instrutor, Instrução","INV":"Inventário Invasor, Invasão, Invadir","LIC":"Licenciar, Licenciado, Licença Licenciar, Licenciado, Licença","LOT":"Lotar, Lotado, Lotação Lotação, Lotar, Lotado, Lote","MEM":"Memorando Material de Emprego Militar","MIL":"Militar(es) Militar","MOV":"Movimentar, Movimentado","MSG":"Mensagem, Mensagens Mensagem, Mensageiro","MAT":"Material Material, Matéria","NAV":"Navio(s) Navio, Naval, Navegação","NEB":"Número de Estoque Brasileiro","NEC":"Necessitar, Necessário, Necessidade","NEG":"Negativo Negativo, Negar, Negação","NOR":"Normal Normal, Normalmente, Normalizar","NSN":"Número de Estoque da NATO (NATO","OBS":"Observar, Observado, Observação Observar, Observado, Observação","OBT":"Obter, Obtido, Obtenção Obstáculo","OFI":"Ofício","OMS":"Ordem de Movimento Simplificada","OST":"Ostensivo","PLJ":"Planejar, Planejado, Planejamento","POC":"Ponto de contato","PRG":"Programa, Programar, Programado","PSB":"Possibilitar, Possibilidade Possibilitar, Possibilidade, Possível","PSG":"Passageiro, Passagem","PTC":"Participar, Participo, Participação","PTO":"Ponto Prancheta de Tiro Observado","PUB":"Publicar, Público, Publicado, Publicação Publicação, Publicar, Público, Publicado","RAT":"Ratificar, Ratifico, Ratificado","RCB":"Receber, Recebido, Recibo, Regimento de Cavalaria Blindado","REF":"Referência, Referente, Referido Referência, Referente, Referido","RES":"Reservado Reservado, Reservar, Reserva","RET":"Retificar, Retificado, Retificação","REU":"Reunir, Reunião","ROT":"Rotina","RSP":"Responder, Respondido, Resposta","RTR":"Retransmitir, Retransmitido","SAR":"Busca e Salvamento","SBT":"Substituir, substituído, substituição","SEC":"Secreto","SEG":"Segurança Segurança, Segurar, Seguro","SIG":"Sigiloso (a), Sigilo Signatário","SIT":"Situação","SOL":"Solicitar, Solicito, Solicitação","SPR":"Separar, Separado, Separação","SUB":"Submarino","TAB":"Tabela","TRF":"Trafegar, Tráfego","TRM":"Transmitir, Transmito, Transmitido, Terminar, Terminal, Término","USE":"Ultra-secreto","VOL":"Volume","VRF":"Verificar, Verificado, Verificação","VTD":"Virtude","VTR":"Viatura","XMT":"Excetuar, Exceto, Excetuado, Exceção Não endereçado a"};
 const AG_CHECKLISTS=[
 {id:'com',nome:'Comissão',nota:'Sequência do suspender ao regresso, na ordem em que a faina acontece a bordo.',blocos:[
  {nome:'Antes de suspender',itens:[
@@ -7276,7 +7215,7 @@ $$('#subServicosViagem button').forEach(b=>b.onclick=()=>{
 const OBT_SIT_NE={emitida:'Emitida',entregue:'Entregue',paga:'Paga',anulada:'Anulada',cancelada:'Cancelada'};
 const OBT_UASG_NOME={'784515':'AvHoFlu Rio Tocantins','784810':'CeIMBe'};
 
-let OBT_SUB='radar', OBT_PROC_SUB='outras', OBT_CH12_SUB='dispensa', OBT_EDIT_NE=null, OBT_ATA_ABERTA=null, OBT_BUSCANDO=false;
+let OBT_SUB='radar', OBT_PROC_SUB='outras', OBT_CH12_SUB='dispensa', OBT_EDIT_NE=null, OBT_BUSCANDO=false;
 let OBT_NE_LOTE=[];
 let OBT_NE_ABERTA='';
 const OBT_PROC_ABAS=['outras','atas'];
@@ -11588,7 +11527,6 @@ function dispAbrirModelos(){
 
 let OBT_ATAS_TELA=[];        /* resultado da última busca, ainda não gravado */
 let OBT_ATA_MODO='uasg';
-let OBT_ASSUNTOS=null;       /* o que o catálogo devolveu para o texto buscado */
 
 const OBT_ATA_ROT={vigentes:'vigentes',vencendo:'vencendo em 90 dias',
   vencidas:'vencidas',canceladas:'canceladas',todas:'todas'};
@@ -11654,7 +11592,6 @@ async function obtProcuraAssunto(){
   $('#obtAssuntoAcao').classList.add('hidden');
   try{
     const j=await obtChamaFuncao({acao:'assunto',texto:txt,tipo:$('#obtAssuntoTipo').value},120000);
-    OBT_ASSUNTOS=j;
     const mat=j.material||[], srv=j.servico||[];
     const pn=j.pncp||{total:0,atas:[]};
     const blocoTexto=pn.atas&&pn.atas.length?
@@ -14097,7 +14034,6 @@ function montaTelaFicha(){
     }
     b.disabled=false; b.textContent=ok?'Enviar de novo':'Tentar de novo';
     if(ok){
-      lastSync=new Date();
       resp('ok','Recebido, obrigado.','Sua ficha foi para a conferência do Imediato. Pode fechar esta página.');
     }else{
       resp('erro','Não consegui enviar.',
@@ -15006,7 +14942,6 @@ const MOV_CLS={embarque:'mvEmb',desembarque:'mvDes',destaque_ida:'mvDstSai',dest
 const MOV_LEGENDA=[['mvEmb','Embarque'],['mvDes','Desembarque'],['mvDstSai','Saída destaque'],
   ['mvDstEnt','Entrada destaque'],['mvCurso','Curso'],['mvDstVolta','Regresso de destaque'],
   ['mvCursoVolta','Regresso de curso'],['mvEfet','Efetivação'],['mvDstSaiOutra','Saída de destacado de outra OM']];
-const MOV_SAIDAS=['desembarque','destaque_saida'];   /* saem do quadro de vez */
 const MOV_DIAS_NO_CALENDARIO=5;                      /* terminou há mais que isso: sai do calendário, fica só no histórico */
 const ORDEM_POSTO_MOV=['CMG','CF','CC','CT','1T','2T','GM','SO','1ºSG','2ºSG','3ºSG','CB','MN','SD'];
 function movRankPosto(posto){
@@ -15443,7 +15378,6 @@ function rumoDe(graus){
   const g=((+graus||0)%360+360)%360;
   return RUMOS[Math.round(g/45)%8];
 }
-const msParaNos=v=>(+v||0)*1.943844;
 
 /* ── os 144 municípios do Pará, em ordem alfabética, com a coordenada do
    centro de cada sede (fonte: malha municipal do IBGE). Nada de digitar —
@@ -16541,19 +16475,6 @@ function roscaHtml(titulo,fatias,centroNum,centroTxt){
       '<text x="65" y="80" text-anchor="middle" class="anel-sub">'+esc(centroTxt||'')+'</text>'+
     '</svg><div class="pizza-leg">'+leg+'</div></div></div>';
 }
-function pizzaHtml(titulo,slices){
-  const total=slices.reduce((s,x)=>s+x.val,0);
-  let acc=0;
-  const stops=total?slices.map(s=>{
-    const pct=s.val/total*100, de=acc, ate=acc+pct;acc=ate;
-    return s.color+' '+de.toFixed(2)+'% '+ate.toFixed(2)+'%';
-  }).join(', '):'var(--line) 0% 100%';
-  const leg=slices.map(s=>'<div class="li"><span class="dot" style="background:'+s.color+'"></span>'+
-    '<span>'+esc(s.label)+' — <b>'+(total?Math.round(s.val/total*100):0)+'%</b></span></div>').join('');
-  return '<div class="pcard"><h3>'+esc(titulo)+'</h3><div class="pizza-wrap">'+
-    '<div class="pizza-circle" style="width:78px;height:78px;background:conic-gradient('+stops+')"></div>'+
-    '<div class="pizza-leg">'+leg+'</div></div></div>';
-}
 $('#fcAno').onchange=renderControle;
 function renderControle(){
   const ano=$('#fcAno').value||String(new Date().getFullYear()-1);
@@ -16661,7 +16582,6 @@ function militaresDoPosto(assignServ,dia,posto){
   return out;
 }
 function postosDe(s){ return (s&&Array.isArray(s.subs)&&s.subs.length>1)?s.subs:null; }
-function ehMultiPosto(s){ return !!postosDe(s); }
 /* DEM e Romaria seguem o mesmo modelo */
 const ehModoDem=modo=>modo==='dem'||modo==='romaria';
 function ehMultiSlot(modo,s){return ehModoDem(modo)?true:(modo==='condicao3'?ehDiario(s):false);}
@@ -16716,10 +16636,6 @@ function ausenciaConflito(milId,dataISO){
   if(!milId||!dataISO||!EFE||!EFE.eventos)return null;
   return EFE.eventos.find(e=>e.mil===milId&&e.data&&ausenciaTiraDaEscala(e)&&
     e.data<=dataISO&&(movFimEfetivo(e)||'9999-12-31')>=dataISO)||null;
-}
-function cursoConflito(milId,dataISO){
-  const e=ausenciaConflito(milId,dataISO);
-  return e&&e.tipo==='curso_ida'?e:null;
 }
 /* o impedimento que vale para a escala: férias/LTS/dispensa/paternidade/trânsito, destaque ou curso destacado */
 function impedimento(milId,dataISO){
@@ -19104,61 +19020,6 @@ async function interpretaNota(f){
   return await lerComIA(f);
 }
 
-/* ═══════════ carga da planilha de municiamento ═══════════
-   Cinco notas conferidas item a item contra os cupons fotografados, com os
-   totais batendo ao centavo. Entra pelo mesmo caminho de uma nota lida: grava
-   o gasto, reabastece o paiol e alimenta o histórico de preços. */
-const MUN_SEED=[{"ref":"NF-01","forn":"SENDAS DISTRIBUIDORA S/A (Assaí Atacadista)","cnpj":"06.057.223/0351-29","data":"07/08/2026","chave":"15260806057223035129650310000711601312247470","total":5573.05,"itens":[{"nome":"FLOCAO MARATA 500G","cod":"7898932426042","cat":"Secos","qtd":10.0,"un":"un","vu":1.99,"vt":18.9},{"nome":"FAR TRIGO FARINA 1KG","cod":"7891080007682","cat":"Secos","qtd":3.0,"un":"un","vu":3.99,"vt":11.37},{"nome":"AC CRIST CAUAXI 1KG","cod":"7898935659010","cat":"Secos","qtd":10.0,"un":"un","vu":2.99,"vt":28.5},{"nome":"FUB MILH MARIZA 500G","cod":"7896369610447","cat":"Secos","qtd":3.0,"un":"un","vu":3.29,"vt":9.87},{"nome":"V GALIOT 750M BCO SC","cod":"7897344207027","cat":"Secos","qtd":1.0,"un":"un","vu":18.95,"vt":18.95},{"nome":"FEIJ PTO DONA DE 1KG","cod":"7898922012026","cat":"Secos","qtd":20.0,"un":"un","vu":6.39,"vt":119.8},{"nome":"ARR ZILMAR PARB 1KG","cod":"7898911195150","cat":"Secos","qtd":30.0,"un":"un","vu":3.95,"vt":113.7},{"nome":"FANTA LARANJA 2L","cod":"7894900031515","cat":"Bebidas","qtd":6.0,"un":"un","vu":8.99,"vt":53.34},{"nome":"FANTA UVA 2LT","cod":"7894900051513","cat":"Bebidas","qtd":6.0,"un":"un","vu":8.99,"vt":53.34},{"nome":"TUCHAUA CHAMP 2L","cod":"7897105200038","cat":"Bebidas","qtd":12.0,"un":"un","vu":6.79,"vt":79.8},{"nome":"COCA COLA S/AC 2LT","cod":"7894900701517","cat":"Bebidas","qtd":6.0,"un":"un","vu":10.49,"vt":62.34},{"nome":"COCA ORIGINAL 2L","cod":"7894900027013","cat":"Bebidas","qtd":6.0,"un":"un","vu":10.79,"vt":64.14},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.14,"un":"kg","vu":35.9,"vt":112.73},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.17,"un":"kg","vu":35.9,"vt":113.8},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.105,"un":"kg","vu":35.9,"vt":111.47},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.016,"un":"kg","vu":35.9,"vt":108.27},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.038,"un":"kg","vu":35.9,"vt":109.06},{"nome":"MUSCULO QUALITY FC","cod":"15186","cat":"Proteína","qtd":3.042,"un":"kg","vu":35.9,"vt":109.21},{"nome":"PEIT DIAN C/O QUA FC","cod":"15138","cat":"Proteína","qtd":7.23,"un":"kg","vu":26.9,"vt":194.49},{"nome":"CARRE CONG SAD FT BJ","cod":"8175","cat":"Proteína","qtd":10.16,"un":"kg","vu":16.9,"vt":171.7},{"nome":"CARRE CONG SAD FT BJ","cod":"8175","cat":"Proteína","qtd":10.575,"un":"kg","vu":16.9,"vt":178.72},{"nome":"FILE PEITO SEARA 1KG","cod":"7894904015108","cat":"Proteína","qtd":12.0,"un":"un","vu":19.29,"vt":219.48},{"nome":"COX SCX DORSO GUIBON","cod":"10514280001","cat":"Proteína","qtd":18.0,"un":"kg","vu":9.29,"vt":167.22},{"nome":"PAO F BAUD TRAD 390G","cod":"7891962064048","cat":"Secos","qtd":10.0,"un":"un","vu":7.99,"vt":79.9},{"nome":"CHIPA CONG BENI 400G","cod":"7898623792265","cat":"Proteína","qtd":5.0,"un":"un","vu":18.99,"vt":86.45},{"nome":"IOG FLAMB 120G INT","cod":"7898061709214","cat":"Laticínios","qtd":3.0,"un":"un","vu":3.79,"vt":10.77},{"nome":"LEG CONG DM 1,020KG","cod":"7896519246502","cat":"Proteína","qtd":1.0,"un":"un","vu":19.9,"vt":19.9},{"nome":"PASTEL MEZZ 350G ROLO","cod":"7896216100428","cat":"Proteína","qtd":8.0,"un":"un","vu":4.99,"vt":39.92},{"nome":"MORANGO C H 1,02KG","cod":"7896519251629","cat":"Proteína","qtd":1.0,"un":"un","vu":21.99,"vt":21.99},{"nome":"MUSS GIROLANDA KG","cod":"401","cat":"Laticínios","qtd":3.544,"un":"kg","vu":41.9,"vt":148.49},{"nome":"MUSS GIROLANDA KG","cod":"401","cat":"Laticínios","qtd":3.772,"un":"kg","vu":41.9,"vt":158.05},{"nome":"MANDIOCA KG","cod":"60","cat":"Hortifrúti","qtd":2.845,"un":"kg","vu":3.59,"vt":10.21},{"nome":"CEBOLA NAC KG","cod":"3381","cat":"Hortifrúti","qtd":3.725,"un":"kg","vu":6.49,"vt":24.18},{"nome":"ALHO A GRANEL KG","cod":"3389","cat":"Hortifrúti","qtd":1.465,"un":"kg","vu":22.49,"vt":32.95},{"nome":"LING CALAB NOBRE 2KG","cod":"7891164136574","cat":"Proteína","qtd":1.0,"un":"un","vu":42.89,"vt":42.89},{"nome":"JERK P AG ROSARI 5KG","cod":"7898227350380","cat":"Proteína","qtd":1.0,"un":"un","vu":215.9,"vt":215.9},{"nome":"MORT BEX SEARA GO KG","cod":"6224","cat":"Proteína","qtd":4.946,"un":"kg","vu":24.75,"vt":122.41},{"nome":"SALS CONG GUIBON 3KG","cod":"7898563210102","cat":"Proteína","qtd":2.0,"un":"un","vu":24.9,"vt":49.8},{"nome":"ABOBORA JACARE KG","cod":"593","cat":"Hortifrúti","qtd":2.36,"un":"kg","vu":3.79,"vt":8.94},{"nome":"BANANA MISSURI KG","cod":"6005","cat":"Hortifrúti","qtd":1.99,"un":"kg","vu":3.89,"vt":7.74},{"nome":"BANANA MISSURI KG","cod":"6005","cat":"Hortifrúti","qtd":2.145,"un":"kg","vu":3.89,"vt":8.34},{"nome":"HORTELA MACO","cod":"1313131300215","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":1.95,"vt":1.95},{"nome":"MANJERICAO MACO","cod":"1313131300222","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":1.59,"vt":1.59},{"nome":"COENTRO UN","cod":"37620001","cat":"Hortifrúti","qtd":5.0,"un":"un","vu":2.99,"vt":14.95},{"nome":"SALSA COMUM","cod":"7898965500122","cat":"Hortifrúti","qtd":6.0,"un":"un","vu":2.99,"vt":17.94},{"nome":"CAFE PILAO VA 250G P","cod":"432480001","cat":"Secos","qtd":20.0,"un":"un","vu":13.49,"vt":269.8},{"nome":"L COND ITALAC 395G","cod":"348050001","cat":"Laticínios","qtd":27.0,"un":"un","vu":5.99,"vt":161.73},{"nome":"CR LEITE ITALAC 200G","cod":"150670001","cat":"Laticínios","qtd":24.0,"un":"un","vu":2.59,"vt":62.16},{"nome":"VINAG REGI 500ML ALC","cod":"7896108300103","cat":"Secos","qtd":6.0,"un":"un","vu":1.59,"vt":8.7},{"nome":"OL SJ CONCORD 900ML","cod":"952500001","cat":"Secos","qtd":20.0,"un":"un","vu":8.29,"vt":157.8},{"nome":"M BONARE 1,02KG TRAD","cod":"7899659901157","cat":"Secos","qtd":12.0,"un":"un","vu":9.9,"vt":118.8},{"nome":"PIMENTAO VERDE KG","cod":"3954","cat":"Hortifrúti","qtd":1.965,"un":"kg","vu":10.49,"vt":20.61},{"nome":"TOMATE RASTEIRO KG","cod":"399","cat":"Hortifrúti","qtd":3.105,"un":"kg","vu":5.49,"vt":17.05},{"nome":"PIM CAMBUCI KG","cod":"65","cat":"Hortifrúti","qtd":0.455,"un":"kg","vu":20.9,"vt":9.51},{"nome":"CEBOLA ROXA KG","cod":"1475","cat":"Hortifrúti","qtd":1.39,"un":"kg","vu":7.99,"vt":11.11},{"nome":"CEBOLA NAC KG","cod":"3381","cat":"Hortifrúti","qtd":3.72,"un":"kg","vu":6.49,"vt":24.14},{"nome":"OVO BCO GDE 20UN","cod":"618231339686","cat":"Hortifrúti","qtd":4.0,"un":"un","vu":10.9,"vt":43.6},{"nome":"BATATA ESCOVADA KG","cod":"3384","cat":"Hortifrúti","qtd":4.46,"un":"kg","vu":5.49,"vt":24.49},{"nome":"BAT P KARI KARI 800G","cod":"7898133400025","cat":"Secos","qtd":3.0,"un":"un","vu":33.9,"vt":101.7},{"nome":"CALDO APTI 1,05K GAL","cod":"7896327511410","cat":"Secos","qtd":1.0,"un":"un","vu":12.9,"vt":12.9},{"nome":"CR CEB APTI 1,01KG","cod":"7896327513094","cat":"Secos","qtd":1.0,"un":"un","vu":31.9,"vt":31.9},{"nome":"CALDO APTI 1,05K CAR","cod":"7896327511427","cat":"Secos","qtd":1.0,"un":"un","vu":12.9,"vt":12.9},{"nome":"ROSQ MICOS 300G LEIT","cod":"7896245709234","cat":"Secos","qtd":6.0,"un":"un","vu":3.89,"vt":22.14},{"nome":"BALA FREEG 475G MIX","cod":"7891151043069","cat":"Secos","qtd":1.0,"un":"un","vu":8.99,"vt":8.99},{"nome":"BALA FREEG 475G SORT","cod":"7891151043106","cat":"Secos","qtd":1.0,"un":"un","vu":8.99,"vt":8.99},{"nome":"BALA FREEG 475G SORT","cod":"7891151043113","cat":"Secos","qtd":1.0,"un":"un","vu":8.99,"vt":8.99},{"nome":"L PO PIRAC 1KG INT","cod":"7898215152354","cat":"Laticínios","qtd":3.0,"un":"un","vu":32.99,"vt":98.97},{"nome":"GOIAB DO MELHOR 250G","cod":"7898770650050","cat":"Secos","qtd":6.0,"un":"un","vu":3.69,"vt":20.94},{"nome":"DL FRIMESA 400G TRAD","cod":"7896275970857","cat":"Secos","qtd":6.0,"un":"pct","vu":11.49,"vt":61.14},{"nome":"GELAT APTI 2 12G ABA","cod":"7896327513933","cat":"Secos","qtd":3.0,"un":"un","vu":3.29,"vt":8.97},{"nome":"AVEIA NATUQ 170G F F","cod":"7896369641304","cat":"Secos","qtd":3.0,"un":"un","vu":3.49,"vt":9.87},{"nome":"MB APTI 400G CENOURA","cod":"7896327511502","cat":"Secos","qtd":4.0,"un":"un","vu":4.69,"vt":16.16},{"nome":"MB APTI 400G LARANJA","cod":"7896327511342","cat":"Secos","qtd":4.0,"un":"un","vu":4.69,"vt":16.16},{"nome":"FILTRO BRAS 102 C/30","cod":"7891018003502","cat":"Acessórios","qtd":5.0,"un":"un","vu":3.89,"vt":19.45},{"nome":"OL STA ISABEL 500ML","cod":"7898075642941","cat":"Secos","qtd":3.0,"un":"un","vu":15.9,"vt":44.7},{"nome":"POTE PLAS FLIP 1,9L","cod":"7899808880333","cat":"Acessórios","qtd":2.0,"un":"un","vu":17.9,"vt":35.8},{"nome":"M SHOYU DUSUL 900ML","cod":"7898903594114","cat":"Secos","qtd":3.0,"un":"un","vu":6.99,"vt":20.97},{"nome":"CATCH LETO 800G TRAD","cod":"7897518200649","cat":"Secos","qtd":3.0,"un":"un","vu":6.99,"vt":20.97},{"nome":"COND MIST MARATA 97G","cod":"7898617582292","cat":"Secos","qtd":6.0,"un":"un","vu":1.55,"vt":8.7},{"nome":"CAFE MAR TR SACHE 40G","cod":"7896089006032","cat":"Secos","qtd":1.0,"un":"un","vu":4.89,"vt":4.89},{"nome":"ADOCYL 80ML SUCRALOS","cod":"7896094914070","cat":"Secos","qtd":3.0,"un":"un","vu":7.99,"vt":22.17},{"nome":"PALM PIC MARIZA 300G","cod":"7896369616081","cat":"Secos","qtd":3.0,"un":"un","vu":11.99,"vt":32.7},{"nome":"L COCO FREDAO 500ML","cod":"7898677310064","cat":"Secos","qtd":6.0,"un":"un","vu":3.69,"vt":21.54},{"nome":"MELADO COLONIA 250G","cod":"7896181700791","cat":"Secos","qtd":2.0,"un":"un","vu":9.39,"vt":18.78},{"nome":"AZ DEN G DOURO 900ML","cod":"7898996486266","cat":"Secos","qtd":1.0,"un":"un","vu":16.9,"vt":16.9},{"nome":"MOSTARDA TAMBAU 800G","cod":"7896945401001","cat":"Secos","qtd":2.0,"un":"un","vu":8.79,"vt":16.38},{"nome":"ACH CHOCOLATTO 700G","cod":"7896224836098","cat":"Secos","qtd":1.0,"un":"un","vu":16.9,"vt":16.9},{"nome":"G ROYAL 25G ABAC","cod":"7622300860059","cat":"Secos","qtd":6.0,"un":"un","vu":2.19,"vt":13.14},{"nome":"SAL MIRAMAR 1KG","cod":"7896110100012","cat":"Secos","qtd":5.0,"un":"un","vu":1.79,"vt":8.95},{"nome":"CANJIC B RAINHA 500G","cod":"7898907825108","cat":"Secos","qtd":3.0,"un":"un","vu":3.89,"vt":10.17},{"nome":"COLOFIR MARIZA 500G","cod":"7896369610324","cat":"Secos","qtd":1.0,"un":"un","vu":7.69,"vt":7.69},{"nome":"MILHO BONARE SC 170G","cod":"7899659901126","cat":"Secos","qtd":3.0,"un":"un","vu":3.49,"vt":9.87},{"nome":"AJINOMOTO 500G","cod":"7891132014019","cat":"Secos","qtd":1.0,"un":"un","vu":32.9,"vt":32.9},{"nome":"MN ARISCO DDYP 400G","cod":"7891150056930","cat":"Secos","qtd":3.0,"un":"un","vu":6.99,"vt":20.37},{"nome":"DUETO BONARE SC 170G","cod":"7899659901102","cat":"Secos","qtd":3.0,"un":"un","vu":3.39,"vt":9.57},{"nome":"P ALUM GLOBO 30X4M","cod":"7898971010004","cat":"Acessórios","qtd":3.0,"un":"un","vu":4.19,"vt":10.47},{"nome":"CH PO OETKE 70% 200G","cod":"7891048000106","cat":"Secos","qtd":1.0,"un":"un","vu":25.9,"vt":25.9},{"nome":"FILME GLOBO 28CMX15M","cod":"7898971010066","cat":"Acessórios","qtd":3.0,"un":"un","vu":4.9,"vt":12.87},{"nome":"P MANT WYDA 29X7,5","cod":"7898927947231","cat":"Acessórios","qtd":1.0,"un":"un","vu":7.29,"vt":7.29},{"nome":"COCO VALE ADOC 1KG","cod":"7898370105219","cat":"Secos","qtd":1.0,"un":"un","vu":38.9,"vt":38.9},{"nome":"PALITO FIATLUX C/100","cod":"7896007952144","cat":"Acessórios","qtd":3.0,"un":"un","vu":1.09,"vt":3.27},{"nome":"TIRA MAN ZAP 450G","cod":"7896013401803","cat":"Acessórios","qtd":1.0,"un":"un","vu":17.65,"vt":17.65},{"nome":"PRATO BSO CRIST 15CM","cod":"7898939720136","cat":"Acessórios","qtd":3.0,"un":"un","vu":1.59,"vt":4.17},{"nome":"GEL APTI S/S 24G INC","cod":"7896327511472","cat":"Secos","qtd":3.0,"un":"un","vu":6.99,"vt":18.57},{"nome":"AJI SAL 1KG BCO","cod":"7891132080014","cat":"Secos","qtd":1.0,"un":"un","vu":17.9,"vt":17.9},{"nome":"LIMP FLOT AZ 500ML","cod":"7897534860179","cat":"Acessórios","qtd":1.0,"un":"un","vu":16.09,"vt":16.09},{"nome":"CP MARATA 150ML C/100","cod":"7898287990106","cat":"Acessórios","qtd":4.0,"un":"un","vu":6.79,"vt":23.6},{"nome":"CP MARATA 180ML C/100","cod":"7898287990113","cat":"Acessórios","qtd":2.0,"un":"un","vu":6.9,"vt":13.8},{"nome":"AG SANIT BRANMIX 1L","cod":"7896923700287","cat":"Acessórios","qtd":16.0,"un":"un","vu":2.39,"vt":34.4},{"nome":"CP MARATA 100ML C/100","cod":"7898287990397","cat":"Acessórios","qtd":3.0,"un":"un","vu":10.49,"vt":28.17},{"nome":"VEJA COZ 400ML LIMAO","cod":"7891035285097","cat":"Acessórios","qtd":2.0,"un":"un","vu":7.9,"vt":15.8},{"nome":"REF TANG 18G GOIABA","cod":"11742990001","cat":"Bebidas","qtd":18.0,"un":"un","vu":1.39,"vt":22.5},{"nome":"REF TANG 18G MANGA","cod":"11743460001","cat":"Bebidas","qtd":18.0,"un":"un","vu":1.39,"vt":22.5},{"nome":"REF TANG 18G LAR DOC","cod":"11743610001","cat":"Bebidas","qtd":18.0,"un":"un","vu":1.39,"vt":22.5},{"nome":"REF TANG 18G GUARANA","cod":"11743640001","cat":"Bebidas","qtd":36.0,"un":"un","vu":1.39,"vt":45.0},{"nome":"REFR TANG 15X18G UVA","cod":"7622210571885","cat":"Bebidas","qtd":1.0,"un":"un","vu":15.5,"vt":15.5},{"nome":"ESP BETTA DF BRILHUS","cod":"7896001004511","cat":"Acessórios","qtd":20.0,"un":"un","vu":0.95,"vt":17.0}]},{"ref":"NF-02","forn":"LÍDER COMÉRCIO E INDÚSTRIA LTDA (Líder Independência)","cnpj":"05.054.671/0028-79","data":"12/08/2026","chave":"15260805054671002879650170007336211415242811","total":77.71,"itens":[{"nome":"PERCARBONATO SODIO CALISUL 500G","cod":"74468763609","cat":"Acessórios","qtd":1.0,"un":"un","vu":21.0,"vt":21.0},{"nome":"ALFACE ROXA KANAI HIDROPONICA MC","cod":"7893996066239","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":4.8,"vt":4.8},{"nome":"ALFACE ROXA KANAI HIDROPONICA MC","cod":"7893996066239","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":4.8,"vt":4.8},{"nome":"ALFACE ROXA KANAI HIDROPONICA MC","cod":"7893996066239","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":4.8,"vt":4.8},{"nome":"ALFACE ROXA KANAI HIDROPONICA MC","cod":"7893996066239","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":4.8,"vt":4.8},{"nome":"ALFACE ROXA KANAI HIDROPONICA MC","cod":"7893996066239","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":4.8,"vt":4.8},{"nome":"PEPINO KG","cod":"30250","cat":"Hortifrúti","qtd":0.63,"un":"kg","vu":5.98,"vt":3.39},{"nome":"MORANGO MAPE EXTRA BAND 250G","cod":"7893036433670","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":22.38,"vt":22.38},{"nome":"MANGA TOMMY KG","cod":"62114","cat":"Hortifrúti","qtd":0.425,"un":"kg","vu":12.75,"vt":2.97},{"nome":"MANGA ROSA KG","cod":"63524","cat":"Hortifrúti","qtd":0.3,"un":"kg","vu":14.75,"vt":3.98}]},{"ref":"NF-03","forn":"SENDAS DISTRIBUIDORA S/A (Assaí Atacadista)","cnpj":"06.057.223/0351-29","data":"11/08/2026","chave":"15260806057223035129650050003274821050198451","total":37.29,"itens":[{"nome":"MANGA TOMMY KG","cod":"3385","cat":"Hortifrúti","qtd":0.356,"un":"kg","vu":9.9,"vt":3.52},{"nome":"ALFACE CRESPA","cod":"7898967117472","cat":"Hortifrúti","qtd":2.0,"un":"un","vu":2.99,"vt":5.98},{"nome":"ALFACE AMERICANA","cod":"7896982130032","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":10.9,"vt":10.9},{"nome":"RUCULA HIDROP","cod":"34080001","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":2.99,"vt":2.99},{"nome":"UVA BRANCA BJ 500G","cod":"7898954352084","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":13.9,"vt":13.9}]},{"ref":"NF-04","forn":"MATEUS SUPERMERCADOS S.A.","cnpj":"03.995.515/0148-93","data":"11/08/2026","chave":"15260803995515014893650070002110331004261509","total":57.61,"itens":[{"nome":"V PIMENTAO LONGO DOCE TREBESCHI 300","cod":"7898942930829","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":10.35,"vt":10.35},{"nome":"V PIMENTAO LONGO DOCE TREBESCHI 300","cod":"7898942930829","cat":"Hortifrúti","qtd":1.0,"un":"un","vu":10.35,"vt":10.35},{"nome":"ESP FOLHA LOURO TEMPERA SH 10G","cod":"7898389990165","cat":"Secos","qtd":1.0,"un":"un","vu":2.09,"vt":2.09},{"nome":"ESP FOLHA LOURO TEMPERA SH 10G","cod":"7898389990165","cat":"Secos","qtd":1.0,"un":"un","vu":2.09,"vt":2.09},{"nome":"ESP NOZ MOSCADA MARIZA 15G","cod":"7896369610454","cat":"Secos","qtd":1.0,"un":"un","vu":8.25,"vt":8.25},{"nome":"ESP CANELA RAMA MARIZA CASCA 25G","cod":"7896369610393","cat":"Secos","qtd":1.0,"un":"un","vu":6.39,"vt":6.39},{"nome":"ESP CANELA RAMA MARIZA CASCA 25G","cod":"7896369610393","cat":"Secos","qtd":1.0,"un":"un","vu":6.39,"vt":6.39},{"nome":"TOMATINHO GRAPE MEL 180G","cod":"7898942930461","cat":"Hortifrúti","qtd":2.0,"un":"un","vu":5.85,"vt":11.7}]},{"ref":"NF-05","forn":"ATACADÃO S.A.","cnpj":"75.315.333/0138-58","data":"11/08/2026","chave":"15260875315333013863655320000096681048579175","total":14.3,"itens":[{"nome":"CENOURA KG","cod":"00001920","cat":"Hortifrúti","qtd":1.444,"un":"kg","vu":9.9,"vt":14.3}]}];
-function jaImportada(ref,chave){
-  return (GAS.lancamentos||[]).some(g=>
-    (chave&&g.chaveNf===chave)||(g.obs&&g.obs.indexOf('planilha '+ref)>=0));
-}
-async function importarPlanilhaMunic(){
-  let notas=0,itens=0,pulou=0,criados=0,somados=0;
-  FOR=FOR||{fornecedores:{},precos:[]};
-  MUN_SEED.forEach(n=>{
-    if(jaImportada(n.ref,n.chave)){pulou++;return;}
-    const data=(n.data||'').split('/').reverse().join('-');
-    const lista=n.itens.map(i=>({nome:i.nome,cat:i.cat,qtd:i.qtd,un:i.un,
-      valorUnit:i.vu,valorTotal:i.vt,ean:(i.cod||'').length===13?i.cod:''}));
-    /* 1 · gasto */
-    const soma={};lista.forEach(i=>{soma[i.cat]=(soma[i.cat]||0)+i.valorTotal;});
-    const catPred=Object.keys(soma).sort((a,b)=>soma[b]-soma[a])[0]||'Outros';
-    GAS.lancamentos.push({id:uid(),data,comissao:comIdNaData(data),forn:n.forn,cnpj:n.cnpj,nf:n.ref,chaveNf:n.chave||'',
-      cat:catPred,valor:n.total,obs:'Importado da planilha '+n.ref,
-      itens:lista,ts:Date.now()});
-    /* 2 · paiol */
-    lista.forEach(i=>{
-      const k=chaveItem(i.nome);
-      const ex=itemDoPaiolPor(i.nome);
-      if(ex){ if(ex.un===i.un)ex.qtd=q2((+ex.qtd||0)+i.qtd);
-        if(i.valorUnit)ex.preco=i.valorUnit;
-        if(i.ean&&!ex.ean)ex.ean=i.ean;
-        somados++; }
-      else{ PAI.itens.push({id:uid(),nome:i.nome,cat:i.cat,un:i.un,qtd:q2(i.qtd),min:0,
-        preco:i.valorUnit,val:'',ean:i.ean||'',ts:Date.now()}); criados++; }
-    });
-    /* 3 · fornecedores e preços */
-    const ck=soDigitos(n.cnpj)||chaveItem(n.forn);
-    if(ck){
-      const f=FOR.fornecedores[ck]||{nome:n.forn,cnpj:n.cnpj,compras:0,total:0,primeira:data,ultima:data};
-      f.nome=n.forn||f.nome; f.cnpj=n.cnpj||f.cnpj; f.compras++; f.total+=n.total;
-      if(data<f.primeira)f.primeira=data;
-      if(data>f.ultima)f.ultima=data;
-      FOR.fornecedores[ck]=f;
-    }
-    lista.forEach(i=>{ if(!i.valorUnit)return;
-      FOR.precos.push({item:chaveItem(i.nome),nome:i.nome,cat:i.cat,un:i.un,
-        valorUnit:i.valorUnit,qtd:i.qtd,data,forn:ck,fornNome:n.forn});});
-    notas++; itens+=lista.length;
-  });
-  if(FOR.precos.length>4000)FOR.precos=FOR.precos.slice(-4000);
-  if(!notas){toast(pulou?'Essas notas já foram importadas antes.':'Nada a importar.',!pulou);return;}
-  const ok=(await salvar('gastos',GAS))&&(await salvar('paiol',PAI))&&(await salvar('fornecedores',FOR));
-  renderGastos(); renderPaiol();
-  toast(ok?(notas+' nota(s) e '+itens+' item(ns) importados · '+criados+' novo(s) no paiol, '+
-    somados+' reabastecido(s)'+(pulou?' · '+pulou+' já existia(m)':'')):'Não foi possível gravar.',!ok);
-}
 
 /* ─────────── leitor da planilha de municiamento (.xlsx) ─────────── */
 async function carregaSheetJS(){
@@ -19467,9 +19328,6 @@ function renderNotasLidas(){
 function chaveItem(nome){
   return String(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[^a-z0-9]+/g,' ').trim();
-}
-function itemNovoNoPaiol(nome){
-  return !itemDoPaiolPor(nome);            /* respeita os apelidos (nome da nota → gênero padronizado) */
 }
 /* grava nos três destinos: gasto lançado, paiol reabastecido, histórico de preços */
 async function lancarNota(id){
@@ -19996,7 +19854,6 @@ async function secAbre(d){
    (local = Z − 3h); ano do DTG quando o texto não traz; prazo vago não vira data; vários prazos, vale o mais cedo.
    Cada MSG guarda em `controle`: {exige, prazo, prazo_txt, meio, tipo, origem, motivo, respondida}.
    MSG sem `controle` são anteriores ao controle e contam como respondidas: o calendário nasce limpo. */
-const SEC_PZ_INICIO='2026-11-22';
 function secNorm(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();}
 function secPz2(n){return String(n).padStart(2,'0');}
 /* data local (Date) → 'AAAA-MM-DDTHH:MM' */
@@ -21710,35 +21567,6 @@ function lqcPdfFolhaB(D,ym,ocs){
     y+=RESPIRO;                                             /* respiro até o próximo lançamento */
   });
 }
-function lqcPdfCapa(D,meses){
-  D.txt('EM - 60-04',196,14,{size:8,font:'F2',align:'right'});
-  D.txt('7530-19-001-8222',196,18,{size:8,font:'F2',align:'right'});
-  D.linha(14,26,74,26); D.txt('COMANDANTE',44,30,{size:8,font:'F2',align:'center'});
-  D.caixa(22,40,166,232); D.caixa(24,42,162,228);
-  D.txt('LIVRO DE QUARTOS',105,72,{size:30,font:'F2',align:'center'});
-  D.txt('DO',105,88,{size:30,font:'F2',align:'center'});
-  D.txt('CONVÉS',105,104,{size:30,font:'F2',align:'center'});
-  lqcPdfAncora(D,105,150);
-  D.txt('MARINHA DO BRASIL',105,206,{size:16,font:'F2',align:'center'});
-  D.txt('ESTADO MAIOR DA ARMADA',105,215,{size:16,font:'F2',align:'center'});
-  D.txt(lqcNavio(),105,230,{size:12,align:'center'});
-  const per=meses.map(ym=>LQC_MESES[+ym.slice(5)-1]+' de '+ym.slice(0,4)).join(' · ');
-  D.txt(per.charAt(0).toUpperCase()+per.slice(1),105,237,{size:11,align:'center'});
-  D.caixa(132,244,48,22); D.txt('CARIMBO DO NAVIO',156,256,{size:7,align:'center'});
-}
-/* âncora simples, em traço, no centro da capa (cx, cy em mm) */
-function lqcPdfAncora(D,cx,cy){
-  const P=(x,y)=>((cx+x)*MM).toFixed(2)+' '+((D.PGH-(cy+y))*MM).toFixed(2);
-  const k=0.5523, r=5;
-  D.cru('1.2 w '+P(r,-24)+' m '+
-    [[r,-24-r*k,r*k,-24-r,0,-24-r],[-r*k,-24-r,-r,-24-r*k,-r,-24],[-r,-24+r*k,-r*k,-24+r,0,-24+r],[r*k,-24+r,r,-24+r*k,r,-24]]
-      .map(c=>P(c[0],c[1])+' '+P(c[2],c[3])+' '+P(c[4],c[5])+' c').join(' ')+' S');
-  D.cru('1.4 w '+P(0,-19)+' m '+P(0,24)+' l S');
-  D.cru('1.2 w '+P(-12,-13)+' m '+P(12,-13)+' l S');
-  D.cru('1.4 w '+P(-22,8)+' m '+P(-20,22)+' '+P(-6,27)+' '+P(0,24)+' c '+P(6,27)+' '+P(20,22)+' '+P(22,8)+' c S');
-  D.cru('1 w '+P(-22,8)+' m '+P(-27,13)+' l '+P(-20,14)+' l h S '+P(22,8)+' m '+P(27,13)+' l '+P(20,14)+' l h S');
-  D.cru('0.5 w');
-}
 
 /* ── eventos ── */
 $$('#subLqc button').forEach(b=>b.onclick=()=>{
@@ -23291,15 +23119,6 @@ function renderMunModelo(){
     });
 }
 /* ===== municiamento — controle geral ===== */
-function periodoMunic(){
-  const el=$('#mcPeriodo'); const p=el?(el.value||'comissao'):'comissao';
-  if(p==='mes'){const m=ym(new Date());return {ini:m+'-01',fim:m+'-31',rotulo:'mês corrente'};}
-  if(p==='ano'){const a=String(new Date().getFullYear());return {ini:a+'-01-01',fim:a+'-12-31',rotulo:'ano corrente'};}
-  if(p==='tudo')return {ini:'0000-01-01',fim:'9999-12-31',rotulo:'todo o período'};
-  const c=(CFG&&CFG.comissao)||null;
-  if(!c||!c.ini)return null;
-  return {ini:c.ini,fim:c.fim||'9999-12-31',rotulo:(c.nome||'comissão')};
-}
 function renderAlertasPaiol(){
   if(!$('#mcAlertas'))return;                 /* o card saiu do Controle Geral; o Paiol mostra isso */
   const baixos=PAI.itens.filter(i=>+i.min>0&&+i.qtd<=+i.min);
@@ -23747,7 +23566,6 @@ function peLigaBarra(){
 
 let BAL_LIDO=[];          /* linhas conferidas, esperando aplicação */
 let BAL_NOVOS=[];         /* gêneros escritos à mão que ainda não existem no paiol */
-let BAL_MAPA=null;        /* numeração da última folha gerada */
 let SUB_PAIOL='controle';
 
 function balItens(cat){
@@ -23760,7 +23578,6 @@ function balItens(cat){
 function balNumera(lista){
   const mapa={};
   lista.forEach((it,k)=>{ mapa[k+1]=it.id; it.balNum=k+1; });
-  BAL_MAPA={em:hoje(),mapa:mapa};
   PAI.balanco=Object.assign({},PAI.balanco,{numeracao:mapa,em:Date.now()});
   return mapa;
 }
@@ -25048,9 +24865,6 @@ Pdf.prototype.bytes=function(){
 function dataExtenso(iso){
   return new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 }
-function mesExtenso(comp){
-  return new Date(comp+'-02T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-}
 function cabecalhoPdf(D){
   let y=24;
   D.txt(CFG.org||'',105,y,{size:12,font:'F2',align:'center'});
@@ -25064,16 +24878,6 @@ function tituloPdf(D,y,titulo,sub){
   D.txt(titulo,105,y,{size:12,font:'F2',align:'center'});
   D.txt(sub,105,y+7,{size:10.5,align:'center'});
   return y+14;
-}
-function observacoesPdf(D,y){
-  y=D.espaco(y+10,32);
-  D.txt('Observações',18,y,{size:10.5,font:'F2'});
-  const obs=quebra('Nada mais havendo a registrar no período.',10.5,168);
-  const alt=Math.max(18,obs.length*5+8);
-  y=D.espaco(y+4,alt+6);
-  D.caixa(18,y,174,alt);
-  obs.forEach((ln,k)=>D.txt(ln,21,y+6+k*5,{size:10.5}));
-  return y+alt;
 }
 function assinaturaPdf(D,y){
   y=D.espaco((y||60)+30,34);
