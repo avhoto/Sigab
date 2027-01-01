@@ -3159,6 +3159,10 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
           </div>
           <h3 class="lqcSub" style="margin-top:18px">Vales de sa&iacute;da recentes</h3>
           <div id="vsLista"></div>
+          <div id="vaBloco" class="hidden">
+            <h3 class="lqcSub" style="margin-top:18px">Vales de ajuste</h3>
+            <div id="vaLista"></div>
+          </div>
         </div>
 
         <div id="vale-retorno" class="hidden">
@@ -24019,13 +24023,16 @@ function renderValeSaida(pode){
   ['#vsAdd','#vsLanca'].forEach(s=>{$(s).disabled=!pode;});
   const recentes=vales().filter(v=>v.tipo==='saida').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts)).slice(0,15);
   $('#vsLista').innerHTML=recentes.length?recentes.map(v=>valeLinhaHtml(v,pode)).join(''):'<p class="hint" style="margin:0">Nenhum vale de saída ainda.</p>';
+  const ajustes=vales().filter(v=>v.tipo==='ajuste').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  $('#vaBloco').classList.toggle('hidden',!ajustes.length);
+  $('#vaLista').innerHTML=ajustes.map(v=>valeLinhaHtml(v,pode)).join('');
 }
 function valeLinhaHtml(v,pode){
   const volta=vales().some(r=>r.tipo==='retorno'&&r.origem===v.id);
   return '<div class="valeL"><span class="mono"><b>'+esc(v.num)+'</b></span><span class="mono">'+brDate(v.data)+'</span>'+
-    '<span>'+esc((v.ref||[]).join(' · ')||(v.tipo==='retorno'?'Retorno':''))+'<small>'+esc(v.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' ('+x.apres+')':'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(' · '))+'</small></span>'+
+    '<span>'+esc((v.ref||[]).join(' · ')||(v.tipo==='retorno'?'Retorno':''))+'<small>'+(v.tipo==='ajuste'?v.itens.length+' itens · lista completa no PDF (Exportar)':esc(v.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' ('+x.apres+')':'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(' · ')))+'</small></span>'+
     '<span class="mono">'+brl(valeValor(v))+'</span>'+
-    '<span>'+(v.tipo==='retorno'?'<span class="pill out">voltou ao paiol</span>':volta?'<span class="pill out">com retorno</span>':'<span class="pill in">baixado</span>')+
+    '<span>'+(v.tipo==='ajuste'?'<span class="pill out">ajuste de estoque</span>':v.tipo==='retorno'?'<span class="pill out">voltou ao paiol</span>':volta?'<span class="pill out">com retorno</span>':'<span class="pill in">baixado</span>')+
     (pode&&PERFIL&&PERFIL.admin&&!(v.tipo==='saida'&&volta)?' <button type="button" class="mini del" data-vcancela="'+v.id+'" title="Desfaz o vale e o estoque volta como estava">Cancelar</button>':'')+'</span></div>';
 }
 function renderValeRetorno(pode){
@@ -24046,9 +24053,9 @@ function renderValeRetorno(pode){
   $('#vrLista').innerHTML=rets.length?rets.map(r=>valeLinhaHtml(r,pode)).join(''):'<p class="hint" style="margin:0">Nenhum retorno ainda.</p>';
 }
 function renderValeExportar(){
-  const saidas=vales().filter(v=>v.tipo==='saida').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  const saidas=vales().filter(v=>v.tipo!=='retorno').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
   const sel=$('#veVale'), ant=sel.value;
-  sel.innerHTML=saidas.length?saidas.map(v=>'<option value="'+v.id+'">'+esc(v.num+' · '+brDate(v.data))+'</option>').join(''):'<option value="">nenhum vale</option>';
+  sel.innerHTML=saidas.length?saidas.map(v=>'<option value="'+v.id+'">'+esc(v.num+' · '+brDate(v.data)+(v.tipo==='ajuste'?' · ajuste':''))+'</option>').join(''):'<option value="">nenhum vale</option>';
   if(ant&&saidas.some(v=>v.id===ant))sel.value=ant;
   if(!$('#veMes').value)setDataMes('veMes',hoje().slice(0,7));
 }
@@ -24105,8 +24112,8 @@ async function lancarValeRetorno(){
 /* cancelar (ADMIN): desfaz o movimento no estoque; saída com retorno não se cancela (cancele o retorno antes) */
 function cancelarVale(id){
   const v=vales().find(x=>x.id===id); if(!v)return;
-  confirmar('Cancelar '+v.num,(v.tipo==='saida'?'Os itens voltam ao paiol':'Os itens saem do paiol de novo')+' e o vale sai da lista.',async()=>{
-    const antes=JSON.stringify(PAI), sinal=v.tipo==='saida'?1:-1;
+  confirmar('Cancelar '+v.num,(v.tipo!=='retorno'?'Os itens voltam ao paiol':'Os itens saem do paiol de novo')+' e o vale sai da lista.',async()=>{
+    const antes=JSON.stringify(PAI), sinal=v.tipo==='retorno'?-1:1;
     for(const x of v.itens){const it=PAI.itens.find(i=>i.id===x.item);
       if(it){it.qtd=q2((+it.qtd||0)+sinal*x.q); it.mov=(it.mov||[]).concat([{ts:Date.now(),q:sinal*x.q,motivo:'Cancelado '+v.num}]);}}
     PAI.vales=vales().filter(x=>x.id!==id);
@@ -24117,8 +24124,9 @@ function cancelarVale(id){
 }
 /* ── PDF ── */
 function pdfVale(D,v){
-  let y=tituloPdf(D,cabecalhoPdf(D),'VALE DE SAÍDA DE GÊNEROS Nº '+v.num,
-    'Data: '+brDate(v.data)+((v.ref||[]).length?' · Refeições: '+v.ref.join(', '):''));
+  const aj=v.tipo==='ajuste';
+  let y=tituloPdf(D,cabecalhoPdf(D),(aj?'VALE DE AJUSTE DE ESTOQUE Nº ':'VALE DE SAÍDA DE GÊNEROS Nº ')+v.num,
+    'Data: '+brDate(v.data)+((v.ref||[]).length?(aj?' · ':' · Refeições: ')+v.ref.join(', '):''));
   const linhas=v.itens.map(x=>[x.genero,x.apres||'—',q2(x.q).toLocaleString('pt-BR')+' '+x.un,x.preco?brl(x.preco):'—',x.preco?brl(x.q*x.preco):'—']);
   linhas.push(['','','','TOTAL',brl(valeValor(v))]);
   y=D.tabela({x:18,y:y+4,larguras:[62,40,22,24,26],cabecalho:['Gênero','Apresentação','Qtd','Valor un.','Valor'],linhas,centralizar:[2],size:9.5,margemBaixo:30});
