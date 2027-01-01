@@ -3133,12 +3133,22 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
     <div id="paiol-vales" class="hidden">
       <div class="card reveal">
         <h2>Vales <span class="n" id="nVales">00</span></h2>
-        <p class="hint" style="margin:0 0 12px">Sa&iacute;da: o que o fiel de municiamento tira do paiol para as refei&ccedil;&otilde;es do dia (d&aacute; baixa na hora). Retorno: o que sobrou e volta ao paiol. Tudo pelo nome padronizado do g&ecirc;nero e pela apresenta&ccedil;&atilde;o. Quem lan&ccedil;a &eacute; definido em Municiamento &rarr; Configura&ccedil;&otilde;es.</p>
+        <p class="hint" style="margin:0 0 12px">Entrada (CeIMBe): o PDF do vale do Centro de Intend&ecirc;ncia p&otilde;e os g&ecirc;neros no paiol, depois da sua confer&ecirc;ncia. Sa&iacute;da: o que o fiel de municiamento tira do paiol para as refei&ccedil;&otilde;es do dia (d&aacute; baixa na hora). Retorno: o que sobrou e volta ao paiol. Tudo pelo nome padronizado do g&ecirc;nero e pela apresenta&ccedil;&atilde;o. Quem lan&ccedil;a &eacute; definido em Municiamento &rarr; Configura&ccedil;&otilde;es.</p>
         <div id="valeAviso"></div>
         <div class="subtabs" id="valeAbas" style="margin-top:0">
+          <button type="button" data-vaba="entrada" aria-selected="false">Entrada (CeIMBe)</button>
           <button type="button" data-vaba="saida" aria-selected="true">Vale de sa&iacute;da</button>
           <button type="button" data-vaba="retorno" aria-selected="false">Vale de retorno</button>
           <button type="button" data-vaba="exportar" aria-selected="false">Exportar vale</button>
+        </div>
+
+        <div id="vale-entrada" class="hidden">
+          <div class="row" style="align-items:flex-end">
+            <div style="flex:1 1 320px"><label>PDF do vale do CeIMBe</label><input type="file" id="veEntArq" accept="application/pdf,.pdf"></div>
+          </div>
+          <div id="veEntConf"></div>
+          <h3 class="lqcSub" style="margin-top:18px">Vales de entrada lan&ccedil;ados</h3>
+          <div id="veEntLista"></div>
         </div>
 
         <div id="vale-saida">
@@ -23969,7 +23979,7 @@ function podeLancarVale(){
   return !!PERFIL.admin||(!!CFG.fielId&&!!PERFIL.militar&&PERFIL.militar.id===CFG.fielId);
 }
 function valeProxNum(tipo,data){
-  const ano=String(data||hoje()).slice(0,4), pre=(tipo==='retorno'?'VR':'VS');
+  const ano=String(data||hoje()).slice(0,4), pre=(tipo==='retorno'?'VR':tipo==='entrada'?'VE':'VS');
   const n=vales().filter(v=>v.tipo===tipo&&String(v.num||'').endsWith('/'+ano)).map(v=>+String(v.num).slice(3,7)||0);
   return pre+'-'+String((n.length?Math.max.apply(null,n):0)+1).padStart(4,'0')+'/'+ano;
 }
@@ -23987,14 +23997,15 @@ function renderVales(){
   if(!$('#paiol-vales'))return;
   const fiel=milPorId(CFG.fielId), pode=podeLancarVale();
   $$('#valeAbas [data-vaba]').forEach(b=>b.setAttribute('aria-selected',b.dataset.vaba===VL.aba?'true':'false'));
-  ['saida','retorno','exportar'].forEach(k=>$('#vale-'+k).classList.toggle('hidden',k!==VL.aba));
+  ['entrada','saida','retorno','exportar'].forEach(k=>$('#vale-'+k).classList.toggle('hidden',k!==VL.aba));
   $('#nVales').textContent=pad(vales().length);
   $('#valeResp').innerHTML=fiel?'<b>'+esc(nomeMilCurto(fiel))+'</b><small>fiel de municiamento · Configurações</small>'
     :'<b style="color:var(--terra)">sem fiel definido</b><small>defina em Municiamento → Configurações</small>';
   $('#valeRespR').innerHTML=$('#valeResp').innerHTML;
   $('#valeAviso').innerHTML=pode?'':'<p class="hint" style="margin:0 0 10px;color:var(--terra)">Só o fiel de municiamento ('+
     esc(fiel?nomeMilCurto(fiel):'não definido')+') ou o ADMIN lança vale. Você pode consultar e exportar.</p>';
-  if(VL.aba==='saida')renderValeSaida(pode);
+  if(VL.aba==='entrada')renderValeEntrada();
+  else if(VL.aba==='saida')renderValeSaida(pode);
   else if(VL.aba==='retorno')renderValeRetorno(pode);
   else renderValeExportar();
 }
@@ -24030,9 +24041,9 @@ function renderValeSaida(pode){
 function valeLinhaHtml(v,pode){
   const volta=vales().some(r=>r.tipo==='retorno'&&r.origem===v.id);
   return '<div class="valeL"><span class="mono"><b>'+esc(v.num)+'</b></span><span class="mono">'+brDate(v.data)+'</span>'+
-    '<span>'+esc((v.ref||[]).join(' · ')||(v.tipo==='retorno'?'Retorno':''))+'<small>'+(v.tipo==='ajuste'?v.itens.length+' itens · lista completa no PDF (Exportar)':esc(v.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' ('+x.apres+')':'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(' · ')))+'</small></span>'+
+    '<span>'+esc((v.ref||[]).join(' · ')||(v.tipo==='retorno'?'Retorno':''))+'<small>'+(v.tipo==='ajuste'?v.itens.length+' itens · lista completa no PDF (Exportar)':v.tipo==='entrada'?v.itens.length+' itens':esc(v.itens.map(x=>x.genero+(x.apres&&x.apres!=='a granel (kg)'&&x.apres!=='unidade'?' ('+x.apres+')':'')+' '+q2(x.q).toLocaleString('pt-BR')+' '+x.un).join(' · ')))+'</small></span>'+
     '<span class="mono">'+brl(valeValor(v))+'</span>'+
-    '<span>'+(v.tipo==='ajuste'?'<span class="pill out">ajuste de estoque</span>':v.tipo==='retorno'?'<span class="pill out">voltou ao paiol</span>':volta?'<span class="pill out">com retorno</span>':'<span class="pill in">baixado</span>')+
+    '<span>'+(v.tipo==='entrada'?'<span class="pill in">entrou no paiol</span>':v.tipo==='ajuste'?'<span class="pill out">ajuste de estoque</span>':v.tipo==='retorno'?'<span class="pill out">voltou ao paiol</span>':volta?'<span class="pill out">com retorno</span>':'<span class="pill in">baixado</span>')+
     (pode&&PERFIL&&PERFIL.admin&&!(v.tipo==='saida'&&volta)?' <button type="button" class="mini del" data-vcancela="'+v.id+'" title="Desfaz o vale e o estoque volta como estava">Cancelar</button>':'')+'</span></div>';
 }
 function renderValeRetorno(pode){
@@ -24053,7 +24064,7 @@ function renderValeRetorno(pode){
   $('#vrLista').innerHTML=rets.length?rets.map(r=>valeLinhaHtml(r,pode)).join(''):'<p class="hint" style="margin:0">Nenhum retorno ainda.</p>';
 }
 function renderValeExportar(){
-  const saidas=vales().filter(v=>v.tipo!=='retorno').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  const saidas=vales().filter(v=>v.tipo==='saida'||v.tipo==='ajuste').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
   const sel=$('#veVale'), ant=sel.value;
   sel.innerHTML=saidas.length?saidas.map(v=>'<option value="'+v.id+'">'+esc(v.num+' · '+brDate(v.data)+(v.tipo==='ajuste'?' · ajuste':''))+'</option>').join(''):'<option value="">nenhum vale</option>';
   if(ant&&saidas.some(v=>v.id===ant))sel.value=ant;
@@ -24112,8 +24123,13 @@ async function lancarValeRetorno(){
 /* cancelar (ADMIN): desfaz o movimento no estoque; saída com retorno não se cancela (cancele o retorno antes) */
 function cancelarVale(id){
   const v=vales().find(x=>x.id===id); if(!v)return;
-  confirmar('Cancelar '+v.num,(v.tipo!=='retorno'?'Os itens voltam ao paiol':'Os itens saem do paiol de novo')+' e o vale sai da lista.',async()=>{
-    const antes=JSON.stringify(PAI), sinal=v.tipo==='retorno'?-1:1;
+  confirmar('Cancelar '+v.num,(v.tipo==='retorno'?'Os itens saem do paiol de novo':v.tipo==='entrada'?'Os itens saem do paiol':'Os itens voltam ao paiol')+' e o vale sai da lista.',async()=>{
+    const antes=JSON.stringify(PAI), sinal=v.tipo==='retorno'||v.tipo==='entrada'?-1:1;
+    if(v.tipo==='entrada'){
+      const soma={}; v.itens.forEach(x=>{soma[x.item]=q2((soma[x.item]||0)+x.q);});
+      const falta=Object.keys(soma).map(k=>PAI.itens.find(i=>i.id===k&&q2(+i.qtd||0)<soma[k])).find(Boolean);
+      if(falta){toast('Não dá para cancelar: parte de '+falta.nome+' já saiu do paiol.',true);return;}
+    }
     for(const x of v.itens){const it=PAI.itens.find(i=>i.id===x.item);
       if(it){it.qtd=q2((+it.qtd||0)+sinal*x.q); it.mov=(it.mov||[]).concat([{ts:Date.now(),q:sinal*x.q,motivo:'Cancelado '+v.num}]);}}
     PAI.vales=vales().filter(x=>x.id!==id);
@@ -24164,6 +24180,155 @@ function gerarPdfValesMes(){
     entregarPdf(D.bytes(),'Vales_'+ym+'.pdf');}
   catch(e){toast('Falhou ao montar o PDF: '+(e&&e.message?e.message:'erro'),true);}
 }
+/* ═══════════ vale de entrada do CeIMBe (PDF "Vale Extra" da Divisão de Municiamento) ═══════════
+   O PDF tem texto: é lido aqui mesmo pelo pdf.js, sem IA e sem internet. Cada linha da tabela é
+   "ITEM  QUANTIDADE  UF  R$ unitário  R$ total"; o cabeçalho traz criação, solicitante e previsão.
+   Nada entra no paiol antes de quem lança conferir (a quantidade é a APROVADA; a recebida pode mudar). */
+const RE_CEIMBE=/^(.+?)\s+(\d+(?:[.,]\d+)?)\s+([A-Za-z]{1,4})\s+R\$\s*([\d.,]+)\s+R\$\s*([\d.,]+)$/;
+const ceNum=t=>{t=String(t||'');return t.indexOf(',')>=0?+t.replace(/\./g,'').replace(',','.'):+t;};
+function lerValeCeimbe(linhas){
+  const r={criacao:'',previsao:'',solicitante:'',om:'',total:0,itens:[]};
+  const iso=d=>d.split('/').reverse().join('-');
+  let cabecalho=true;
+  linhas.forEach((l,k)=>{
+    const t=String(l).replace(/\s+/g,' ').trim();
+    if(/VALOR TOTAL DOS ITENS/i.test(t)){   /* o valor pode vir na mesma linha ou na seguinte */
+      const v=(t+' '+String(linhas[k+1]||'')).match(/R\$\s*([\d.,]+)/);if(v)r.total=ceNum(v[1]);return;}
+    const m=t.match(RE_CEIMBE);
+    if(m){cabecalho=false;
+      const u=m[3].toLowerCase();
+      r.itens.push({nome:m[1].trim(),qtd:ceNum(m[2]),un:u==='l'?'L':u==='ml'?'mL':u,preco:ceNum(m[4]),total:ceNum(m[5])});return;}
+    if(!cabecalho)return;
+    const prox=String(linhas[k+1]||'').trim(), d=t.match(/\d{2}\/\d{2}\/\d{4}/g);
+    if(/DATA DE CRIA/i.test(t)){const x=prox.match(/\d{2}\/\d{2}\/\d{4}/);if(x)r.criacao=iso(x[0]);}
+    else if(/OM\s*\/\s*DESTINO/i.test(t))r.om=(prox.split(' ')[0]||'').trim();
+    else if(/SOLICITANTE/i.test(t))r.solicitante=prox.replace(/\s*\d{2}\/\d{2}\/\d{4}.*$/,'').trim();
+    if(d&&!/DATA/i.test(t))r.previsao=iso(d[d.length-1]);
+  });
+  if(r.previsao===r.criacao){const t=linhas.slice(0,20).join(' ').match(/\d{2}\/\d{2}\/\d{4}/g)||[];r.previsao=t.length>1?iso(t[t.length-1]):'';}
+  return r;
+}
+/* a unidade do vale tem de ser compatível com a apresentação: kg só entra em item a granel (ou de 1 kg) */
+const ceCombina=(un,apr)=>un==='kg'?(apr==='a granel (kg)'||apr==='1 kg'):apr!=='a granel (kg)';
+function ceGrupoSugerido(nome){
+  const t=normMerc(nome);
+  if(/descartavel|guardanapo|marmita|palito|papel|filtro/.test(t))return 'Descartáveis';
+  if(/tempero|molho|caldo|vinagre|tucupi|catchup|extrato|oregano|colorau/.test(t))return 'Temperos e molhos';
+  if(/polpa|refrigerante|suco/.test(t))return 'Bebidas';
+  if(/file|coxa|coxao|carne|alcatra|patinho|lombo|carre|coracao|almondega|hamburguer|steak|rabo/.test(t))return 'Carnes e aves';
+  if(/bacon|presunto|linguica|salsicha/.test(t))return 'Frios e embutidos';
+  if(/iogurte|leite|manteiga|requeijao|ovo|queijo/.test(t))return 'Ovos e laticínios';
+  return 'Mercearia';
+}
+const CE_CAT_DO_GRUPO={'Carnes e aves':'Proteína','Frios e embutidos':'Proteína','Ovos e laticínios':'Laticínios','Hortifrúti':'Hortifrúti',
+  'Bebidas':'Bebidas','Descartáveis':'Acessórios','Utensílios':'Acessórios','Limpeza':'Acessórios','A revisar':'Outros'};
+/* nome do vale limpo para virar gênero novo: sem "(SAbM)", medida e embalagem, mantendo os acentos */
+function ceNomeLimpo(nome){
+  let t=String(nome||'').toLocaleLowerCase('pt-BR').replace(/\(sabm\)/g,' ').replace(/polpa de fruta,?\s*tipo:?/,'polpa de ')
+    .replace(/parborizado/,'parboilizado').replace(/\bcom\s+\d+\s*un\b/,' ').replace(/,?\s*\bemb\b/,' ')
+    .replace(/\b\d+(?:[.,]\d+)?\s*(kg|g|ml|lt|l)\b\.?/g,' ').replace(/\s+/g,' ').replace(/[\s.,:]+$/,'').trim();
+  return t?t.charAt(0).toLocaleUpperCase('pt-BR')+t.slice(1):String(nome||'').trim();
+}
+const CE_LIGA=new Set(['de','do','da','em','com','e','in','tipo','a','o','para']);
+const ceTokens=t=>normMerc(ceNomeLimpo(t).replace(/couve[\s-]+flor/i,'couveflor')).split(' ').filter(x=>x&&!CE_LIGA.has(x)).map(x=>x.length>3?x.replace(/s$/,''):x);
+/* o gênero do paiol só vale se TODAS as palavras dele estão no nome do vale e a primeira é a mesma
+   ("Polpa de acerola" não serve para polpa de caju). Na dúvida, o item entra como novo e quem lança troca na tela;
+   a escolha fica guardada como apelido para o próximo vale. */
+function ceGenero(nome){
+  const it=ceTokens(nome), tem=new Set(it);
+  const c=[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].map(g=>({g,t:ceTokens(g)}))
+    .filter(x=>x.t.length&&x.t[0]===it[0]&&x.t.every(w=>tem.has(w)||(w==='frango'&&it[0]==='coxa')))
+    .sort((a,b)=>b.t.length-a.t.length)[0];
+  return c?{gen:c.g,igual:c.t.length===it.length}:{gen:ceNomeLimpo(nome),igual:false,novo:true};
+}
+function cePadrao(i){
+  const ex=itemDoPaiolPor(i.nome);
+  if(ex&&ex.genero&&ceCombina(i.un,ex.apres))return {gen:ex.genero,apr:ex.apres,estado:'certo'};
+  const g=ex&&ex.genero?{gen:ex.genero,igual:false}:ceGenero(i.nome), aps=apresentacoesDe(g.gen), med=medidaDoNome(i.nome);
+  let apr;
+  if(i.un==='kg')apr=!aps.includes('a granel (kg)')&&aps.includes('1 kg')?'1 kg':'a granel (kg)';
+  else if(i.un==='L')apr='1 L';
+  else if(i.un==='dz')apr='dúzia';
+  else{
+    const outras=aps.filter(a=>ceCombina(i.un,a));
+    apr=(med&&outras.find(a=>normMerc(a)===normMerc(med)))||med||(outras.length===1?outras[0]:'unidade');
+  }
+  const existe=PAI.itens.some(x=>x.genero===g.gen&&x.apres===apr);
+  return {gen:g.gen,apr,estado:!existe?'novo':g.igual?'certo':'sugestao'};
+}
+let CE=null;   /* o vale lido, em conferência */
+function ceCarrega(linhas,arquivo){
+  const v=lerValeCeimbe(linhas);
+  if(!v.itens.length){CE=null;renderValeEntrada();toast('Não reconheci itens de vale neste PDF.',true);return null;}
+  v.arquivo=arquivo||''; v.somaVale=q2(v.itens.reduce((a,i)=>a+i.total,0));
+  v.chave=[v.criacao,v.previsao,v.somaVale,v.itens.length].join('|');
+  v.itens.forEach(i=>{const s=cePadrao(i);i.gen=s.gen;i.apr=s.apr;i.estado=s.estado;i.grupo=ceGrupoSugerido(i.nome);});
+  CE=v; renderValeEntrada(); return v;
+}
+const ceJaLancado=chave=>vales().find(v=>v.tipo==='entrada'&&v.chave===chave);
+async function ceArquivo(f){
+  if(!f)return;
+  try{ ceCarrega(await textoDoPdf(await f.arrayBuffer()),f.name); }
+  catch(e){toast('Não consegui ler o PDF: '+(e&&e.message?e.message:'erro'),true);}
+}
+function renderValeEntrada(){
+  const pode=podeLancarVale(), host=$('#veEntConf');
+  const lst=vales().filter(v=>v.tipo==='entrada').slice().sort((a,b)=>(b.data+b.ts).localeCompare(a.data+a.ts));
+  $('#veEntLista').innerHTML=lst.length?lst.map(v=>valeLinhaHtml(v,pode)).join(''):'<p class="hint" style="margin:0">Nenhum vale de entrada ainda.</p>';
+  if(!CE){host.innerHTML='';return;}
+  const gens=[...new Set(PAI.itens.map(x=>x.genero).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const rot={certo:'padronizado',sugestao:'sugestão: confira',novo:'novo no paiol'};
+  const dif=q2(CE.total-CE.somaVale), ja=ceJaLancado(CE.chave);
+  let tot=0;
+  const linhas=CE.itens.map((i,k)=>{
+    const aps=[...new Set(apresentacoesDe(i.gen).concat([i.apr,i.un==='kg'?'a granel (kg)':'unidade']).filter(a=>a&&ceCombina(i.un,a)))];
+    tot+=(+i.qtd||0)*i.preco;
+    const novoGen=!PAI.itens.some(x=>x.genero===i.gen);
+    return '<tr><td><b>'+esc(i.nome)+'</b><div class="nfAssoc"><span class="nfTag '+i.estado+'">'+rot[i.estado]+'</span>'+
+      '<input type="text" list="ceGeneros" data-ce="'+k+'" data-k="gen" value="'+esc(i.gen)+'" aria-label="Gênero">'+
+      '<select data-ce="'+k+'" data-k="apr" aria-label="Apresentação">'+aps.map(a=>'<option'+(a===i.apr?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select>'+
+      (novoGen?'<select data-ce="'+k+'" data-k="grupo" aria-label="Grupo">'+GRUPOS_PAIOL.map(g=>'<option'+(g===i.grupo?' selected':'')+'>'+g+'</option>').join('')+'</select>':'')+
+      '</div></td>'+
+      '<td class="num"><input type="text" inputmode="decimal" class="mono" style="text-align:right;width:80px" data-ce="'+k+'" data-k="qtd" value="'+String(i.qtd).replace('.',',')+'" aria-label="Quantidade recebida"></td>'+
+      '<td class="mono">'+esc(i.un)+'</td><td class="num mono">'+(i.preco?brl(i.preco):'—')+'</td><td class="num mono">'+brl((+i.qtd||0)*i.preco)+'</td></tr>';}).join('');
+  host.innerHTML='<datalist id="ceGeneros">'+gens.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist>'+
+    '<p class="hint" style="margin:12px 0 6px"><b>'+CE.itens.length+' itens</b> · criado em '+(CE.criacao?brDate(CE.criacao):'—')+
+    ' · fornecimento previsto '+(CE.previsao?brDate(CE.previsao):'—')+' · '+esc(CE.solicitante||'')+'<br>'+
+    (!CE.total?'<span style="color:var(--terra)">Não achei o total no vale; as linhas somam '+brl(CE.somaVale)+'.</span>':Math.abs(dif)<0.01?'Soma das linhas confere com o total do vale ('+brl(CE.total)+').'
+      :'<span style="color:var(--alert)">Atenção: as linhas somam '+brl(CE.somaVale)+' e o vale diz '+brl(CE.total)+'. Confira se faltou item.</span>')+
+    (ja?'<br><span style="color:var(--alert)">Este vale já foi lançado ('+esc(ja.num)+').</span>':'')+'</p>'+
+    '<div class="scroller"><table class="nfitens"><thead><tr><th>Item do vale → item do paiol</th><th class="num">Recebido</th><th>Un</th><th class="num">Unitário</th><th class="num">Total</th></tr></thead><tbody>'+linhas+'</tbody></table></div>'+
+    '<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px">'+
+      '<span>Valor recebido: <b>'+brl(tot)+'</b></span>'+
+      '<span><button type="button" class="btn ghost" id="ceDescarta">Descartar</button> '+
+      '<button type="button" class="btn" id="ceLanca"'+(pode&&!ja?'':' disabled')+'>Lançar no paiol</button></span></div>'+
+    '<p class="hint" style="margin:6px 0 0">Confira a quantidade que chegou de fato. Item que não veio: deixe 0.</p>';
+  $('#ceDescarta').onclick=()=>{CE=null;renderValeEntrada();};
+  $('#ceLanca').onclick=lancarValeEntrada;
+}
+async function lancarValeEntrada(){
+  if(!podeLancarVale()){toast('Só o fiel de municiamento ou o ADMIN lança vale.',true);return;}
+  if(!CE)return;
+  if(ceJaLancado(CE.chave)){toast('Este vale já foi lançado.',true);return;}
+  const linhas=CE.itens.filter(i=>(+i.qtd||0)>0);
+  if(!linhas.length){toast('Nenhuma quantidade recebida.',true);return;}
+  const ruim=linhas.find(i=>!String(i.gen||'').trim()||!ceCombina(i.un,i.apr));
+  if(ruim){toast('Confira o gênero e a apresentação de "'+ruim.nome+'".',true);return;}
+  const antes=JSON.stringify(PAI), data=hoje(), ts=Date.now(), fiel=milPorId(CFG.fielId), num=valeProxNum('entrada',data);
+  const itens=linhas.map(i=>{
+    const novoGen=!PAI.itens.some(x=>x.genero===i.gen);
+    const it=itemPadronizado({nome:i.nome,gen:i.gen,apr:i.apr,un:i.un==='kg'&&i.apr==='1 kg'?'un':i.un});
+    if(novoGen){it.grupo=i.grupo;it.cat=CE_CAT_DO_GRUPO[i.grupo]||'Secos';}
+    it.qtd=q2((+it.qtd||0)+(+i.qtd)); if(i.preco)it.preco=i.preco;
+    it.mov=(it.mov||[]).concat([{ts,q:+i.qtd,motivo:'Vale '+num+' (CeIMBe)'}]);
+    return {item:it.id,genero:valeGenero(it),apres:it.genero?it.apres:'',un:valeUn(it),q:+i.qtd,preco:i.preco,nomeVale:i.nome};
+  });
+  vales().push({id:uid(),tipo:'entrada',num,data,ref:['CeIMBe'+(CE.previsao?' · fornecimento '+brDate(CE.previsao):'')],itens,chave:CE.chave,
+    origemDoc:{criacao:CE.criacao,previsao:CE.previsao,solicitante:CE.solicitante,om:CE.om,total:CE.total,arquivo:CE.arquivo},
+    fiel:fiel?{id:fiel.id,nome:nomeMilCurto(fiel)}:null,por:nomePerfil(),ts});
+  if(!(await salvar('paiol',PAI))){PAI=JSON.parse(antes);renderVales();return;}
+  CE=null; toast('Vale '+num+' lançado: '+itens.length+' itens entraram no paiol.'); renderVales();
+}
 /* ── eventos ── */
 (function ligaVales(){
   if(!$('#paiol-vales'))return;
@@ -24185,6 +24350,19 @@ function gerarPdfValesMes(){
   });
   $('#vsLinhas').addEventListener('click',e=>{const b=e.target.closest('[data-vldel]');if(!b)return;VL.linhas.splice(+b.dataset.vldel,1);renderVales();});
   $('#vsLanca').onclick=lancarValeSaida;
+  $('#veEntArq').addEventListener('change',e=>{ceArquivo(e.target.files[0]);e.target.value='';});
+  $('#veEntConf').addEventListener('change',e=>{
+    const el=e.target.closest('[data-ce]'); if(!el||!CE)return;
+    const i=CE.itens[+el.dataset.ce], k=el.dataset.k;
+    if(k==='qtd')i.qtd=q2(numBR(el.value||'0'));
+    else if(k==='grupo')i.grupo=el.value;
+    else{
+      i[k]=el.value.trim();
+      if(k==='gen'){const aps=apresentacoesDe(i.gen).filter(a=>ceCombina(i.un,a));if(aps.length&&!aps.includes(i.apr))i.apr=aps[0];}
+      i.estado=PAI.itens.some(x=>x.genero===i.gen&&x.apres===i.apr)?'certo':'novo';
+    }
+    renderValeEntrada();
+  });
   $('#vrOrigem').onchange=renderVales;
   $('#vrLanca').onclick=lancarValeRetorno;
   $('#paiol-vales').addEventListener('click',e=>{const b=e.target.closest('[data-vcancela]');if(b)cancelarVale(b.dataset.vcancela);});
