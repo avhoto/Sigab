@@ -3143,8 +3143,11 @@ section[id^="tab-"]>.hint,section[id^="tab-"]>p,.subtabs+.hint,.subtabs+p{color:
         </div>
 
         <div id="vale-entrada" class="hidden">
-          <div class="row" style="align-items:flex-end">
-            <div style="flex:1 1 320px"><label>PDF do vale do CeIMBe</label><input type="file" id="veEntArq" accept="application/pdf,.pdf"></div>
+          <div id="veEntDrop" class="dropzone" role="button" tabindex="0">
+            <input type="file" id="veEntArq" accept="application/pdf,.pdf" style="display:none">
+            <div class="dz-ico">&#8682;</div>
+            <div class="dz-txt"><b>Arraste o vale do CeIMBe</b> ou toque para escolher</div>
+            <div class="dz-sub">PDF do Vale da Divis&atilde;o de Municiamento &mdash; nada entra no paiol antes de voc&ecirc; conferir</div>
           </div>
           <div id="veEntConf"></div>
           <h3 class="lqcSub" style="margin-top:18px">Vales de entrada lan&ccedil;ados</h3>
@@ -24351,6 +24354,12 @@ async function lancarValeEntrada(){
   $('#vsLinhas').addEventListener('click',e=>{const b=e.target.closest('[data-vldel]');if(!b)return;VL.linhas.splice(+b.dataset.vldel,1);renderVales();});
   $('#vsLanca').onclick=lancarValeSaida;
   $('#veEntArq').addEventListener('change',e=>{ceArquivo(e.target.files[0]);e.target.value='';});
+  const dz=$('#veEntDrop'), abre=()=>$('#veEntArq').click();
+  dz.onclick=e=>{if(e.target!==$('#veEntArq'))abre();};
+  dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre();}};
+  ['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('sobre');}));
+  ['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('sobre');}));
+  dz.addEventListener('drop',e=>ceArquivo(e.dataTransfer&&e.dataTransfer.files[0]));
   $('#veEntConf').addEventListener('change',e=>{
     const el=e.target.closest('[data-ce]'); if(!el||!CE)return;
     const i=CE.itens[+el.dataset.ce], k=el.dataset.k;
